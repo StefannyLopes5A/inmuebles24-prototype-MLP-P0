@@ -69,3 +69,16 @@ html[data-market-highlight] .flow-grid .discovery-item.has-visit .discovery-card
 /* Results rows without any visit-scheduling card keep the button slot (56px) a row with one has below its pill, so the
    distance from the last line of a card to the next row is the same with or without the tag. */
 .flow-result-item.is-visitless-row{padding-bottom:56px}
+
+/* Phones: listings with online scheduling keep "Agendar visita" visible; every other listing shows "Hablar con inmobiliaria"
+   as the secondary button with the WhatsApp icon. Both sit in the 56px slot under the card; desktop shows only the hover button. */
+.discovery-chat{display:none}
+@media(max-width:700px){
+  .discovery-visit{opacity:1;transform:none;pointer-events:auto}
+  .discovery-item:not(.has-visit) .discovery-card{position:relative;padding-bottom:56px}
+  .discovery-chat{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;padding:8px 24px;border:1px solid #222;border-radius:33px;background:#fff;color:#111;font:inherit;font-size:14px;line-height:22px;font-weight:600;letter-spacing:-.31px;cursor:pointer}
+  .discovery-chat img{flex:none;filter:brightness(0)}
+  .discovery-chat:focus-visible{outline:2px solid #111;outline-offset:2px}
+  .flow-result-item.is-visitless-row{padding-bottom:0}
+}
+@media(forced-colors:active){.discovery-chat{border-color:ButtonText;background:ButtonFace;color:ButtonText}}

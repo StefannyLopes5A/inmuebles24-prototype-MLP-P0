@@ -275,6 +275,7 @@ export function HouseCard({home, saved, onLike, onOpen, contacted=false, search,
         <ListingTagList tags={tags}/>
       </span>}
       {allowsVisitScheduling(home)&&<button type="button" className="discovery-visit" onClick={e=>onOpen(home,e)}>{language==='pt-BR'?'Agendar visita':'Agendar visita'}<Icon name="arrow" size={20}/></button>}
+      {!allowsVisitScheduling(home)&&<button type="button" className="discovery-chat" onClick={e=>onOpen(home,e)}><img src="/assets/mora-entry/whatsapp.svg" alt="" width="20" height="20"/>{language==='pt-BR'?'Falar com a imobiliária':'Hablar con inmobiliaria'}</button>}
       <button className={'discovery-like '+(saved?'is-liked':'')} aria-label={t(saved?'Quitar de favoritos ':'Me gusta ')+home.street} aria-pressed={saved} onClick={()=>onLike(home)}>
         <FavoriteHeart/>
       </button>

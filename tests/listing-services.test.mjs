@@ -132,13 +132,24 @@ test('marketplace on top fills the first two rows with scheduling listings and k
   }
 });
 
-test('online visit scheduling exists only on Súper destacado listings, and every Súper destacado has it', () => {
+test('online visit scheduling exists only on Súper destacados, and not on all of them', () => {
   for (const home of catalog) {
-    assert.equal(allowsVisitScheduling(home), listingTier(home).super, home.id);
+    if (allowsVisitScheduling(home)) assert.equal(listingTier(home).super, true, home.id);
   }
   for (const mode of ['buy', 'rent']) {
     const group = catalog.filter(home => home.mode === mode);
-    const withVisit = group.filter(allowsVisitScheduling).length;
-    assert.equal(withVisit, Math.round(group.length * 0.44), mode);
+    const supers = group.filter(home => listingTier(home).super);
+    assert.equal(supers.length, Math.round(group.length * 0.6), `${mode} supers`);
+    assert.equal(group.filter(allowsVisitScheduling).length, Math.round(group.length * 0.44), `${mode} with visit`);
+    assert.ok(supers.some(allowsVisitScheduling) && supers.some(home => !allowsVisitScheduling(home)), `${mode}: some supers have it and some do not`);
+  }
+});
+
+test('the 20, 40 and 60% pages mix Súper destacados with and without scheduling', () => {
+  for (const share of [0.2, 0.4, 0.6]) {
+    const items = sortByTier(prototypeResults(normalizeSearch({mode:'buy'})));
+    const page = orderPagesByTier(mixVisitListings(sortByTier(withMarketExtras(items, {mode:'buy'})), 32, share), 32).slice(0, 32);
+    const supers = page.filter(home => listingTier(home).super);
+    assert.ok(supers.some(allowsVisitScheduling) && supers.some(home => !allowsVisitScheduling(home)), `${share}`);
   }
 });

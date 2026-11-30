@@ -8,30 +8,33 @@ import {homes} from './data.js';
 
 /** Share of a catalog page (first results page) that should offer online visit scheduling. */
 export const VISIT_SHARE = 0.4;
-/** Share of each operation's catalog that takes online visit bookings. Enough left over for a 20% marketplace page. */
-const VISIT_ELIGIBLE_SHARE = 0.44;
-/** Share of listings that are "Súper destacado" and, independently, that carry the Premier crown. */
-const SUPER_PERCENT = 30;
+/**
+ * Share of each operation's catalog that is "Súper destacado". Online visit scheduling is offered only to them, so this
+ * is also the marketplace pool: enough for a 60% marketplace page and enough left over for a 20% one.
+ */
+const SUPER_SHARE = 0.44;
+/** Share of listings that carry the Premier crown, independently of being Súper destacado. */
 const PREMIER_PERCENT = 15;
 
 const bucket = (kind, home) => seed(`${kind}|${home?.id}`) % 100000;
 
 /**
- * Which listings take online visit bookings: the first 44% of each operation, ranked by a stable hash of the id. The
- * rank (not a per-listing coin flip) keeps the counts exact, so every marketplace share can be shown on a full page.
+ * Which listings are Súper destacado: the first 44% of each operation, ranked by a stable hash of the id. The rank
+ * (not a per-listing coin flip) keeps the counts exact, so every marketplace share can be shown on a full page.
  */
-const visitIds = (() => {
+const superIds = (() => {
   const ids = new Set();
   for (const mode of ['buy', 'rent']) {
-    const group = homes.filter(home => !home.development && home.mode === mode).sort((a, b) => bucket('visit', a) - bucket('visit', b) || a.id.localeCompare(b.id));
-    group.slice(0, Math.round(group.length * VISIT_ELIGIBLE_SHARE)).forEach(home => ids.add(home.id));
+    const group = homes.filter(home => !home.development && home.mode === mode).sort((a, b) => bucket('super', a) - bucket('super', b) || a.id.localeCompare(b.id));
+    group.slice(0, Math.round(group.length * SUPER_SHARE)).forEach(home => ids.add(home.id));
   }
   return ids;
 })();
-/** Online visit scheduling is offered by the advertiser. Developments keep their own contact. */
+
+/** Online visit scheduling is available only on Súper destacado listings. Developments keep their own contact. */
 export function allowsVisitScheduling(home) {
   if (!home || home.development) return false;
-  return visitIds.has(home.id);
+  return superIds.has(home.id);
 }
 
 /**
@@ -42,7 +45,7 @@ export function allowsVisitScheduling(home) {
  */
 export function listingTier(home) {
   const dev = !home || home.development;
-  const superListing = !dev && bucket('super', home) % 100 < SUPER_PERCENT;
+  const superListing = !dev && superIds.has(home.id);
   const premier = !dev && bucket('premier', home) % 100 < PREMIER_PERCENT;
   const rank = superListing ? (premier ? 1 : 2) : (premier ? 3 : 4);
   return {rank, super:superListing, premier};

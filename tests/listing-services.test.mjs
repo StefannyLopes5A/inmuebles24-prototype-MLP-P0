@@ -131,3 +131,14 @@ test('marketplace on top fills the first two rows with scheduling listings and k
     assert.ok(ordered.slice(columns * 2, columns * 2 + common).every(home => !allowsVisitScheduling(home)), `${columns} columns: rows after`);
   }
 });
+
+test('online visit scheduling exists only on Súper destacado listings, and every Súper destacado has it', () => {
+  for (const home of catalog) {
+    assert.equal(allowsVisitScheduling(home), listingTier(home).super, home.id);
+  }
+  for (const mode of ['buy', 'rent']) {
+    const group = catalog.filter(home => home.mode === mode);
+    const withVisit = group.filter(allowsVisitScheduling).length;
+    assert.equal(withVisit, Math.round(group.length * 0.44), mode);
+  }
+});

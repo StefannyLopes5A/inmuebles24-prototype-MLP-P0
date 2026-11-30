@@ -1,4 +1,6 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
+import {useReducedMotion} from 'motion/react';
+import {MoraSignature, MoraThinking, MoraWords} from './MoraVoice.jsx';
 
 /**
  * The entry point to Mora (Bianca) from the portal, as in the Figma "Rediseño del listado 2025" card: the Mora mark, a
@@ -10,24 +12,68 @@ function words(line, offset) {
   return line.split(/\s+/).filter(Boolean).map((word, index) => <React.Fragment key={index}>{index > 0 && ' '}<span className="me-word" style={{'--me-i': offset + index}}>{word}</span></React.Fragment>);
 }
 
-export function MoraEntry({id, title, questions = [], say, className = '', onClose}) {
+/** Short on purpose: the line is a beat of "thinking" before Bianca types the answer in word by word. */
+const THINK_MS = 900;
+
+function Answer({text, say}) {
+  const reduce = useReducedMotion();
+  const [ready, setReady] = useState(!!reduce);
+  useEffect(() => {
+    if (reduce) return undefined;
+    const timer = setTimeout(() => setReady(true), THINK_MS);
+    return () => clearTimeout(timer);
+  }, [reduce]);
+  return <div className="me-answer" role="status" aria-live="polite">
+    <MoraSignature working={!ready}/>
+    {ready ? <MoraWords text={text} animate={!reduce}/> : <MoraThinking text={say('Revisando o anúncio…', 'Revisando el anuncio…')}/>}
+  </div>;
+}
+
+export function MoraEntry({id, title, questions = [], qa = [], say, className = '', onClose, variant = 'default'}) {
   const [asked, setAsked] = useState(null);
+  const [run, setRun] = useState(0);
+  const answered = qa.length ? qa.find(item => asked && item.question === asked) : null;
+  const chips = qa.length ? qa.map(item => item.question) : questions;
   const [channel, setChannel] = useState(false);
   const subtitle = say('Continue a conversa com a Bianca no WhatsApp.', 'Sigue la conversación con Bianca en WhatsApp.');
-  const where = say('o WhatsApp', 'WhatsApp');
+  const where = channel === 'app' ? say('o app', 'la app') : say('o WhatsApp', 'WhatsApp');
+  const pick = item => { setAsked(asked === item ? null : item); setRun(count => count + 1); };
+  const note = <p className="me-note" role="status">{channel
+    ? `${asked ? say(`Sua pergunta: “${say(...asked)}”. `, `Tu pregunta: “${say(...asked)}”. `) : ''}${say(`Atalho simulado: no protótipo a conversa não abre ${where} e nada é enviado.`, `Atajo simulado: en el prototipo la conversación no abre ${where} y no se envía nada.`)}`
+    : ''}</p>;
+  // Listing page (Figma 13239:742055), without the side mark: the title and the question chips above; below a rule, the line that
+  // continues with Mora and the two shortcuts. Same simulated behavior: nothing opens and nothing is sent.
+  if (variant === 'card') return <div className={`me me-card ${className}`.trim()}>
+    <div className="me-main">
+      <div className="me-top">
+        <h2 className="me-title" id={id} style={{'--me-n': title.split(/\s+/).filter(Boolean).length}}><span>{words(title, 0)}</span></h2>
+        {chips.length > 0 && <div className="me-chips" role="group" aria-labelledby={id}>
+          {chips.map(item => <button key={item[1]} type="button" className="me-chip" aria-pressed={asked === item} onClick={() => pick(item)}>{say(...item)}</button>)}
+        </div>}
+        {answered && <Answer key={`${answered.id}-${run}`} text={answered.answer} say={say}/>}
+      </div>
+      <div className="me-foot">
+        <p className="me-more">{say('Quer saber mais? Continue a conversa com a Mora.', '¿Quieres saber más? Sigue la conversación con Mora.')}</p>
+        <div className="me-actions">
+          <button type="button" className="me-button me-app" onClick={() => setChannel('app')}>{say('No app', 'En la app')}</button>
+          <button type="button" className="me-button me-whatsapp" onClick={() => setChannel('whatsapp')}><img src="/assets/mora-entry/whatsapp.svg" alt="" width="20" height="20"/>{say('No WhatsApp', 'En WhatsApp')}</button>
+        </div>
+      </div>
+      {note}
+    </div>
+  </div>;
   return <div className={`me ${onClose ? 'is-closable ' : ''}${className}`.trim()}>
     <span className="me-mark"><img src="/assets/mora-entry/ai-assistant.svg" alt="" width="54" height="54"/></span>
     <div className="me-body">
       <h2 className="me-title" id={id} style={{'--me-n': `${title} ${subtitle}`.split(/\s+/).filter(Boolean).length}}>{[title, subtitle].map((line, row, lines) => <span key={row}>{words(line, lines.slice(0, row).join(' ').split(/\s+/).filter(Boolean).length)}</span>)}</h2>
       <div className="me-actions">
-        <button type="button" className="me-button me-whatsapp" onClick={() => setChannel(true)}><img src="/assets/mora-entry/whatsapp.svg" alt="" width="20" height="20"/>{say('No WhatsApp', 'En WhatsApp')}</button>
+        <button type="button" className="me-button me-whatsapp" onClick={() => setChannel('whatsapp')}><img src="/assets/mora-entry/whatsapp.svg" alt="" width="20" height="20"/>{say('No WhatsApp', 'En WhatsApp')}</button>
       </div>
-      {questions.length > 0 && <div className="me-chips" role="group" aria-labelledby={id}>
-        {questions.map(item => <button key={item[1]} type="button" className="me-chip" aria-pressed={asked === item} onClick={() => setAsked(asked === item ? null : item)}>{say(...item)}</button>)}
+      {chips.length > 0 && <div className="me-chips" role="group" aria-labelledby={id}>
+        {chips.map(item => <button key={item[1]} type="button" className="me-chip" aria-pressed={asked === item} onClick={() => pick(item)}>{say(...item)}</button>)}
       </div>}
-      <p className="me-note" role="status">{channel
-        ? `${asked ? say(`Sua pergunta: “${say(...asked)}”. `, `Tu pregunta: “${say(...asked)}”. `) : ''}${say(`Atalho simulado: no protótipo a conversa não abre ${where} e nada é enviado.`, `Atajo simulado: en el prototipo la conversación no abre ${where} y no se envía nada.`)}`
-        : ''}</p>
+      {answered && <Answer key={`${answered.id}-${run}`} text={answered.answer} say={say}/>}
+      {note}
     </div>
     {onClose && <button type="button" className="me-close" aria-label={say('Fechar', 'Cerrar')} onClick={onClose}>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>

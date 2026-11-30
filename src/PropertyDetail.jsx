@@ -17,6 +17,8 @@ import {SimilarListings} from './SimilarListings';
 import {HomeInternalLinks} from './HomeInternalLinks';
 import {ListingContactCard} from './ListingContact';
 import {MoraEntry} from './MoraEntry.jsx';
+import {ListingFeedback} from './ListingFeedback.jsx';
+import {listingQuestions} from './listingQuestions.js';
 import {sortSignal} from './resultSort';
 import './property-page.css';
 import {IconButton} from './IconButton.jsx';
@@ -97,6 +99,7 @@ export function PropertyDetail({home, search, pref = 'none', sort = 'recommended
   const [arrival] = useState(() => document.documentElement.dataset.heroMorph === 'forward' ? 'morph' : 'plain');
   const story = useMemo(() => listingStory(home), [home]);
   const advertiser = useMemo(() => advertiserFor(home, agencies.logos), [home]);
+  const qa = useMemo(() => listingQuestions(home, say), [home, language]);
   const similar = useMemo(() => similarListings(home, homes), [home]);
   const linkSearch = useMemo(() => ({...search, mode:home.mode === 'rent' ? 'rent' : 'buy', area:home.area, areas:home.area ? [home.area] : [], address:'', propertyType:'apartment'}), [search, home.mode, home.area]);
   const signal = sortSignal(home, sort, language, {long:true});
@@ -248,6 +251,10 @@ export function PropertyDetail({home, search, pref = 'none', sort = 'recommended
         <Amenities amenities={story.amenities} language={language} say={say}/>
       </section>
 
+      <section className="pp-section pp-ask-section" aria-labelledby="pp-ask-title">
+        <MoraEntry id="pp-ask-title" title={say('Ficou com alguma dúvida?', '¿Te quedó alguna duda?')} qa={qa} variant="card" say={say}/>
+      </section>
+
     </div>
 
     <div className="pp-rest">
@@ -262,8 +269,8 @@ export function PropertyDetail({home, search, pref = 'none', sort = 'recommended
         <ListingReviews home={home} advertiser={advertiser} language={language} say={say}/>
       </section>
 
-      <section className="pp-section pp-ask-section" aria-labelledby="pp-ask-title">
-        <MoraEntry id="pp-ask-title" title={say('Ficou com alguma dúvida?', '¿Te quedó alguna duda?')} say={say}/>
+      <section className="pp-section pp-feedback-section" aria-label={say('O que achou deste imóvel?', '¿Qué te pareció este inmueble?')}>
+        <ListingFeedback say={say}/>
       </section>
 
       {similar.length > 0 && <section className="pp-section" aria-labelledby="pp-similar-title">

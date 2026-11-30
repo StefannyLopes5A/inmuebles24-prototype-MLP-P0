@@ -63,6 +63,9 @@
 .me-chip{min-height:44px;padding:10px 20px;border:1px solid #0000000f;border-radius:999px;background:#ffffffb3;color:#222;font:600 15px/22px var(--app-font,inherit);letter-spacing:-.31px;cursor:pointer}
 .me-chip:hover{background:#fffffff2}
 .me-chip[aria-pressed=true]{border-color:#222}
+.me-answer{flex:1 0 100%;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;padding:16px 20px;border:1px solid #0000000f;border-radius:16px;background:#ffffffb3}
+.me-answer .mora-words,.me-answer .mora-thinking{font-size:16px;line-height:24px;letter-spacing:-.2px;color:#222;text-wrap:pretty}
+@media(max-width:700px){.me-answer{padding:14px 16px}.me-answer .mora-words,.me-answer .mora-thinking{font-size:15px;line-height:22px}}
 .me-note{flex:1 0 100%;margin:0;color:#6a6a6a;font-size:14px;line-height:20px}
 .me-note:empty{display:none}
 .mora-entry-search{display:grid;grid-template-rows:1fr;padding:24px var(--home-page-gutter) 0;animation:mes-in 560ms cubic-bezier(.22,1,.36,1) 200ms both}
@@ -81,3 +84,48 @@
 @media(prefers-reduced-transparency:reduce){.me-chip{background:#fff}}
 
 @media(max-width:700px){.me-mark img{width:40px;height:40px}.me-whatsapp{min-width:0}}
+
+/* "What did you think?" box before the similar listings: the Mora entry's gradient surface, with a row of chips. */
+.lfeed{display:flex;align-items:flex-start;gap:16px;padding:24px 32px;border:1px solid transparent;border-radius:16px;background:linear-gradient(174.8deg,#f4f5fc 0%,#f0f0fb 60%,#fbefee 100%) padding-box,linear-gradient(270deg,#ff553b 0%,#a9b4f5 100%) border-box;font-family:var(--app-font,inherit)}
+.lfeed-mark{flex:none;display:block;margin-top:2px}
+.lfeed-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:24px}
+.lfeed-title{margin:0;color:#111;font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.4px}
+.lfeed-row{display:flex;align-items:flex-start;gap:24px;min-width:0}
+.lfeed-label{flex:none;min-width:96px;padding-top:11px;color:#111;font-size:16px;line-height:22px;font-weight:600}
+.lfeed-chips{display:flex;flex-wrap:wrap;gap:12px;min-width:0}
+.lfeed-chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 20px;border:1px solid #0000000f;border-radius:999px;background:#ffffffb3;color:#111;font:600 15px/22px var(--app-font,inherit);letter-spacing:-.31px;cursor:pointer;transition:background-color 150ms ease,border-color 150ms ease}
+.lfeed-chip svg{flex:none}
+.lfeed-chip:hover{background:#fffffff2}
+.lfeed-chip[aria-pressed=true]{border-color:#ff925c;background:#fff0e8;color:#b4451f;box-shadow:none}
+.lfeed-row.is-revealed{animation:lfeed-reveal 320ms cubic-bezier(.22,1,.36,1) both}
+@keyframes lfeed-reveal{from{opacity:0;transform:translateY(-6px)}}
+.lfeed-chip:focus-visible{outline:2px solid #b43c00;outline-offset:2px}
+.lfeed-note{margin:0;color:#6a6a6a;font-size:14px;line-height:20px}
+.lfeed-note:empty{display:none}
+.pp-section.pp-feedback-section{margin-top:32px;margin-bottom:32px}
+@media(max-width:700px){.lfeed{gap:12px;padding:20px 16px}.lfeed-mark{width:28px;height:28px}.lfeed-title{font-size:18px;line-height:24px}.lfeed-row{flex-direction:column;align-items:flex-start;gap:8px}.lfeed-label{padding-top:0;min-width:0}.lfeed-chips{gap:8px}.lfeed-chip{padding:8px 16px}}
+@media(prefers-reduced-motion:reduce){.lfeed-chip{transition:none}.lfeed-row.is-revealed{animation:none}}
+@media(prefers-reduced-transparency:reduce){.lfeed-chip{background:#fff}}
+
+/* Listing page entry (Figma 13239:742055): mark and column, chips, a rule, then the line and the two shortcuts. */
+.me.me-card{gap:24px;border-width:2px;background:linear-gradient(164.7deg,#f4f5fc 0%,#f0f0fb 60%,#fbefee 100%) padding-box,linear-gradient(270deg,#ff553b 0%,#07358f 100%) border-box}
+.me-card .me-mark{padding-top:6px}
+.me-card .me-mark img{width:40px;height:40px}
+.me-card .me-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:32px}
+.me-card .me-top{display:flex;flex-direction:column;gap:24px;min-width:0}
+.me-card .me-title{width:100%;padding-top:6px}
+.me.me-card{container-type:inline-size}
+.me-card .me-chips{flex:none;flex-wrap:nowrap;gap:16px;min-width:0}
+.me-card .me-chip{flex:0 1 auto;min-width:0;white-space:nowrap}
+.me-card .me-chip{min-height:50px;padding:12px 24px;font-size:16px;line-height:24px;color:#222;box-shadow:0 2px 12px #0000000a,inset 0 1px 0 #fffc}
+.me-card .me-answer{flex:none}
+/* The three questions share one line; the chips tighten as the card narrows and become a swipeable carousel on phones. */
+@container (max-width:820px){.me-card .me-chips{gap:12px}.me-card .me-chip{padding:10px 14px;font-size:14px;line-height:20px}}
+.me-card .me-foot{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;padding-top:24px;border-top:1px solid #c8c8c8;flex-wrap:wrap}
+.me-card .me-more{flex:1 1 260px;margin:0;color:#6a6a6a;font-size:16px;line-height:24px;letter-spacing:-.31px}
+.me-card .me-actions{flex:none;gap:16px}
+.me-card .me-whatsapp{min-width:0}
+.me-app{border:1px solid #222;background:transparent;color:#222}
+.me-card .me-note{flex:none}
+@media(max-width:700px){.me-card .me-chips{gap:8px;padding:2px 2px 10px;margin:-2px -2px -10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}.me-card .me-chips::-webkit-scrollbar{display:none}.me-card .me-chip{flex:none;scroll-snap-align:start}.me.me-card{gap:16px;padding:24px 20px}.me-card .me-main{gap:24px}.me-card .me-top{gap:16px}.me-card .me-chip{min-height:44px;padding:10px 20px;font-size:15px}.me-card .me-foot{flex-direction:column;align-items:stretch;padding-top:16px}.me-card .me-actions{gap:16px}.me-card .me-actions .me-button{flex:1}.me-card .me-mark img{width:32px;height:32px}}
+@media(forced-colors:active){.me-app{border-color:ButtonText}}

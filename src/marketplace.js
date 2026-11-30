@@ -6,6 +6,8 @@ import {useSyncExternalStore} from 'react';
  * demo switch, kept for the session; it is not a filter and never reaches the URL.
  */
 export const MARKET_SHARES = [0.2, 0.4, 0.6];
+/** mixed: a share of the first page; carousel: a row above the results; top: the first two rows of the results. */
+export const LAYOUTS = ['mixed', 'carousel', 'top'];
 export const DEFAULT_MARKET = {share:0.4, layout:'mixed', pulse:0};
 const KEY = 'inmuebles24-v2-marketplace';
 
@@ -13,7 +15,7 @@ function read() {
   try {
     const stored = JSON.parse(sessionStorage.getItem(KEY) || 'null');
     const share = MARKET_SHARES.includes(stored?.share) ? stored.share : DEFAULT_MARKET.share;
-    return {share, layout:stored?.layout === 'carousel' ? 'carousel' : 'mixed', pulse:0};
+    return {share, layout:LAYOUTS.includes(stored?.layout) ? stored.layout : 'mixed', pulse:0};
   } catch { return {...DEFAULT_MARKET}; }
 }
 
@@ -26,7 +28,7 @@ export const marketState = () => state;
 export function setMarketplace(patch, {pulse = false} = {}) {
   const next = {...state, ...patch, pulse:pulse ? Date.now() : state.pulse};
   if (!MARKET_SHARES.includes(next.share)) next.share = DEFAULT_MARKET.share;
-  if (next.layout !== 'carousel') next.layout = 'mixed';
+  if (!LAYOUTS.includes(next.layout)) next.layout = 'mixed';
   state = next;
   try { sessionStorage.setItem(KEY, JSON.stringify({share:next.share, layout:next.layout})); } catch { /* Held in memory. */ }
   listeners.forEach(listener => listener());

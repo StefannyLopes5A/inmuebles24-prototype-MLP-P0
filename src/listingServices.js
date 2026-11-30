@@ -151,3 +151,17 @@ export function withMarketExtras(items, {mode = 'buy', visit = 'any'} = {}) {
   const extras = homes.filter(home => !home.development && !shown.has(home.id) && home.mode === (mode === 'rent' ? 'rent' : 'buy') && (visit !== 'only' || allowsVisitScheduling(home)));
   return [...items, ...extras];
 }
+
+/** Rows of the results grid that "marketplace on top" fills. */
+export const TOP_MARKET_ROWS = 2;
+
+/**
+ * "Marketplace on top": the first two rows of the grid are all listings with visit scheduling and the rows after them
+ * are common listings. Marketplace listings left over go to the very end, so none of them is lost from the results.
+ */
+export function marketplaceOnTop(items, columns, rows = TOP_MARKET_ROWS) {
+  const slots = Math.max(1, columns | 0) * rows;
+  const market = items.filter(allowsVisitScheduling);
+  const common = items.filter(home => !allowsVisitScheduling(home));
+  return [...market.slice(0, slots), ...common, ...market.slice(slots)];
+}

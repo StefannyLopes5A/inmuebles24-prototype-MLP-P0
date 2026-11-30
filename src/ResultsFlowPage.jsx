@@ -19,7 +19,7 @@ import {HomePopover} from './HomeSearch';
 import {SORTS,canonicalSort,sortLabel,sortResults,sortSignal} from './resultSort';
 import {ResultsPager} from './ResultsPager.jsx';
 import {padResultPages, resultsBlockSize, resultsPageSize} from './resultsPager.js';
-import {allowsVisitScheduling, mixVisitListings, withMarketExtras} from './listingServices.js';
+import {allowsVisitScheduling, marketplaceOnTop, mixVisitListings, TOP_MARKET_ROWS, withMarketExtras} from './listingServices.js';
 import {useMarketplace} from './marketplace.js';
 import {VisitCarousel} from './VisitCarousel.jsx';
 
@@ -107,11 +107,13 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
   const carouselMode=market.layout==='carousel'&&search.visit!=='only';
   const visitItems=carouselMode?base.filter(allowsVisitScheduling):[];
   const listed=carouselMode?base.filter(home=>!allowsVisitScheduling(home)):base;
-  const mixing=sort==='recommended'&&!carouselMode&&search.visit!=='only';
-  const ordered=mixing?mixVisitListings(withMarketExtras(listed,{mode:search.mode,visit:search.visit}), pageSize, market.share):listed;
+  const topMode=market.layout==='top'&&search.visit!=='only';
+  const mixing=sort==='recommended'&&!carouselMode&&!topMode&&search.visit!=='only';
+  const ordered=topMode?marketplaceOnTop(withMarketExtras(listed,{mode:search.mode,visit:search.visit}), columns):mixing?mixVisitListings(withMarketExtras(listed,{mode:search.mode,visit:search.visit}), pageSize, market.share):listed;
   const hasResults=ordered.length>0||visitItems.length>0;
   const firstPage=ordered.slice(0,pageSize);
-  const marketCount=carouselMode?visitItems.length:firstPage.filter(allowsVisitScheduling).length;
+  const topSlots=Math.min(ordered.length,columns*TOP_MARKET_ROWS);
+  const marketCount=carouselMode?visitItems.length:topMode?ordered.slice(0,topSlots).filter(allowsVisitScheduling).length:firstPage.filter(allowsVisitScheduling).length;
   const [spot,setSpot]=useState(false);
   // A change made from the guide outlines the marketplace cards and fades the rest for a few seconds.
   useEffect(()=>{
@@ -200,7 +202,9 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
         {hasResults&&<HomeInternalLinks variant="results" search={search} onSearch={onChange} onOpen={onOpen}/>}
       </section></div>
     </div>
-    {spot&&<div className="market-meter" role="status">{carouselMode
+    {spot&&<div className="market-meter" role="status">{topMode
+      ?say(`Marketplace no topo · ${marketCount} de ${topSlots} imóveis das duas primeiras linhas têm agendamento`,`Marketplace arriba · ${marketCount} de ${topSlots} inmuebles de las dos primeras filas tienen agendamiento`)
+      :carouselMode
       ?say(`Carrossel · ${marketCount} imóveis com agendamento fora do bloco de resultados`,`Carrusel · ${marketCount} inmuebles con agendamiento fuera del bloque de resultados`)
       :say(`Marketplace ${Math.round(market.share*100)}% · ${marketCount} de ${firstPage.length} imóveis com agendamento na primeira página`,`Marketplace ${Math.round(market.share*100)}% · ${marketCount} de ${firstPage.length} inmuebles con agendamiento en la primera página`)}</div>}
     <Suspense fallback={null}><MapFloat homes={visible} search={search} label={mapAreaLabel(search,say)} onOpen={onOpenMap}/></Suspense>

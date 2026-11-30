@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {homes} from '../src/data.js';
-import {allowsVisitScheduling, cardKicker, listingPlacement, mixVisitListings, withMarketExtras, visitDays, visitDayLabel, visitDayAvailable, visitDayParts, visitMessage, VISIT_TIMES} from '../src/listingServices.js';
+import {allowsVisitScheduling, cardKicker, listingPlacement, mixVisitListings, marketplaceOnTop, withMarketExtras, visitDays, visitDayLabel, visitDayAvailable, visitDayParts, visitMessage, VISIT_TIMES} from '../src/listingServices.js';
 import {spreadTourListings, prototypeResults, normalizeSearch} from '../src/journey.js';
 import {resultsPageSize} from '../src/resultsPager.js';
 
@@ -99,4 +99,17 @@ test('only-with-visit search keeps just listings that allow scheduling', () => {
   assert.ok(only.length > 0 && only.length < all.length + 1);
   assert.ok(only.every(allowsVisitScheduling));
   assert.equal(normalizeSearch({visit:'any'}).visit, undefined);
+});
+
+test('marketplace on top fills the first two rows with scheduling listings and keeps every listing once', () => {
+  for (const columns of [1, 2, 3, 4]) {
+    const items = prototypeResults(normalizeSearch({mode:'buy'}));
+    const ordered = marketplaceOnTop(items, columns);
+    assert.equal(ordered.length, items.length);
+    assert.equal(new Set(ordered.map(home => home.id)).size, items.length);
+    const top = ordered.slice(0, columns * 2);
+    assert.ok(top.every(allowsVisitScheduling), `${columns} columns: top rows`);
+    const common = items.filter(home => !allowsVisitScheduling(home)).length;
+    assert.ok(ordered.slice(columns * 2, columns * 2 + common).every(home => !allowsVisitScheduling(home)), `${columns} columns: rows after`);
+  }
 });

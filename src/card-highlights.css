@@ -30,7 +30,7 @@
 @media(prefers-reduced-motion:reduce){.discovery-card:is(:hover,:focus-within) .discovery-pill-label{animation:none}.discovery-tip{transition:none;transform:none}}
 @media(forced-colors:active){.discovery-pill{border-color:CanvasText}.discovery-pill-label{-webkit-text-fill-color:currentColor;background:none}.discovery-tip{border-color:CanvasText;background:Canvas}}
 
-/* Placement line above the price: "Patrocinado" (+ crown for premier) or the property type. Figma 13225:740846. */
+/* Placement line above the price: "Súper destacado" (+ crown for premier) or "Destacado". Figma 13225:740846. */
 .discovery-kind{gap:4px;font-size:12px;line-height:1.4}
 .discovery-kind .discovery-crown{flex:none;color:currentColor}
 

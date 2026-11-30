@@ -58,7 +58,7 @@ export function HighlightTip({kind, copy}) {
   </span>;
 }
 
-/** Premier crown beside "Patrocinado" (Figma 13225:740849). */
+/** Premier crown beside "Súper destacado" (Figma 13225:740849). */
 export function CrownIcon() {
   return <svg className="discovery-crown" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5L3 7zm2.6 14h12.8v2H5.6v-2z"/></svg>;
 }

@@ -45,11 +45,14 @@ export function listingPlacement(home) {
   return null;
 }
 
-/** Line above the price: "Patrocinado" (with the crown for premier). Listings that are neither show nothing: no property type, no operation. */
+/**
+ * Line above the price: "Súper destacado" for sponsored and premier listings (with the crown for premier) and
+ * "Destacado" for every other one. No property type and no operation on the card.
+ */
 export function cardKicker(home, say) {
   const placement = listingPlacement(home);
-  if (!placement) return null;
-  return {kind:placement, label:say('Patrocinado', 'Patrocinado'), crown:placement === 'premier'};
+  if (!placement) return {kind:'featured', label:say('Destaque', 'Destacado'), crown:false};
+  return {kind:placement, label:say('Super destaque', 'Súper destacado'), crown:placement === 'premier'};
 }
 
 /**

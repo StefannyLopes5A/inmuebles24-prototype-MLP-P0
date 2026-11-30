@@ -53,10 +53,15 @@ export const GUIDE_STOPS = [
     ],
   },
   {
-    id:'primary',
-    title:'Primary market',
-    body:'Desarrollos is an operation of its own. Torre Olmo reads as any other listing, with the default card and the default listing page.',
-    actions:[{id:'development', label:'Open Desarrollos', target:'[data-home-id="torre-olmo"]'}],
+    id:'marketplace',
+    title:'Marketplace',
+    body:'Listings that allow online visit scheduling. Pick their share of the first results page, or move them to a carousel above the results.',
+    actions:[
+      {id:'market-20', label:'20% marketplace'},
+      {id:'market-40', label:'40% marketplace'},
+      {id:'market-60', label:'60% marketplace'},
+      {id:'market-carousel', label:'Carousel variation'},
+    ],
   },
   {
     id:'seo',

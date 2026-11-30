@@ -1,4 +1,5 @@
 import {seed} from './listingAdvertiser.js';
+import {homes} from './data.js';
 
 /**
  * Simulated listing services. Nothing here comes from the catalog snapshot: each flag is a stable
@@ -7,16 +8,29 @@ import {seed} from './listingAdvertiser.js';
 
 /** Share of a catalog page (first results page) that should offer online visit scheduling. */
 export const VISIT_SHARE = 0.4;
-const VISIT_ELIGIBLE_PERCENT = 50;
+/** Share of each operation's catalog that takes online visit bookings. Enough left over for a 20% marketplace page. */
+const VISIT_ELIGIBLE_SHARE = 0.44;
 const SPONSORED_PERCENT = 30;
 const PREMIER_PERCENT = 12;
 
-const bucket = (kind, home) => seed(`${kind}|${home?.id}`) % 100;
+const bucket = (kind, home) => seed(`${kind}|${home?.id}`) % 100000;
 
+/**
+ * Which listings take online visit bookings: the first 44% of each operation, ranked by a stable hash of the id. The
+ * rank (not a per-listing coin flip) keeps the counts exact, so every marketplace share can be shown on a full page.
+ */
+const visitIds = (() => {
+  const ids = new Set();
+  for (const mode of ['buy', 'rent']) {
+    const group = homes.filter(home => !home.development && home.mode === mode).sort((a, b) => bucket('visit', a) - bucket('visit', b) || a.id.localeCompare(b.id));
+    group.slice(0, Math.round(group.length * VISIT_ELIGIBLE_SHARE)).forEach(home => ids.add(home.id));
+  }
+  return ids;
+})();
 /** Online visit scheduling is offered by the advertiser. Developments keep their own contact. */
 export function allowsVisitScheduling(home) {
   if (!home || home.development) return false;
-  return bucket('visit', home) < VISIT_ELIGIBLE_PERCENT;
+  return visitIds.has(home.id);
 }
 
 /**
@@ -25,7 +39,7 @@ export function allowsVisitScheduling(home) {
  */
 export function listingPlacement(home) {
   if (!home || home.development) return null;
-  const value = bucket('placement', home);
+  const value = bucket('placement', home) % 100;
   if (value < PREMIER_PERCENT) return 'premier';
   if (value < SPONSORED_PERCENT) return 'sponsored';
   return null;
@@ -45,32 +59,40 @@ export function cardKicker(home, say) {
 }
 
 /**
- * Makes the first page of `items` hold `share` of listings with visit scheduling, when the results have enough.
- * Order is otherwise kept: schedulable listings from later pages swap into evenly spaced slots of the first page,
- * replacing a listing without scheduling that has the same tour-video status, so the tour spread survives.
- * Never removes scheduling from a page that already exceeds the share.
+ * Makes the first page of `items` hold `share` of listings with visit scheduling (the marketplace share), when the
+ * results have enough of each kind. Order is otherwise kept: a listing from a later page swaps into an evenly spaced
+ * slot of the first page, taking the place of one of the other kind with the same tour-video status, so the tour
+ * spread survives. Works both ways, so 20%, 40% and 60% each hold on a catalog where half the listings qualify.
  */
 export function mixVisitListings(items, pageSize, share = VISIT_SHARE) {
   const size = Math.min(Math.max(1, pageSize | 0), items.length);
   const target = Math.round(size * share);
   const result = items.slice();
   const onPage = result.slice(0, size);
-  const missing = target - onPage.filter(allowsVisitScheduling).length;
-  if (missing <= 0) return items;
-  const pool = result.slice(size).filter(allowsVisitScheduling);
-  if (!pool.length) return items;
-  const slots = onPage.map((home, index) => allowsVisitScheduling(home) ? -1 : index).filter(index => index >= 0);
-  const wanted = Math.min(missing, pool.length, slots.length);
-  const picked = Array.from({length:wanted}, (_, step) => slots[Math.floor((step + 0.5) * slots.length / wanted)]);
-  for (const slot of picked) {
-    const current = result[slot];
-    let match = pool.findIndex(home => Boolean(home.video) === Boolean(current.video));
-    if (match < 0) match = 0;
-    const [incoming] = pool.splice(match, 1);
-    const from = result.indexOf(incoming);
-    result[slot] = incoming;
-    result[from] = current;
+  const count = onPage.filter(allowsVisitScheduling).length;
+  const adding = count < target;
+  const need = Math.abs(target - count);
+  if (!need) return items;
+  // Slots to replace are listings of the kind that must give way. A swap pairs listings with the same tour-video
+  // status, so the tour spread survives; non-tour pairs go first, tour pairs only if more are still needed.
+  const giveWay = home => allowsVisitScheduling(home) !== adding;
+  let left = need;
+  for (const video of [false, true]) {
+    if (left <= 0) break;
+    const pool = result.slice(size).filter(home => allowsVisitScheduling(home) === adding && Boolean(home.video) === video);
+    const slots = onPage.map((home, index) => giveWay(home) && Boolean(home.video) === video ? index : -1).filter(index => index >= 0);
+    const wanted = Math.min(left, pool.length, slots.length);
+    for (let step = 0; step < wanted; step += 1) {
+      const slot = slots[Math.floor((step + 0.5) * slots.length / wanted)];
+      const incoming = pool[step];
+      const from = result.indexOf(incoming);
+      const current = result[slot];
+      result[slot] = incoming;
+      result[from] = current;
+    }
+    left -= wanted;
   }
+  if (left === need) return items;
   return result;
 }
 
@@ -117,4 +139,15 @@ export function visitMessage({home, date, time, language = 'es-MX'}) {
   return language === 'pt-BR'
     ? `Olá, quero agendar uma visita a ${home.street}, ${home.area} (anúncio ${home.listingId}) em ${day} às ${time}.`
     : `Hola, quiero agendar una visita a ${home.street}, ${home.area} (anuncio ${home.listingId}) el ${day} a las ${time}.`;
+}
+
+/**
+ * The results with the rest of the operation's catalog after them, for the marketplace mix: moving a page toward 20%
+ * needs listings without scheduling from beyond the results. Never adds a listing already there, and with the
+ * visit-only filter adds only listings that allow scheduling.
+ */
+export function withMarketExtras(items, {mode = 'buy', visit = 'any'} = {}) {
+  const shown = new Set(items.map(home => home.id));
+  const extras = homes.filter(home => !home.development && !shown.has(home.id) && home.mode === (mode === 'rent' ? 'rent' : 'buy') && (visit !== 'only' || allowsVisitScheduling(home)));
+  return [...items, ...extras];
 }

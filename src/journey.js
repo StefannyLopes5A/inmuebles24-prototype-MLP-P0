@@ -2,6 +2,7 @@ import {homes, listingPrice} from './data.js';
 import {normalizeCriteria, matchesCriteria, criteriaFromText} from './searchCriteria.js';
 import {PROPERTY_TYPES, OPERATIONS} from './homeSearchModel.js';
 import {commuteFits, normalizeCommute} from './commute.js';
+import {allowsVisitScheduling} from './listingServices.js';
 import {addressFromPlaces, areasFromPlaces, MAX_PLACES, placeCovers, resolvePlace} from './locationSearch.js';
 
 const ALL_AREAS = 'Ambas zonas';
@@ -89,6 +90,8 @@ export function normalizeSearch(input = {}) {
     note:plainText(source.note, 600), fromIdea:source.fromIdea === true,
     criteria:Array.isArray(source.criteria) ? normalizeCriteria(source.criteria) : criteriaFromText(plainText(source.note, 600)),
     ...(PROPERTY_TYPES.some(([key]) => key === source.propertyType) ? {propertyType:source.propertyType} : {}),
+    // `only` keeps the listings whose advertiser takes online visit bookings; the default is every listing.
+    ...(source.visit === 'only' ? {visit:'only'} : {}),
     ...(Number(source.minBudget) > 0 && Number(source.minBudget) <= Number(source.budget) ? {minBudget:Math.round(Number(source.minBudget))} : {}),
     ...(plainText(source.ideaLabel, 160) ? {ideaLabel:plainText(source.ideaLabel, 160)} : {}),
   };
@@ -100,7 +103,7 @@ export const selectedAreas = search => normalizeSearch(search).areas;
 export function alertKey(search) {
   const current = normalizeSearch(search);
   const placeKey = (current.places || []).map(place => place.key).sort();
-  return JSON.stringify([current.mode, current.propertyType || 'apartment', [...current.areas].sort(), current.address, placeKey, current.beds, current.baths, current.parking || 0, current.minSize || 0, current.maxSize || 0, current.minLot || 0, current.maxLot || 0, current.minBudget || 0, current.budget, current.commute ? [current.commute.poi.key, current.commute.mode, current.commute.minutes] : null]);
+  return JSON.stringify([current.mode, current.propertyType || 'apartment', [...current.areas].sort(), current.address, placeKey, current.beds, current.baths, current.parking || 0, current.minSize || 0, current.maxSize || 0, current.minLot || 0, current.maxLot || 0, current.minBudget || 0, current.budget, current.commute ? [current.commute.poi.key, current.commute.mode, current.commute.minutes] : null, current.visit || 'any']);
 }
 
 const developments = homes.filter(home => home.development);
@@ -123,6 +126,7 @@ export function matchingHomes(search) {
     && parkingSpots(home) >= (current.parking || 0)
     && measureFits(builtArea(home), current.minSize, current.maxSize)
     && measureFits(lotArea(home), current.minLot, current.maxLot))))
+    && (current.visit !== 'only' || allowsVisitScheduling(home))
     && commuteFits(home, current.commute)
     && matchesCriteria(home, current.criteria)
     && (placed || !address || fold(`${home.street} ${home.area} ${home.location || ''}`).includes(address)));
@@ -161,7 +165,7 @@ export function prototypeResults(search) {
       + current.criteria.filter(id => !matchesCriteria(home, [id])).length * 12
       + Math.min(priceDistance, 10) * 20;
   };
-  const suggestions = homes.filter(home => home.mode === mode && !home.development && !selected.has(home.id))
+  const suggestions = homes.filter(home => home.mode === mode && !home.development && !selected.has(home.id) && (current.visit !== 'only' || allowsVisitScheduling(home)))
     .sort((a,b) => distance(a) - distance(b) || listingPrice(a) - listingPrice(b) || a.id.localeCompare(b.id))
     .slice(0, PROTOTYPE_MIN_RESULTS - exact.length);
   return [...exact, ...suggestions];
@@ -239,7 +243,7 @@ export function readJourney(locationLike = {}) {
     address:params.get('address'),
     ...(params.getAll('place').length ? {places:params.getAll('place').map(value => {const cut = value.indexOf('~'); return cut > 0 ? {kind:value.slice(0, cut), id:value.slice(cut + 1)} : null;}).filter(Boolean)} : {}),
     ...(params.get('commute') ? {commute:{poi:(value => {const cut = value.indexOf('~'); return cut > 0 ? {kind:value.slice(0, cut), id:value.slice(cut + 1)} : null;})(params.get('commute')), mode:params.get('commuteMode'), minutes:params.get('commuteMin')}} : {}),
-    propertyType:params.get('type'), minBudget:params.get('minBudget'),
+    propertyType:params.get('type'), minBudget:params.get('minBudget'), visit:params.get('visit'),
     criteria:params.has('criterion') ? params.getAll('criterion') : undefined,
     note:params.get('note'), fromIdea:params.get('idea') === '1', ideaLabel:params.get('ideaLabel'),
   });
@@ -275,6 +279,7 @@ export function journeyUrl({page = 'home', search = DEFAULT_SEARCH, pref = 'none
   if (current.maxLot) params.set('maxLot', String(current.maxLot));
   if (current.propertyType) params.set('type', current.propertyType);
   if (current.minBudget) params.set('minBudget', String(current.minBudget));
+  if (current.visit) params.set('visit', current.visit);
   if (current.address) params.set('address', current.address);
   for (const place of current.places || []) params.append('place', place.key);
   if (current.commute) {params.set('commute', current.commute.poi.key); params.set('commuteMode', current.commute.mode); params.set('commuteMin', String(current.commute.minutes));}

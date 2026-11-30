@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {homes} from '../src/data.js';
-import {allowsVisitScheduling, cardKicker, listingPlacement, mixVisitListings, visitDays, visitDayLabel, visitDayAvailable, visitDayParts, visitMessage, VISIT_TIMES} from '../src/listingServices.js';
+import {allowsVisitScheduling, cardKicker, listingPlacement, mixVisitListings, withMarketExtras, visitDays, visitDayLabel, visitDayAvailable, visitDayParts, visitMessage, VISIT_TIMES} from '../src/listingServices.js';
 import {spreadTourListings, prototypeResults, normalizeSearch} from '../src/journey.js';
 import {resultsPageSize} from '../src/resultsPager.js';
 
@@ -80,4 +80,23 @@ test('the scheduling message carries the slot and passes contact validation', as
   assert.match(message, /10:00/);
   assert.match(message, new RegExp(home.listingId));
   assert.deepEqual(contactValidation({profile:{name:'Teste', phone:'+52 55 1234 5678'}, channel:'whatsapp', message}), {});
+});
+
+test('the marketplace share holds at 20%, 40% and 60% of the first page', () => {
+  for (const share of [0.2, 0.4, 0.6]) {
+    const items = prototypeResults(normalizeSearch({mode:'buy'}));
+    const size = resultsPageSize(4);
+    const mixed = mixVisitListings(withMarketExtras(spreadTourListings(items, 4), {mode:'buy'}), size, share);
+    assert.equal(new Set(mixed.map(home => home.id)).size, mixed.length);
+    const onPage = mixed.slice(0, size).filter(allowsVisitScheduling).length;
+    assert.equal(onPage, Math.round(size * share), `${share}`);
+  }
+});
+
+test('only-with-visit search keeps just listings that allow scheduling', () => {
+  const all = prototypeResults(normalizeSearch({mode:'buy'}));
+  const only = prototypeResults(normalizeSearch({mode:'buy', visit:'only'}));
+  assert.ok(only.length > 0 && only.length < all.length + 1);
+  assert.ok(only.every(allowsVisitScheduling));
+  assert.equal(normalizeSearch({visit:'any'}).visit, undefined);
 });

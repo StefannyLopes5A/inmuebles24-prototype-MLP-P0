@@ -120,7 +120,7 @@ export function AllFilters({search, onChange, onClose}) {
   function clearFilters() {
     apply({
       places:[], areas:[], area:'Ambas zonas', address:'', propertyType:'any', beds:1, baths:1, parking:0,
-      minSize:0, maxSize:0, minLot:0, maxLot:0, criteria:[], minBudget:0, note:'', commute:undefined,
+      minSize:0, maxSize:0, minLot:0, maxLot:0, criteria:[], minBudget:0, note:'', commute:undefined, visit:'any',
       budget:search.mode === 'rent' ? 28000 : 7500000,
     });
     setQuery(''); setPoiQuery('');
@@ -155,6 +155,7 @@ export function AllFilters({search, onChange, onClose}) {
         {selected.length > 0 && <ul className="location-pills">{selected.map(place => <li className="location-pill" key={place.key}><span>{place.label}</span><button type="button" className="location-pill-remove" aria-label={`${say('Remover', 'Quitar')} ${place.label}`} onClick={() => removePlace(place)}><span aria-hidden="true">×</span></button></li>)}</ul>}
       </div>
       <fieldset><legend>{say('Tipo de imóvel', 'Tipo de inmueble')}</legend><div className="all-filter-options">{PROPERTY_TYPES.filter(([id]) => DIALOG_TYPES.includes(id)).map(([id, br, es]) => <button key={id} type="button" aria-pressed={(search.propertyType || 'apartment') === id} onClick={() => apply({propertyType:id})}>{say(br, es)}</button>)}</div></fieldset>
+      <fieldset className="visit-filter"><legend>{say('Agendamento de visita', 'Agendamiento de visita')}</legend><div className="all-filter-options">{[['any', 'Todos os imóveis', 'Todos los inmuebles'], ['only', 'Com agendamento de visita', 'Con agendamiento de visita']].map(([id, br, es]) => <button key={id} type="button" aria-pressed={(search.visit || 'any') === id} onClick={() => apply({visit:id})}>{say(br, es)}</button>)}</div></fieldset>
       <fieldset className="room-filters"><legend>{say('Cômodos e vaga', 'Espacios y estacionamiento')}</legend>
         <Stepper label={say('Quartos', 'Recámaras')} value={search.beds || 1} min={1} max={10} decrease={say('Reduzir quartos', 'Reducir recámaras')} increase={say('Aumentar quartos', 'Aumentar recámaras')} onChange={beds => apply({beds})}/>
         <Stepper label={say('Banheiros', 'Baños')} value={search.baths || 1} min={1} max={10} decrease={say('Reduzir banheiros', 'Reducir baños')} increase={say('Aumentar banheiros', 'Aumentar baños')} onChange={baths => apply({baths})}/>

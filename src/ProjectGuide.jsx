@@ -1,6 +1,7 @@
 import React,{useEffect,useId,useLayoutEffect,useRef,useState} from 'react';
 import {useReducedMotion} from 'motion/react';
 import {GUIDE_STOPS} from './guideStops.js';
+import {useMarketplace} from './marketplace.js';
 
 const FOCUSABLE='button:not([disabled]),[href],input,select,textarea,[tabindex]:not([tabindex="-1"])';
 /** The stage folds in 320 ms; the ring waits for it, and for lazy targets (the 3D tour, a delayed composer). */
@@ -47,8 +48,16 @@ function Ring({target,onDone}) {
   </div>;
 }
 
+/** Which marketplace option is on now, so the guide can show it instead of always highlighting the first button. */
+function marketActive(id,market) {
+  if(id==='market-carousel')return market.layout==='carousel';
+  if(id==='market-top')return market.layout==='top';
+  return market.layout==='mixed'&&id===`market-${Math.round(market.share*100)}`;
+}
+
 export function ProjectGuide({onAction}) {
   const reduce=useReducedMotion();
+  const market=useMarketplace();
   const [open,setOpen]=useState(false),[expanded,setExpanded]=useState(null);
   const [ring,setRing]=useState(null),[settling,setSettling]=useState(false),[idle,setIdle]=useState(false);
   const root=useRef(null),stage=useRef(null),fab=useRef(null),hunt=useRef({frame:0,timer:0});
@@ -144,7 +153,11 @@ export function ProjectGuide({onAction}) {
               <div className="pg-detail-inner">
                 <p className="pg-body">{stop.body}</p>
                 <div className="pg-actions">
-                  {stop.actions.map((action,actionIndex)=><button type="button" key={action.id} className="pg-pill" data-primary={actionIndex===0||undefined} onClick={()=>act(action)}>{action.label}</button>)}
+                  {stop.actions.map((action,actionIndex)=>{
+                    // The marketplace stop is a set of modes: the primary style marks the one that is on.
+                    const mode=stop.id==='marketplace',active=mode?marketActive(action.id,market):false;
+                    return <button type="button" key={action.id} className="pg-pill" data-primary={(mode?active:actionIndex===0)||undefined} aria-pressed={mode?active:undefined} onClick={()=>act(action)}>{action.label}</button>;
+                  })}
                 </div>
               </div>
             </div>

@@ -72,11 +72,36 @@ export function sortByTier(items) {
     .map(item => item.home);
 }
 
-/** Each page ordered by tier, so a Destacado never sits above a Súper destacado on the same page. */
+/** Listings with and without scheduling in proportion, evenly spread, so neither kind clumps at the start of the group. */
+function interleaveVisit(group) {
+  const withVisit = group.filter(allowsVisitScheduling);
+  const without = group.filter(home => !allowsVisitScheduling(home));
+  if (!withVisit.length || !without.length) return group;
+  const out = [];
+  let a = 0, b = 0;
+  while (a < withVisit.length || b < without.length) {
+    const takeVisit = a < withVisit.length && (b >= without.length || (a + 0.5) / withVisit.length <= (b + 0.5) / without.length);
+    out.push(takeVisit ? withVisit[a++] : without[b++]);
+  }
+  return out;
+}
+
+/**
+ * Each page ordered by tier, so a Destacado never sits above a Súper destacado on the same page. Inside a tier the
+ * listings with and without scheduling are interleaved, so the first rows show both kinds of Súper destacado.
+ */
 export function orderPagesByTier(items, pageSize) {
   const size = Math.max(1, pageSize | 0);
   const pages = [];
-  for (let start = 0; start < items.length; start += size) pages.push(sortByTier(items.slice(start, start + size)));
+  for (let start = 0; start < items.length; start += size) {
+    const page = sortByTier(items.slice(start, start + size));
+    const groups = new Map();
+    for (const home of page) {
+      const rank = listingTier(home).rank;
+      groups.set(rank, [...(groups.get(rank) || []), home]);
+    }
+    pages.push([...groups.values()].flatMap(interleaveVisit));
+  }
   return pages.flat();
 }
 

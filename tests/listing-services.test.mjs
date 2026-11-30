@@ -153,3 +153,13 @@ test('the 20, 40 and 60% pages mix Súper destacados with and without scheduling
     assert.ok(supers.some(allowsVisitScheduling) && supers.some(home => !allowsVisitScheduling(home)), `${share}`);
   }
 });
+
+test('within a tier the pages interleave Súper destacados with and without scheduling from the first rows', () => {
+  for (const share of [0.4, 0.6]) {
+    const items = sortByTier(prototypeResults(normalizeSearch({mode:'buy'})));
+    const page = orderPagesByTier(mixVisitListings(sortByTier(withMarketExtras(items, {mode:'buy'})), 32, share), 32).slice(0, 32);
+    const supers = page.filter(home => listingTier(home).rank === 2);
+    const firstRow = supers.slice(0, 4);
+    assert.ok(firstRow.some(allowsVisitScheduling) && firstRow.some(home => !allowsVisitScheduling(home)), `${share}`);
+  }
+});

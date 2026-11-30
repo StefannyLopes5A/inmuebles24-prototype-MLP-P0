@@ -17,3 +17,18 @@ test('the pager shows every page when they fit, and centers the current one when
   assert.deepEqual(pagerWindow(2, 4, 3), [1, 2, 3]);
   assert.deepEqual(pagerWindow(1, 0), []);
 });
+
+test('results always fill at least three pages without repeating a home inside one page', async () => {
+  const {padResultPages, MIN_RESULT_PAGES} = await import('../src/resultsPager.js');
+  const make = count => Array.from({length:count}, (_, index) => ({id:`h${index}`}));
+  const items = make(10), extras = make(50).map(home => ({id:`x${home.id}`}));
+  const padded = padResultPages(items, extras, 32);
+  assert.equal(padded.length, 32 * MIN_RESULT_PAGES);
+  assert.deepEqual(padded.slice(0, 10), items);
+  for (let page = 0; page < MIN_RESULT_PAGES; page += 1) {
+    const ids = padded.slice(page * 32, page * 32 + 32).map(home => home.id);
+    assert.equal(new Set(ids).size, ids.length);
+  }
+  assert.equal(padResultPages(make(100), extras, 32).length, 100);
+  assert.deepEqual(padResultPages([], extras, 32), []);
+});

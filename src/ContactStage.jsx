@@ -2,6 +2,7 @@ import React, {useMemo} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
 import {AgencyServiceSeal} from './ListingCardChrome';
 import {propertyPhoto} from './data';
+import {allowsVisitScheduling} from './listingServices.js';
 import {advertiserReviews} from './listingAdvertiser';
 import {EASE_FADE, SPRING_SIZE} from './listingPanelMotion';
 
@@ -23,7 +24,7 @@ const STAGE = {
   sent:{art:[180, 124], photo:[104, 104, -22], host:[56, 30, 24], value:20, label:13, cell:[12, 20]},
 };
 
-export function ContactStage({home, advertiser, copy, reduce, sent, visit = false, reviews = true, children}) {
+export function ContactStage({home, advertiser, copy, reduce, sent, visit = false, reviews = true, slot = '', children}) {
   const {say, language} = copy;
   const rating = advertiser.rating.toLocaleString(language, {minimumFractionDigits:1, maximumFractionDigits:1});
   const s = STAGE[sent ? 'sent' : 'form'];
@@ -48,13 +49,16 @@ export function ContactStage({home, advertiser, copy, reduce, sent, visit = fals
     <AnimatePresence mode="wait" initial={false}>
       <motion.h3 key={sent ? 'sent' : 'form'} ref={title} className={`lp-state-title lp-stage-title${sent ? ' is-sent' : ''}`} tabIndex={-1} {...crossfade}>
         {sent
-          ? <span>{visit ? say(`Visita solicitada a ${advertiser.name}`, `Visita solicitada a ${advertiser.name}`) : say(`Mensagem enviada para ${advertiser.name}`, `Mensaje enviado a ${advertiser.name}`)}</span>
+          ? <span>{visit ? (allowsVisitScheduling(home) ? say(`Agendamento enviado a ${advertiser.name}`, `Agendamiento enviado a ${advertiser.name}`) : say(`Visita solicitada a ${advertiser.name}`, `Visita solicitada a ${advertiser.name}`)) : say(`Mensagem enviada para ${advertiser.name}`, `Mensaje enviado a ${advertiser.name}`)}</span>
           : visit ? say(`Solicitar visita a ${advertiser.name}`, `Solicitar visita a ${advertiser.name}`) : say(`Enviar mensagem para ${advertiser.name}`, `Enviar mensaje a ${advertiser.name}`)}
       </motion.h3>
     </AnimatePresence>
+    <AnimatePresence initial={false}>{sent && slot && <motion.p key="slot" className="lp-stage-slot" {...crossfade}>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>{slot}
+    </motion.p>}</AnimatePresence>
     <AnimatePresence initial={false}>{sent && <motion.p key="sent" className="lp-stage-text" role="status"
       initial={{opacity:0, height:0}} animate={{opacity:1, height:'auto'}} transition={{height:size, opacity:{duration:0.2, ease:EASE_FADE, delay:reduce ? 0 : 0.12}}}>
-      {say('Ela vai te responder pelo WhatsApp. Enquanto isso, você pode continuar explorando.', 'Te responderá por WhatsApp. Mientras tanto, puedes seguir explorando.')}
+      {visit && allowsVisitScheduling(home) ? say('Você recebe a confirmação do horário pelo WhatsApp em até 24 horas.', 'Recibirás la confirmación del horario por WhatsApp en un máximo de 24 horas.') : say('Ela vai te responder pelo WhatsApp. Enquanto isso, você pode continuar explorando.', 'Te responderá por WhatsApp. Mientras tanto, puedes seguir explorando.')}
     </motion.p>}</AnimatePresence>
     <motion.ul className="lp-stage-stats" initial={false} animate={{marginTop:sent ? 20 : 14}} transition={size}>
       {[[<><span className="lp-star" aria-hidden="true">★</span> {rating}</>, say(`${advertiser.reviews} avaliações no Google`, `${advertiser.reviews} reseñas en Google`)],

@@ -433,6 +433,27 @@
 .pp-chip{min-height:36px;padding:7px 14px;border:1px solid #ddd;border-radius:999px;background:#fff;font-size:14px;line-height:20px;color:var(--pp-ink);transition:border-color 150ms ease,background-color 150ms ease,transform 160ms var(--pp-ease)}
 .pp-chip[aria-pressed="true"]{border-color:var(--pp-ink);background:#f7f7f7;box-shadow:inset 0 0 0 1px var(--pp-ink)}
 .pp-chip:active{transform:scale(.96)}
+.pp-slots{display:flex;flex-direction:column;gap:16px}
+.pp-slots-title{margin:0;font-size:16px;line-height:22px;font-weight:600;letter-spacing:-.3px;color:var(--pp-ink)}
+.pp-slots-sub{margin:-14px 0 0;font-size:14px;line-height:20px;color:#6b6b73}
+.pp-days{display:flex;gap:8px;min-width:0;padding:2px;margin:-2px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;cursor:grab}
+.pp-days::-webkit-scrollbar{display:none}
+.pp-days.is-dragging{cursor:grabbing;user-select:none}
+.pp-days.is-dragging .pp-day{pointer-events:none}
+.pp-day,.pp-time{border:1px solid #dcdce0;background:#fff;color:#111;font:inherit;cursor:pointer;transition:background-color 150ms ease,border-color 150ms ease,color 150ms ease,transform 160ms var(--pp-ease)}
+.pp-day{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;width:56px;height:72px;padding:0;border-radius:16px;font-size:12px;line-height:16px;font-weight:400}
+.pp-day strong{font-size:16px;line-height:22px;font-weight:600}
+.pp-times{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;min-width:0}
+.pp-time{min-width:0;height:40px;padding:0 4px;border-radius:999px;font-size:14px;line-height:20px;font-weight:600}
+.pp-day[aria-pressed=true],.pp-time[aria-pressed=true]{border-color:#b4451f;background:#fff0e8;color:#b4451f}
+.pp-day:disabled{border-color:#ececef;background:#e6e7e4;color:#646b65;cursor:default}
+.pp-times-more{align-self:center;padding:4px 0;border:0;background:none;color:#111;font:inherit;font-size:13px;line-height:18px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.pp-times-more:focus-visible{outline:2px solid #222;outline-offset:2px;border-radius:4px}
+.pp-day:not(:disabled):active,.pp-time:active{transform:scale(.96)}
+.pp-day:focus-visible,.pp-time:focus-visible{outline:2px solid #222;outline-offset:2px}
+@media(hover:hover){.pp-day:not(:disabled):not([aria-pressed=true]):hover,.pp-time:not([aria-pressed=true]):hover{border-color:#bbb}}
+@media(prefers-reduced-motion:reduce){.pp-day,.pp-time{transition:none}.pp-day:active,.pp-time:active{transform:none}}
+@media(forced-colors:active){.pp-day,.pp-time{border-color:ButtonText}.pp-day[aria-pressed=true],.pp-time[aria-pressed=true]{outline:2px solid Highlight}}
 .pp-ask{display:flex;flex-direction:column;gap:24px;margin:0;padding:0}
 .pp-ask h2{margin:0;color:#222;font-size:22px;line-height:26px;font-weight:600;letter-spacing:-.92px;text-wrap:balance}
 .pp-ask>p{margin:0;color:#6a6a6a;font-size:14px;line-height:20px;letter-spacing:-.15px}
@@ -925,3 +946,17 @@ html[data-gallery-morph="back"]::view-transition-group(gallery-photo){animation-
 
 /* Mobile points of interest: one column, five places, "Ver más" for the rest. */
 .pp-places-more{width:100%;margin-top:16px}
+
+/* The day row is the only thing that scrolls sideways. Grid and flex items grow to their content by default, so the
+   form chain gets explicit zero minimums and the card, fields, times, button and terms keep the card's width. */
+.pp-contact,.pp-contact-form,.pp-contact-foot,.lp-entry,.lp-fieldset,.pp-slots{min-width:0}
+/* The footer keeps no max-width: its negative side margins (and the sticky bar padding) are what make it span the whole card. */
+.pp-contact,.pp-contact-form,.lp-entry,.lp-fieldset,.pp-slots{max-width:100%}
+.pp-contact-form,.pp-contact-foot,.lp-fieldset{grid-template-columns:minmax(0,1fr)}
+.lp-entry{width:100%}
+.pp-days{width:100%;max-width:100%;box-sizing:border-box}
+.pp-times{width:100%}
+
+/* Day and time chosen for the scheduled visit, shown under the success title. */
+.lp-stage-slot{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 0;font-size:16px;line-height:22px;font-weight:600;color:#111;text-transform:capitalize}
+.lp-stage-slot svg{flex:none;color:#07358f}

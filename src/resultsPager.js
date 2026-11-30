@@ -25,3 +25,19 @@ export function pagerWindow(current, total, limit = PAGER_WINDOW) {
   const start = Math.max(1, Math.min(safe - Math.floor((size - 1) / 2), pages - size + 1));
   return Array.from({length:size}, (_, index) => start + index);
 }
+
+/** Fewest pages the strip shows, so the prototype always lets you explore pagination. */
+export const MIN_RESULT_PAGES = 3;
+
+/**
+ * Pads `items` to `minPages` pages. The catalog is small, so the extra cards come first from `extras` (other homes of
+ * the same operation), then repeat from the start; the strip stays simulated and the real count in the heading is untouched.
+ * A repeat sits at least one full pool away, so a single page never shows the same home twice.
+ */
+export function padResultPages(items, extras, pageSize, minPages = MIN_RESULT_PAGES) {
+  const wanted = Math.max(1, pageSize | 0) * minPages;
+  if (!items.length || items.length >= wanted) return items;
+  const seen = new Set(items.map(home => home.id));
+  const pool = [...items, ...extras.filter(home => !seen.has(home.id) && seen.add(home.id))];
+  return Array.from({length:wanted}, (_, index) => items[index] || pool[index % pool.length]);
+}

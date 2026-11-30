@@ -18,7 +18,8 @@ import {playHomeTransition} from './searchFlowMotion';
 import {HomePopover} from './HomeSearch';
 import {SORTS,canonicalSort,sortLabel,sortResults,sortSignal} from './resultSort';
 import {ResultsPager} from './ResultsPager.jsx';
-import {resultsBlockSize, resultsPageSize} from './resultsPager.js';
+import {padResultPages, resultsBlockSize, resultsPageSize} from './resultsPager.js';
+import {mixVisitListings} from './listingServices.js';
 
 
 const MapFloat=lazy(()=>import('./MapFloat.jsx'));
@@ -94,13 +95,16 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
   // The sort is part of the signature, so reordering the same set of cards plays the skeleton and the cascade again.
   const signature=JSON.stringify([search,sort]),prior=useRef(signature),refresh=useRef(null);
   const heading=resultsHeading(search, say, language);
-  const ordered=sort==='recommended'
-    ?spreadTourListings(visible, columns)
-    :sortResults(visible, sort, new Set(matchingHomes(search).map(home=>home.id)));
   const pageSize=resultsPageSize(columns);
-  const pageCount=Math.max(1, Math.ceil(ordered.length / pageSize));
+  // Recommended order only: 40% of the first page offers online visit scheduling. Price sort keeps its strict order.
+  const ordered=sort==='recommended'
+    ?mixVisitListings(spreadTourListings(visible, columns), pageSize)
+    :sortResults(visible, sort, new Set(matchingHomes(search).map(home=>home.id)));
+  const sameMode=homes.filter(home=>!home.development&&home.mode===(search.mode==='rent'?'rent':'buy'));
+  const pageable=padResultPages(ordered, sameMode, pageSize);
+  const pageCount=Math.max(1, Math.ceil(pageable.length / pageSize));
   const safePage=Math.min(page, pageCount);
-  const pageItems=ordered.slice((safePage - 1) * pageSize, safePage * pageSize);
+  const pageItems=pageable.slice((safePage - 1) * pageSize, safePage * pageSize);
   const blockSize=resultsBlockSize(columns);
   const firstBlock=pageItems.slice(0, blockSize), secondBlock=pageItems.slice(blockSize);
   // The rail sits between the two blocks of four rows; a page with only one block has nothing to separate.
@@ -137,7 +141,7 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
   function renderGrid(items,part='a'){
     if(!items.length)return null;
     return <div key={`${gridKey}-${safePage}-${part}`} className={`results-grid flow-grid ${updating?'is-updating':''}`} aria-busy={updating}>
-      {items.map((home,index)=><div className="flow-result-item" key={home.id} style={{'--result-order':Math.min(index,7)}}><HouseCard home={home} search={search} pref={assistantProps.pref} signal={sortSignal(home,sort,language)} contacted={receipts.some(receipt=>receipt.propertyId===home.id)} saved={saved.includes(home.id)} onLike={onSave} onOpen={onOpen}/></div>)}
+      {items.map((home,index)=><div className="flow-result-item" key={`${home.id}-${safePage}`} style={{'--result-order':Math.min(index,7)}}><HouseCard home={home} search={search} pref={assistantProps.pref} signal={sortSignal(home,sort,language)} contacted={receipts.some(receipt=>receipt.propertyId===home.id)} saved={saved.includes(home.id)} onLike={onSave} onOpen={onOpen}/></div>)}
     </div>;
   }
   return <div ref={root} className="search-flow-page home-evolution">
@@ -164,8 +168,8 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
         {renderGrid(secondBlock,'b')}
         <ResultsPager page={safePage} pages={pageCount} slots={pagerSlots} onPage={goToPage} say={say}/>
         <NearbyResults homes={nearby} saved={saved} onLike={onSave} onOpen={onOpen} receipts={receipts} search={search} pref={assistantProps.pref}/>
-        {ordered.length>0&&<PriceInsights search={search} onChange={onChange}/>}
         {ordered.length>0&&<RegionInsights search={search} onChange={onChange} onOpen={onOpen} saved={saved} onLike={onSave}/>}
+        {ordered.length>0&&<PriceInsights search={search} onChange={onChange}/>}
         {ordered.length>0&&<SearchFaq search={search}/>}
         {ordered.length>0&&<HomeInternalLinks variant="results" search={search} onSearch={onChange} onOpen={onOpen}/>}
       </section></div>

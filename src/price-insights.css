@@ -277,6 +277,9 @@ button.price-insights-area-name:hover{color:#f50}
 @media(forced-colors:active){.search-faq-face{border:2px solid CanvasText;background:Canvas}.search-faq-go{border-color:CanvasText;background:Canvas}}
 
 body .search-flow-page .flow-listings .discovery-section:is(.nearby-results,.neighborhood-section){padding-block:var(--results-section-pad)}
+/* Nearby carousel to the region section: half the old gap (56 + 56 of padding became 0 + 28; the visit cards keep their button slot). */
+body .search-flow-page .flow-listings .discovery-section.nearby-results{padding-bottom:0}
+body .search-flow-page .flow-listings .nearby-results+.region-insights{padding-top:calc(var(--results-section-pad)/2)}
 
 /* The featured picture is the region itself: a map of the colonia, framed like the fan photos, linking to the search at this price. */
 .region-featured-price{font-size:32px;line-height:normal}

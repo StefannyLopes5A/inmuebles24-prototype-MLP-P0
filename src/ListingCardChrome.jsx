@@ -57,3 +57,18 @@ export function HighlightTip({kind, copy}) {
     <span>{before}<b>{bold}</b>{after}</span>
   </span>;
 }
+
+/** Premier crown beside "Patrocinado" (Figma 13225:740849). */
+export function CrownIcon() {
+  return <svg className="discovery-crown" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5L3 7zm2.6 14h12.8v2H5.6v-2z"/></svg>;
+}
+
+/** Pill under the facts for listings whose advertiser takes visit bookings online (Figma 13225:740889). */
+export function VisitScheduleTag({say}) {
+  return <span className="discovery-visit-tag" data-tag="visit">
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>
+    <span className="visit-tag-full" aria-hidden="true">{say('Agendamento de visita online', 'Agenda tu visita en línea')}<span className="discovery-separator">•</span>{say('24 horas', '24 horas')}</span>
+    <span className="visit-tag-short" aria-hidden="true">{say('Agende sua visita', 'Agenda tu visita')}</span>
+    <span className="sr-only">{say('Agendamento de visita online. Confirmação em até 24 horas.', 'Agenda tu visita en línea. Confirmación en un máximo de 24 horas.')}</span>
+  </span>;
+}

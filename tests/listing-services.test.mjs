@@ -1,0 +1,83 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {homes} from '../src/data.js';
+import {allowsVisitScheduling, cardKicker, listingPlacement, mixVisitListings, visitDays, visitDayLabel, visitDayAvailable, visitDayParts, visitMessage, VISIT_TIMES} from '../src/listingServices.js';
+import {spreadTourListings, prototypeResults, normalizeSearch} from '../src/journey.js';
+import {resultsPageSize} from '../src/resultsPager.js';
+
+const say = (br, es) => es;
+const catalog = homes.filter(home => !home.development);
+
+test('visit scheduling and placement are stable per listing', () => {
+  for (const home of catalog) {
+    assert.equal(allowsVisitScheduling(home), allowsVisitScheduling({...home}));
+    assert.equal(listingPlacement(home), listingPlacement({...home}));
+  }
+  assert.ok(catalog.some(allowsVisitScheduling) && catalog.some(home => !allowsVisitScheduling(home)));
+});
+
+test('developments never offer online scheduling or paid placement', () => {
+  for (const home of homes.filter(item => item.development)) {
+    assert.equal(allowsVisitScheduling(home), false);
+    assert.equal(listingPlacement(home), null);
+  }
+});
+
+test('cards show placement, or the property type when there is none, never the business type', () => {
+  const seen = new Set();
+  for (const home of catalog) {
+    const kicker = cardKicker(home, say);
+    seen.add(kicker.kind);
+    if (kicker.kind === 'type') assert.equal(kicker.label, 'Departamento');
+    else assert.equal(kicker.label, 'Patrocinado');
+    assert.equal(kicker.crown, listingPlacement(home) === 'premier');
+    assert.ok(!/venta|renta|aluguel|venda/i.test(kicker.label));
+  }
+  assert.deepEqual([...seen].sort(), ['premier', 'sponsored', 'type']);
+});
+
+test('the first page holds 40% of listings with visit scheduling and keeps every listing once', () => {
+  for (const columns of [1, 2, 3, 4]) {
+    const size = resultsPageSize(columns);
+    const items = prototypeResults(normalizeSearch({mode:'buy'}));
+    const mixed = mixVisitListings(spreadTourListings(items, columns), size);
+    assert.equal(mixed.length, items.length);
+    assert.equal(new Set(mixed.map(home => home.id)).size, items.length);
+    const page = mixed.slice(0, size);
+    const target = Math.round(Math.min(size, items.length) * 0.4);
+    const available = items.filter(allowsVisitScheduling).length;
+    if (available >= target) assert.ok(page.filter(allowsVisitScheduling).length >= target, `${columns} columns`);
+  }
+});
+
+test('mixing keeps the tour listings where the spread put them', () => {
+  const items = prototypeResults(normalizeSearch({mode:'buy'}));
+  const spread = spreadTourListings(items, 4);
+  const mixed = mixVisitListings(spread, resultsPageSize(4));
+  assert.deepEqual(mixed.flatMap((home, index) => home.video ? [index] : []), spread.flatMap((home, index) => home.video ? [index] : []));
+});
+
+test('visit slots start tomorrow, span a week and read as local dates', () => {
+  const days = visitDays(new Date(2027, 0, 30, 23, 30));
+  assert.equal(days.length, 7);
+  assert.equal(days[0], '2027-01-31');
+  assert.equal(days[1], '2027-02-01');
+  assert.match(visitDayLabel('2027-02-01', 'es-MX'), /1/);
+  assert.equal(VISIT_TIMES[0], '08:00');
+  assert.equal(VISIT_TIMES[1], '08:15');
+  assert.equal(VISIT_TIMES.at(-1), '18:00');
+  assert.ok(VISIT_TIMES.every(time => /^\d\d:(00|15|30|45)$/.test(time)));
+  assert.equal(visitDayAvailable('2027-02-06'), false, 'saturday');
+  assert.equal(visitDayAvailable('2027-02-07'), false, 'sunday');
+  assert.equal(visitDayAvailable('2027-02-08'), true, 'monday');
+  assert.deepEqual(visitDayParts('2027-02-02', 'pt-BR'), {weekday:'Ter', day:'2', month:'Fev'});
+});
+
+test('the scheduling message carries the slot and passes contact validation', async () => {
+  const {contactValidation} = await import('../src/contactFlow.js');
+  const home = catalog[0];
+  const message = visitMessage({home, date:'2027-02-01', time:'10:00', language:'pt-BR'});
+  assert.match(message, /10:00/);
+  assert.match(message, new RegExp(home.listingId));
+  assert.deepEqual(contactValidation({profile:{name:'Teste', phone:'+52 55 1234 5678'}, channel:'whatsapp', message}), {});
+});

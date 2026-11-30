@@ -15,6 +15,7 @@ import {ResultsFlowPage} from './ResultsFlowPage';
 import {ProjectGuide} from './ProjectGuide';
 import {VersionSwitcher} from './VersionSwitcher';
 import {guideEnabled} from './guideStops.js';
+import {setMoraSearchDismissed} from './moraSearchEntry.js';
 import {setMarketplace} from './marketplace.js';
 import {captureHomeTransition} from './searchFlowMotion';
 import {cardPhoto,morphFromListing,morphPending,morphToListing,settlePop} from './heroMorph';
@@ -160,7 +161,7 @@ const [saved,setSaved]=useState(()=>normalizeSaved(stored().saved,KNOWN_HOMES));
      case 'sign-in':if(account.signedIn)showAccountToast(say('Ya tienes sesión iniciada','Você já está com login feito'));else openLogin();return;
      case 'favorite':guideResults();guideAfter(()=>document.querySelector('.flow-listings .discovery-like'),button=>button.click());return;
      case 'save-search':guideResults();guideAfter(()=>document.querySelector('.mora-save'),button=>button.click());return;
-     case 'mora-search':guideResults();return;
+     case 'mora-search':setMoraSearchDismissed(false);guideResults();return;
      case 'mora-listing':guideListing();return;
      default:
    }

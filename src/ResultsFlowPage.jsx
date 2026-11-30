@@ -7,6 +7,7 @@ import {PriceInsights} from './PriceInsights.jsx';
 import {RegionInsights} from './RegionInsights.jsx';
 import {SearchFaq} from './SearchFaq.jsx';
 import {MoraEntry} from './MoraEntry.jsx';
+import {moraSearchDismissed,setMoraSearchDismissed,subscribeMoraSearch} from './moraSearchEntry.js';
 import {HomeInternalLinks} from './HomeInternalLinks.jsx';
 import {Icon} from './App';
 import {useLanguage} from './i18n';
@@ -92,7 +93,8 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
   const [width,setWidth]=useState(viewportWidth);
   const [gridKey]=useState(0);
   const [page,setPage]=useState(1);
-  const [moraState,setMoraState]=useState('open');
+  const [moraState,setMoraState]=useState(()=>moraSearchDismissed()?'gone':'open');
+  useEffect(()=>subscribeMoraSearch(()=>{if(!moraSearchDismissed())setMoraState('open');}),[]);
   const columns=gridColumns(width);
   // The sort is part of the signature, so reordering the same set of cards plays the skeleton and the cascade again.
   const market=useMarketplace();
@@ -179,8 +181,8 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
     {mapOpen
       ? <Suspense fallback={<div className="rm-page" aria-busy="true"/>}><ResultsMap homes={visible} search={search} saved={saved} onSave={onSave} onOpen={onOpenFromMap} onClose={onCloseMap}/></Suspense>
       : <>
-    {hasResults&&moraState!=='gone'&&<div className={'mora-entry-search'+(moraState==='closing'?' is-closing':'')} onAnimationEnd={event=>{if(event.currentTarget===event.target&&moraState==='closing')setMoraState('gone');}}>
-      <div className="mora-entry-search-inner"><MoraEntry id="mora-entry-search-title" title={say('Ficou com dúvidas sobre a sua busca?','¿Te quedaron dudas sobre tu búsqueda?')} say={say} onClose={()=>setMoraState(matchMedia('(prefers-reduced-motion:reduce)').matches?'gone':'closing')}/></div>
+    {hasResults&&moraState!=='gone'&&<div className={'mora-entry-search'+(moraState==='closing'?' is-closing':'')} onAnimationEnd={event=>{if(event.currentTarget===event.target&&moraState==='closing'){setMoraState('gone');setMoraSearchDismissed(true);}}}>
+      <div className="mora-entry-search-inner"><MoraEntry id="mora-entry-search-title" title={say('Ficou com dúvidas sobre a sua busca?','¿Te quedaron dudas sobre tu búsqueda?')} say={say} onClose={()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches){setMoraState('gone');setMoraSearchDismissed(true);}else{setMoraState('closing');setMoraSearchDismissed(true);}}}/></div>
     </div>}
     <div className={'flow-results-content'+(carouselMode?' has-visit-carousel':'')}>
       <div className="flow-results-heading">

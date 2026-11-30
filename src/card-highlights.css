@@ -65,3 +65,7 @@ html[data-market-highlight] .flow-grid .discovery-item.has-visit .discovery-card
 @keyframes market-meter-in{from{opacity:0;transform:translate(-50%,8px)}}
 @media(prefers-reduced-motion:reduce){html[data-market-highlight] .discovery-item .discovery-card::after{animation:none;-webkit-mask:none;mask:none}.market-meter{animation:none}}
 @media(forced-colors:active){.discovery-item.has-visit .discovery-card::after{border-color:Highlight}.market-meter{border:1px solid CanvasText;background:Canvas;color:CanvasText}}
+
+/* Results rows without any visit-scheduling card keep the height of a row that has one: the pill (8px + 26px) and the
+   56px slot of the hover button. */
+.flow-result-item.is-visitless-row{padding-bottom:90px}

@@ -167,8 +167,10 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
   }
   function renderGrid(items,part='a'){
     if(!items.length)return null;
+    // A row with no visit-scheduling card keeps the height such a row would have (tag + button slot), so spacing stays even.
+    const visitRows=new Set(items.flatMap((home,index)=>allowsVisitScheduling(home)?[Math.floor(index/columns)]:[]));
     return <div key={`${gridKey}-${safePage}-${part}`} className={`results-grid flow-grid ${updating?'is-updating':''}`} aria-busy={updating}>
-      {items.map((home,index)=><div className="flow-result-item" key={`${home.id}-${safePage}`} style={{'--result-order':Math.min(index,7)}}><HouseCard home={home} search={search} pref={assistantProps.pref} signal={sortSignal(home,sort,language)} contacted={receipts.some(receipt=>receipt.propertyId===home.id)} saved={saved.includes(home.id)} onLike={onSave} onOpen={onOpen}/></div>)}
+      {items.map((home,index)=><div className={'flow-result-item'+(!carouselMode&&!visitRows.has(Math.floor(index/columns))?' is-visitless-row':'')} key={`${home.id}-${safePage}`} style={{'--result-order':Math.min(index,7)}}><HouseCard home={home} search={search} pref={assistantProps.pref} signal={sortSignal(home,sort,language)} contacted={receipts.some(receipt=>receipt.propertyId===home.id)} saved={saved.includes(home.id)} onLike={onSave} onOpen={onOpen}/></div>)}
     </div>;
   }
   return <div ref={root} className="search-flow-page home-evolution">

@@ -23,17 +23,16 @@ test('developments never offer online scheduling or paid placement', () => {
   }
 });
 
-test('cards show placement, or the property type when there is none, never the business type', () => {
+test('cards show only "Patrocinado" (crown for premier); other listings show no property type or operation', () => {
   const seen = new Set();
   for (const home of catalog) {
     const kicker = cardKicker(home, say);
+    if (!listingPlacement(home)) { assert.equal(kicker, null, home.id); seen.add('none'); continue; }
     seen.add(kicker.kind);
-    if (kicker.kind === 'type') assert.equal(kicker.label, 'Departamento');
-    else assert.equal(kicker.label, 'Patrocinado');
+    assert.equal(kicker.label, 'Patrocinado');
     assert.equal(kicker.crown, listingPlacement(home) === 'premier');
-    assert.ok(!/venta|renta|aluguel|venda/i.test(kicker.label));
   }
-  assert.deepEqual([...seen].sort(), ['premier', 'sponsored', 'type']);
+  assert.deepEqual([...seen].sort(), ['none', 'premier', 'sponsored']);
 });
 
 test('the first page holds 40% of listings with visit scheduling and keeps every listing once', () => {

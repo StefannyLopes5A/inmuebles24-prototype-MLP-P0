@@ -45,17 +45,11 @@ export function listingPlacement(home) {
   return null;
 }
 
-/** Property type shown on the card when the listing is neither sponsored nor premier. */
-export function propertyTypeLabel(home, say) {
-  if (home?.development) return say('Empreendimento', 'Desarrollo');
-  return say('Apartamento', 'Departamento');
-}
-
-/** Label above the price: placement when paid, otherwise the property type. */
+/** Line above the price: "Patrocinado" (with the crown for premier). Listings that are neither show nothing: no property type, no operation. */
 export function cardKicker(home, say) {
   const placement = listingPlacement(home);
-  if (placement) return {kind:placement, label:say('Patrocinado', 'Patrocinado'), crown:placement === 'premier'};
-  return {kind:'type', label:propertyTypeLabel(home, say), crown:false};
+  if (!placement) return null;
+  return {kind:placement, label:say('Patrocinado', 'Patrocinado'), crown:placement === 'premier'};
 }
 
 /**

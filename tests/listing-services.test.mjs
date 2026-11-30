@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {homes} from '../src/data.js';
-import {allowsVisitScheduling, cardKicker, listingPlacement, mixVisitListings, marketplaceOnTop, withMarketExtras, visitDays, visitDayLabel, visitDayAvailable, visitDayParts, visitMessage, VISIT_TIMES} from '../src/listingServices.js';
-import {spreadTourListings, prototypeResults, normalizeSearch} from '../src/journey.js';
+import {allowsVisitScheduling, cardKicker, listingTier, sortByTier, orderPagesByTier, mixVisitListings, marketplaceOnTop, withMarketExtras, visitDays, visitDayLabel, visitDayAvailable, visitDayParts, visitMessage, VISIT_TIMES} from '../src/listingServices.js';
+import {prototypeResults, normalizeSearch} from '../src/journey.js';
 import {resultsPageSize} from '../src/resultsPager.js';
 
 const say = (br, es) => es;
@@ -11,7 +11,7 @@ const catalog = homes.filter(home => !home.development);
 test('visit scheduling and placement are stable per listing', () => {
   for (const home of catalog) {
     assert.equal(allowsVisitScheduling(home), allowsVisitScheduling({...home}));
-    assert.equal(listingPlacement(home), listingPlacement({...home}));
+    assert.deepEqual(listingTier(home), listingTier({...home}));
   }
   assert.ok(catalog.some(allowsVisitScheduling) && catalog.some(home => !allowsVisitScheduling(home)));
 });
@@ -19,28 +19,53 @@ test('visit scheduling and placement are stable per listing', () => {
 test('developments never offer online scheduling or paid placement', () => {
   for (const home of homes.filter(item => item.development)) {
     assert.equal(allowsVisitScheduling(home), false);
-    assert.equal(listingPlacement(home), null);
+    assert.equal(listingTier(home).rank, 4);
+    assert.equal(listingTier(home).super || listingTier(home).premier, false);
   }
 });
 
-test('cards read "Súper destacado" (crown for premier) or "Destacado", never a property type or operation', () => {
-  const seen = new Set();
+test('cards read "Súper destacado" or "Destacado", with the crown for Premier, never a property type or operation', () => {
+  const kinds = new Set();
   for (const home of catalog) {
     const kicker = cardKicker(home, say);
-    const placement = listingPlacement(home);
-    seen.add(kicker.kind);
-    assert.equal(kicker.label, placement ? 'Súper destacado' : 'Destacado', home.id);
-    assert.equal(kicker.crown, placement === 'premier');
+    const tier = listingTier(home);
+    kinds.add(kicker.kind);
+    assert.equal(kicker.label, tier.super ? 'Súper destacado' : 'Destacado', home.id);
+    assert.equal(kicker.crown, tier.premier);
     assert.ok(!/venta|renta|departamento|patrocinado/i.test(kicker.label));
   }
-  assert.deepEqual([...seen].sort(), ['featured', 'premier', 'sponsored']);
+  assert.deepEqual([...kinds].sort(), ['featured', 'premier-featured', 'premier-super', 'super']);
+});
+
+test('tier hierarchy: Premier Súper, Súper, Premier Destacado, Destacado', () => {
+  const ranks = {};
+  for (const home of catalog) {
+    const tier = listingTier(home);
+    assert.equal(tier.rank, tier.super ? (tier.premier ? 1 : 2) : (tier.premier ? 3 : 4));
+    ranks[tier.rank] = true;
+  }
+  assert.deepEqual(Object.keys(ranks), ['1', '2', '3', '4']);
+  const sorted = sortByTier(catalog);
+  assert.deepEqual(sorted.map(home => listingTier(home).rank), sorted.map(home => listingTier(home).rank).sort((a, b) => a - b));
+  // Stable inside a tier.
+  const sameTier = sorted.filter(home => listingTier(home).rank === 4).map(home => home.id);
+  assert.deepEqual(sameTier, catalog.filter(home => listingTier(home).rank === 4).map(home => home.id));
+});
+
+test('each results page is ordered by tier, so a Destacado never sits above a Súper destacado on its page', () => {
+  const items = sortByTier(prototypeResults(normalizeSearch({mode:'buy'})));
+  const mixed = orderPagesByTier(mixVisitListings(sortByTier(withMarketExtras(items, {mode:'buy'})), 32, 0.2), 32);
+  for (let start = 0; start < mixed.length; start += 32) {
+    const ranks = mixed.slice(start, start + 32).map(home => listingTier(home).rank);
+    assert.deepEqual(ranks, [...ranks].sort((a, b) => a - b));
+  }
 });
 
 test('the first page holds 40% of listings with visit scheduling and keeps every listing once', () => {
   for (const columns of [1, 2, 3, 4]) {
     const size = resultsPageSize(columns);
     const items = prototypeResults(normalizeSearch({mode:'buy'}));
-    const mixed = mixVisitListings(spreadTourListings(items, columns), size);
+    const mixed = mixVisitListings(items, size);
     assert.equal(mixed.length, items.length);
     assert.equal(new Set(mixed.map(home => home.id)).size, items.length);
     const page = mixed.slice(0, size);
@@ -48,13 +73,6 @@ test('the first page holds 40% of listings with visit scheduling and keeps every
     const available = items.filter(allowsVisitScheduling).length;
     if (available >= target) assert.ok(page.filter(allowsVisitScheduling).length >= target, `${columns} columns`);
   }
-});
-
-test('mixing keeps the tour listings where the spread put them', () => {
-  const items = prototypeResults(normalizeSearch({mode:'buy'}));
-  const spread = spreadTourListings(items, 4);
-  const mixed = mixVisitListings(spread, resultsPageSize(4));
-  assert.deepEqual(mixed.flatMap((home, index) => home.video ? [index] : []), spread.flatMap((home, index) => home.video ? [index] : []));
 });
 
 test('visit slots start tomorrow, span a week and read as local dates', () => {
@@ -86,7 +104,7 @@ test('the marketplace share holds at 20%, 40% and 60% of the first page', () => 
   for (const share of [0.2, 0.4, 0.6]) {
     const items = prototypeResults(normalizeSearch({mode:'buy'}));
     const size = resultsPageSize(4);
-    const mixed = mixVisitListings(withMarketExtras(spreadTourListings(items, 4), {mode:'buy'}), size, share);
+    const mixed = mixVisitListings(withMarketExtras(items, {mode:'buy'}), size, share);
     assert.equal(new Set(mixed.map(home => home.id)).size, mixed.length);
     const onPage = mixed.slice(0, size).filter(allowsVisitScheduling).length;
     assert.equal(onPage, Math.round(size * share), `${share}`);

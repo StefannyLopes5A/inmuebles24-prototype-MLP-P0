@@ -10,7 +10,7 @@ import {MoraEntry} from './MoraEntry.jsx';
 import {HomeInternalLinks} from './HomeInternalLinks.jsx';
 import {Icon} from './App';
 import {useLanguage} from './i18n';
-import {matchingHomes,selectedAreas,spreadTourListings} from './journey';
+import {matchingHomes,selectedAreas} from './journey';
 import {homes,listingPrice} from './data';
 import {PROPERTY_TYPES} from './homeSearchModel';
 import {installHomeMotion} from './homeMotion';
@@ -19,7 +19,7 @@ import {HomePopover} from './HomeSearch';
 import {SORTS,canonicalSort,sortLabel,sortResults,sortSignal} from './resultSort';
 import {ResultsPager} from './ResultsPager.jsx';
 import {padResultPages, resultsBlockSize, resultsPageSize} from './resultsPager.js';
-import {allowsVisitScheduling, marketplaceOnTop, mixVisitListings, TOP_MARKET_ROWS, withMarketExtras} from './listingServices.js';
+import {allowsVisitScheduling, marketplaceOnTop, mixVisitListings, orderPagesByTier, sortByTier, TOP_MARKET_ROWS, withMarketExtras} from './listingServices.js';
 import {useMarketplace} from './marketplace.js';
 import {VisitCarousel} from './VisitCarousel.jsx';
 
@@ -102,14 +102,15 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
   // Marketplace = listings with online visit scheduling. Mixed layout: `market.share` of the first page (recommended order
   // only; price sort keeps its strict order). Carousel layout: all of them move to a row above, and the results keep the rest.
   const base=sort==='recommended'
-    ?spreadTourListings(visible, columns)
+    ?sortByTier(visible)
     :sortResults(visible, sort, new Set(matchingHomes(search).map(home=>home.id)));
   const carouselMode=market.layout==='carousel'&&search.visit!=='only';
   const visitItems=carouselMode?base.filter(allowsVisitScheduling):[];
   const listed=carouselMode?base.filter(home=>!allowsVisitScheduling(home)):base;
   const topMode=market.layout==='top'&&search.visit!=='only';
   const mixing=sort==='recommended'&&!carouselMode&&!topMode&&search.visit!=='only';
-  const ordered=topMode?marketplaceOnTop(withMarketExtras(listed,{mode:search.mode,visit:search.visit}), columns):mixing?mixVisitListings(withMarketExtras(listed,{mode:search.mode,visit:search.visit}), pageSize, market.share):listed;
+  const withExtras=()=>{const pool=withMarketExtras(listed,{mode:search.mode,visit:search.visit});return sort==='recommended'?sortByTier(pool):pool;};
+  const ordered=topMode?marketplaceOnTop(withExtras(), columns):mixing?orderPagesByTier(mixVisitListings(withExtras(), pageSize, market.share), pageSize):listed;
   const hasResults=ordered.length>0||visitItems.length>0;
   const firstPage=ordered.slice(0,pageSize);
   const topSlots=Math.min(ordered.length,columns*TOP_MARKET_ROWS);

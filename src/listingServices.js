@@ -10,8 +10,9 @@ import {homes} from './data.js';
 export const VISIT_SHARE = 0.4;
 /** Share of each operation's catalog that takes online visit bookings. Enough left over for a 20% marketplace page. */
 const VISIT_ELIGIBLE_SHARE = 0.44;
-const SPONSORED_PERCENT = 30;
-const PREMIER_PERCENT = 12;
+/** Share of listings that are "Súper destacado" and, independently, that carry the Premier crown. */
+const SUPER_PERCENT = 30;
+const PREMIER_PERCENT = 15;
 
 const bucket = (kind, home) => seed(`${kind}|${home?.id}`) % 100000;
 
@@ -34,32 +35,49 @@ export function allowsVisitScheduling(home) {
 }
 
 /**
- * Paid placement of a card: `premier` (sponsored with the crown), `sponsored`, or `null`.
- * Premier is always a subset of sponsored, so a listing is never premier alone.
+ * Placement of a listing, from the best tier down:
+ *   1. Premier + Súper destacado   2. Súper destacado   3. Premier + Destacado   4. Destacado
+ * "Súper destacado" and the Premier crown are independent: Premier can sit on a Súper destacado or a Destacado.
+ * Developments have no placement tier of their own and rank as Destacado.
  */
-export function listingPlacement(home) {
-  if (!home || home.development) return null;
-  const value = bucket('placement', home) % 100;
-  if (value < PREMIER_PERCENT) return 'premier';
-  if (value < SPONSORED_PERCENT) return 'sponsored';
-  return null;
+export function listingTier(home) {
+  const dev = !home || home.development;
+  const superListing = !dev && bucket('super', home) % 100 < SUPER_PERCENT;
+  const premier = !dev && bucket('premier', home) % 100 < PREMIER_PERCENT;
+  const rank = superListing ? (premier ? 1 : 2) : (premier ? 3 : 4);
+  return {rank, super:superListing, premier};
 }
 
-/**
- * Line above the price: "Súper destacado" for sponsored and premier listings (with the crown for premier) and
- * "Destacado" for every other one. No property type and no operation on the card.
- */
+/** Line above the price: "Súper destacado" or "Destacado", with the crown for Premier. No property type, no operation. */
 export function cardKicker(home, say) {
-  const placement = listingPlacement(home);
-  if (!placement) return {kind:'featured', label:say('Destaque', 'Destacado'), crown:false};
-  return {kind:placement, label:say('Super destaque', 'Súper destacado'), crown:placement === 'premier'};
+  const tier = listingTier(home);
+  return {
+    kind:['', 'premier-super', 'super', 'premier-featured', 'featured'][tier.rank],
+    label:tier.super ? say('Super destaque', 'Súper destacado') : say('Destaque', 'Destacado'),
+    crown:tier.premier,
+  };
+}
+
+/** The results order within a tier is kept: a stable sort by placement tier, best first. */
+export function sortByTier(items) {
+  return items.map((home, index) => ({home, index, rank:listingTier(home).rank}))
+    .sort((a, b) => a.rank - b.rank || a.index - b.index)
+    .map(item => item.home);
+}
+
+/** Each page ordered by tier, so a Destacado never sits above a Súper destacado on the same page. */
+export function orderPagesByTier(items, pageSize) {
+  const size = Math.max(1, pageSize | 0);
+  const pages = [];
+  for (let start = 0; start < items.length; start += size) pages.push(sortByTier(items.slice(start, start + size)));
+  return pages.flat();
 }
 
 /**
  * Makes the first page of `items` hold `share` of listings with visit scheduling (the marketplace share), when the
- * results have enough of each kind. Order is otherwise kept: a listing from a later page swaps into an evenly spaced
- * slot of the first page, taking the place of one of the other kind with the same tour-video status, so the tour
- * spread survives. Works both ways, so 20%, 40% and 60% each hold on a catalog where half the listings qualify.
+ * results have enough of each kind. Works both ways, so 20%, 40% and 60% each hold. `items` arrive ordered by tier:
+ * the listings that give way are the lowest-tier ones on the page and the ones that come in are the highest-tier
+ * ones from the pages after it, so the hierarchy loses as little as possible. Call `orderPagesByTier` afterwards.
  */
 export function mixVisitListings(items, pageSize, share = VISIT_SHARE) {
   const size = Math.min(Math.max(1, pageSize | 0), items.length);
@@ -70,26 +88,19 @@ export function mixVisitListings(items, pageSize, share = VISIT_SHARE) {
   const adding = count < target;
   const need = Math.abs(target - count);
   if (!need) return items;
-  // Slots to replace are listings of the kind that must give way. A swap pairs listings with the same tour-video
-  // status, so the tour spread survives; non-tour pairs go first, tour pairs only if more are still needed.
   const giveWay = home => allowsVisitScheduling(home) !== adding;
-  let left = need;
-  for (const video of [false, true]) {
-    if (left <= 0) break;
-    const pool = result.slice(size).filter(home => allowsVisitScheduling(home) === adding && Boolean(home.video) === video);
-    const slots = onPage.map((home, index) => giveWay(home) && Boolean(home.video) === video ? index : -1).filter(index => index >= 0);
-    const wanted = Math.min(left, pool.length, slots.length);
-    for (let step = 0; step < wanted; step += 1) {
-      const slot = slots[Math.floor((step + 0.5) * slots.length / wanted)];
-      const incoming = pool[step];
-      const from = result.indexOf(incoming);
-      const current = result[slot];
-      result[slot] = incoming;
-      result[from] = current;
-    }
-    left -= wanted;
+  const slots = onPage.map((home, index) => giveWay(home) ? index : -1).filter(index => index >= 0).reverse();
+  const pool = result.slice(size).filter(home => allowsVisitScheduling(home) === adding);
+  const wanted = Math.min(need, pool.length, slots.length);
+  if (!wanted) return items;
+  for (let step = 0; step < wanted; step += 1) {
+    const slot = slots[step];
+    const incoming = pool[step];
+    const from = result.indexOf(incoming);
+    const current = result[slot];
+    result[slot] = incoming;
+    result[from] = current;
   }
-  if (left === need) return items;
   return result;
 }
 

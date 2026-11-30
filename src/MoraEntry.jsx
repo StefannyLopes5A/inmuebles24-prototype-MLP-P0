@@ -55,7 +55,6 @@ export function MoraEntry({id, title, questions = [], qa = [], say, className = 
       <div className="me-foot">
         <p className="me-more">{say('Quer saber mais? Continue a conversa com a Mora.', '¿Quieres saber más? Sigue la conversación con Mora.')}</p>
         <div className="me-actions">
-          <button type="button" className="me-button me-app" onClick={() => setChannel('app')}>{say('No app', 'En la app')}</button>
           <button type="button" className="me-button me-whatsapp" onClick={() => setChannel('whatsapp')}><img src="/assets/mora-entry/whatsapp.svg" alt="" width="20" height="20"/>{say('No WhatsApp', 'En WhatsApp')}</button>
         </div>
       </div>

@@ -175,8 +175,9 @@
 @media(max-width:700px){
   /* Price card right after the summary */
   html body .pp-layout>*{order:3}
-  html body .pp-layout>.pp-intro{order:1}
-  html body .pp-layout>.pp-aside{order:2;margin-bottom:0}
+  /* The price and contact card sits 24px from the advertiser above and 24px from Bianca's reading below. */
+  html body .pp-layout>.pp-intro{order:1;margin-bottom:0}
+  html body .pp-layout>.pp-aside{order:2;margin-block:0 24px}
   html body .pp-intro-amount{font-size:20px;line-height:26px}
   html body .pp-intro-fees{font-size:14px;line-height:20px}
   html body .pp-intro-fees+.pp-mora-pill{margin-top:12px}
@@ -294,4 +295,27 @@
 @media (max-width: 700px) {
   html body .me:not(.me-card) .me-br{display:inline}
   html body .me:not(.me-card) .me-title>span+span{margin-top:8px;font-size:12px;line-height:16px;font-weight:400}
+}
+
+/* Points of interest on phones: "Ver más" belongs to the list above it (16px), not to the box below (32px). */
+@media (max-width: 700px) {
+  html body .pp-places-more{margin-top:-16px}
+}
+
+/* "Lo que más destacan" on phones: five chips that wrap, then "Ver más" for the rest (no carousel). */
+@media (max-width: 700px) {
+  html body .pp-rating-tags ul{flex-wrap:wrap;gap:8px 12px;margin-inline:0;padding:0;overflow:visible;scroll-snap-type:none}
+  html body .pp-rating-tags li{flex:0 1 auto;max-width:100%;scroll-snap-align:none}
+}
+
+/* "¿Qué te pareció este inmueble?" on phones: only the title sits beside the mark; the "Me gustó" rows use the full card width. */
+@media (max-width: 700px) {
+  html body .lfeed{flex-wrap:wrap;align-items:flex-start;gap:16px 12px}
+  html body .lfeed-body{display:contents}
+  html body .lfeed-title{flex:1 1 0;min-width:0;order:1}
+  html body .lfeed-mark{order:0}
+  /* Divider between the title and the like / dislike rows. */
+  html body .lfeed-body::before{content:'';order:2;flex:0 0 100%;height:1px;background:#c8c8c8}
+  html body .lfeed-row,html body .lfeed-note{order:3;flex:0 0 100%;width:100%}
+  html body .lfeed-note:empty{display:none}
 }

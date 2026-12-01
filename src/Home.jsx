@@ -8,7 +8,6 @@ import {listingDetails} from './listingPresentation';
 import {Icon} from './App';
 import {HomeSearch} from './HomeSearch.jsx';
 import {NeighborhoodRail} from './NeighborhoodRail.jsx';
-import {HomeGuestPromo} from './HomeGuestPromo.jsx';
 import {HomePopularCities} from './HomePopularCities.jsx';
 import {HomeBlog} from './HomeBlog.jsx';
 import {HomeCityGuide} from './HomeCityGuide.jsx';
@@ -364,7 +363,6 @@ export function Home({search,setSearch,onSearch,saved,onLike,onOpen,receipts=[],
     <div className="home-ideas-reveal" inert={stage<1}>
       <IdeaCards key={`${search.mode}-${signedIn}-${ideaCards[0]?.id||'ideas'}`} cards={ideaCards} heading={ideaHeading} variant={signedIn?'recent':'suggestions'} infiniteLoop={false} saved={saved} onLike={onLike} onOpen={onOpen} onRunSearch={runIdeaSearch}/>
     </div>
-    {!signedIn && <div className="home-guest-promo-reveal" inert={stage<1}><HomeGuestPromo onLogin={onLogin}/></div>}
     </div>
     <div className="home-discovery-reveal" inert={stage<3}>
       {signedIn

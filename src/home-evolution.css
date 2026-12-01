@@ -248,7 +248,7 @@
 .home-price-fields input:focus-visible{outline:2px solid #f50;outline-offset:2px}
 .home-evolution .idea-section{padding:64px 0 48px}
 .home-evolution .idea-section h2{margin:0 var(--home-page-gutter) 24px;font-size:18px;line-height:24px;letter-spacing:0;color:#111}
-.home-evolution[data-home-session=guest] .idea-section{padding-top:40px;padding-bottom:56px;border-bottom:0}
+.home-evolution[data-home-session=guest] .idea-section{padding-top:40px;padding-bottom:0;border-bottom:0}
 .home-evolution[data-home-session=guest] .idea-section h2{font-size:16px;font-weight:600;line-height:22px;color:#3d3d3d}
 .home-evolution[data-home-session=guest] .home-search{padding-bottom:0}
 /* Default and hybrid search keep 48px below the form, in guest sessions and on mobile too. The original layout has its own padding. */

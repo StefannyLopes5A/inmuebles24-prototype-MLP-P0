@@ -1,0 +1,297 @@
+/* Mobile redesign (<= 700px). Loaded last, after mobile-polish.css. `html body` lifts these over older, more specific rules. */
+
+/* ---- 1. Header and drawer ---- */
+.header-burger,.header-drawer{display:none}
+@media(max-width:700px){
+  html body .home-header .home-header-bar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;min-height:72px;padding:14px var(--home-page-gutter)}
+  html body .home-header nav.figma-header-links{display:none}
+  html body .home-header .brand{justify-self:center;grid-column:2;min-width:0;flex:none}
+  html body .home-header .brand img{width:auto;max-width:100%;height:28px}
+  html body .home-header .header-burger{grid-column:1;grid-row:1;display:inline-grid;place-items:center;justify-self:start;width:44px;height:44px;padding:0;border:1px solid #ededed;border-radius:50%;background:#fff;cursor:pointer}
+  html body .home-header .header-burger span,html body .home-header .header-burger span::before,html body .home-header .header-burger span::after{display:block;width:15px;height:1.25px;border-radius:2px;background:#000;content:'';transition:transform 200ms ease,background-color 200ms ease}
+  html body .home-header .header-burger span{position:relative}
+  html body .home-header .header-burger span::before{position:absolute;top:-5px}
+  html body .home-header .header-burger span::after{position:absolute;top:5px}
+  html body .home-header .header-burger[aria-expanded=true] span{background:transparent}
+  html body .home-header .header-burger[aria-expanded=true] span::before{transform:translateY(5px) rotate(45deg)}
+  html body .home-header .header-burger[aria-expanded=true] span::after{transform:translateY(-5px) rotate(-45deg)}
+
+  .header-drawer{display:block;position:fixed;inset:0;z-index:200;visibility:hidden;pointer-events:none;transition:visibility 0s linear 300ms}
+  .header-drawer.is-open{visibility:visible;pointer-events:auto;transition-delay:0s}
+  .header-drawer-backdrop{position:absolute;inset:0;background:#000;opacity:0;transition:opacity 300ms ease}
+  .header-drawer.is-open .header-drawer-backdrop{opacity:.45}
+  .header-drawer-panel{position:absolute;inset:0 auto 0 0;display:flex;flex-direction:column;width:min(86vw,360px);background:#fff;color:#111;font-family:var(--app-font);transform:translateX(-100%);transition:transform 300ms cubic-bezier(.32,.72,0,1);box-shadow:0 0 32px #0003}
+  .header-drawer.is-open .header-drawer-panel{transform:translateX(0)}
+  .header-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border:0}
+  .header-drawer-user{display:flex;align-items:center;gap:12px;min-width:0}
+  .header-drawer-user img{width:44px;height:44px;border:0;border-radius:50%;box-shadow:none;object-fit:cover;flex:none}
+  .header-drawer-user div{display:grid;min-width:0}
+  .header-drawer-user strong{font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .header-drawer-user span{font-size:12px;color:#6a6a6a}
+  .header-drawer-auth{display:flex;gap:8px;flex:1;min-width:0}
+  .header-drawer-auth a{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:1 1 0;min-height:44px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:600;text-decoration:none}
+  .header-drawer-auth a.figma-login{border:1px solid #ff925c;background:linear-gradient(180deg,#f50,#ff9f70);color:#fff}
+  .header-drawer-auth a.figma-publish{border:1px solid #00000024;background:#fff;color:#111}
+  .header-drawer-close{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #ededed;border-radius:50%;background:#fff;cursor:pointer}
+  .header-drawer-close span,.header-drawer-close span::before,.header-drawer-close span::after{display:block;width:15px;height:1.25px;background:#000;content:''}
+  .header-drawer-close span{position:relative;background:transparent}
+  .header-drawer-close span::before{position:absolute;transform:rotate(45deg)}
+  .header-drawer-close span::after{position:absolute;transform:rotate(-45deg)}
+  .header-drawer-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 20px calc(24px + env(safe-area-inset-bottom,0px))}
+  .account-list,.header-drawer-nav{list-style:none;margin:0;padding:0}
+  .account-list-item{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0;border:0;background:none;color:#111;font:inherit;font-size:15px;text-align:left;cursor:pointer}
+  .account-list{padding-bottom:8px;border-bottom:1px solid #ededed}
+  .header-drawer-currency{display:flex;gap:8px;padding:16px 0 8px}
+  .header-drawer-currency button{min-height:40px;padding:0 16px;border:1px solid #00000024;border-radius:999px;background:#fff;color:#111;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+  .header-drawer-currency button[aria-pressed=true]{border-color:#111;box-shadow:inset 0 0 0 1px #111}
+  .header-drawer-note{margin:0 0 8px;color:#6a6a6a;font-size:12px}
+  .header-drawer-nav>li{border-bottom:1px solid #f0f0f0}
+  .header-drawer-nav .header-mobile-trigger,.header-drawer-nav .header-mobile-link{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0;border:0;background:none;color:#000;font:inherit;font-size:16px;font-weight:600;text-align:left;text-decoration:none;cursor:pointer}
+  .header-drawer-nav .header-mobile-trigger[aria-expanded=true] .header-menu-chevron{transform:rotate(180deg)}
+  .header-drawer-nav .header-mobile-columns{display:grid;gap:16px;padding:0 0 16px}
+  .header-drawer-nav .header-mobile-columns p{margin:0 0 8px;font-size:14px;font-weight:600;color:#111}
+  .header-drawer-nav .header-mobile-columns ul{list-style:none;margin:0;padding:0}
+  .header-drawer-nav .header-mobile-columns li a{display:block;padding:6px 0;color:#555;font-size:14px;text-decoration:none}
+  .account-logout{margin-top:16px;padding-top:4px;border-top:1px solid #ededed}
+}
+@media(prefers-reduced-motion:reduce){
+  .header-drawer,.header-drawer-backdrop,.header-drawer-panel,.header-burger span,.header-burger span::before,.header-burger span::after{transition:none!important}
+}
+
+/* ---- 2. Results page ---- */
+.mora-summary,.flow-title-short,.flow-results-subtitle,.flow-crumbs-bottom,.flow-sort-icon,.map-pills,.all-filters-grip{display:none}
+@media(max-width:700px){
+  :root{--results-section-pad:32px}
+  /* Sticky search bar: the header scrolls away, the bar sticks to the top. */
+  html body .mora-bar{top:0;border-bottom:1px solid #ededed}
+  html body .mora-bar-divider{display:none}
+  html body .mora-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px var(--home-page-gutter) 12px;border-bottom:1px solid #00000014}
+  html body .mora-summary-text{display:grid;gap:2px;flex:1;min-width:0;padding:0;border:0;background:none;color:#111;font:inherit;text-align:left;cursor:pointer}
+  html body .mora-summary-text strong{font-size:15px;line-height:20px;font-weight:600}
+  html body .mora-summary-text span{overflow:hidden;color:#6a6a6a;font-size:13px;line-height:18px;text-overflow:ellipsis;white-space:nowrap}
+  html body .mora-summary-tune{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;cursor:pointer}
+  html body .mora-summary-tune img{width:16px;height:16px}
+  /* On phones the location lives only inside the filters sheet; the summary row above already names it. */
+  html body .mora-collapsed{display:none}
+  html body .mora-collapsed .mora-filter-region,html body .mora-collapsed .mora-save{display:none}
+  html body .mora-collapsed .lf-bar{flex:1 1 100%;margin:0;border:0}
+  html body .mora-collapsed .lf-bar .lf-box{min-height:56px;padding:0 var(--home-page-gutter);font-size:14px}
+  html body .mora-collapsed .lf-bar .lf-placeholder{font-size:14px}
+
+  /* Heading */
+  html body .flow-results-content{padding:20px 0 0}
+  html body .flow-results-heading{flex-wrap:nowrap;margin-bottom:16px;align-items:flex-start;gap:12px}
+  html body .flow-results-title{flex:1 1 0}
+  html body .flow-results-title{gap:4px}
+  html body .flow-results-crumbs.is-top{display:none}
+  html body .flow-crumbs-bottom{display:block;padding:var(--results-section-pad) var(--home-page-gutter) 0}
+  html body .flow-results-heading h1{font-size:20px;line-height:28px;font-weight:600}
+  html body .flow-title-full{display:none}
+  html body .flow-title-short{display:inline}
+  html body .flow-results-subtitle{display:block;margin:0;color:#6a6a6a;font-size:13px;line-height:18px}
+  html body .flow-sort{flex:none;width:44px;height:44px;min-height:0;padding:0;justify-content:center;gap:0}
+  html body .flow-sort .flow-sort-label,html body .flow-sort .mora-chevron{display:none}
+  html body .flow-sort .flow-sort-icon{display:block}
+
+  /* Sections below the results: 32 above + 32 below, titles 20px, subtitles 14px */
+  html body .search-flow-page :is(.price-insights,.region-insights,.search-faq,.nearby-places,.cost-of-living,.home-links,.nearby-results,.neighborhood-section){padding-block:var(--results-section-pad)}
+  html body .search-flow-page :is(.price-insights-nearby h2,.region-about h2,.nearby-places-heading h2,.cost-of-living-heading h2,.search-faq-heading h2,.home-links h2,.nearby-results .discovery-heading h2,.price-insights-summary){font-size:20px;line-height:28px}
+  html body .search-flow-page :is(.nearby-results .discovery-heading p,.search-faq-heading p,.price-insights-lead p,.home-links p){font-size:14px;line-height:20px}
+  html body .search-flow-page :is(.btn-secondary,.mini-secondary,.all-filters-clear,.pp-pill){font-size:14px}
+
+  /* Region and price blocks */
+  html body .price-insights-nearby-top{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+  html body .price-insights-nearby-top h2{flex:1 1 0;min-width:0}
+  html body .price-insights-nearby-top .price-insights-metric{flex:none;gap:8px;padding:8px 12px;font-size:14px}
+  /* Each neighborhood is one full-width row: name left, price right, the bar across the whole width below. */
+  html body .price-insights-areas{display:grid;grid-template-columns:1fr;row-gap:28px;width:100%}
+  html body .price-insights-area{display:grid;grid-column:1/-1;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name price" "bar bar";column-gap:12px;row-gap:12px;align-items:center;width:100%}
+  html body .price-insights-area-name{grid-area:name;justify-self:start}
+  html body .price-insights-area-price{grid-area:price;min-width:0;font-size:14px;text-align:right}
+  html body .price-insights-area .price-insights-bar{grid-area:bar}
+  html body .price-insights-bar{display:block;width:100%;height:6px}
+  html body .region-insights .btn-secondary,html body .region-insights [class*=guide] button{width:100%}
+
+  /* FAQ */
+  html body .search-faq-link img{display:none}
+
+  /* Floating pills (Figma 13257:7578): map and saved search */
+  html body .map-float{inset:auto 0 calc(16px + env(safe-area-inset-bottom,0px)) 0;width:auto;height:auto;overflow:visible;border-radius:0;background:none;box-shadow:none;pointer-events:none;display:flex;justify-content:center}
+  html body .map-float-canvas,html body .map-float-trigger{display:none}
+  html body .map-pills{display:flex;align-items:center;justify-content:center;gap:12px;pointer-events:none}
+  html body .map-pill{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 12px;border:1px solid rgba(0,0,0,.06);border-radius:999px;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 #ffffffcc,0 2px 10px #0000001f;color:#111;font:590 12px/1 var(--app-font,inherit);white-space:nowrap;cursor:pointer}
+  html body .map-pill img,html body .map-pill svg{width:16px;height:16px;flex:none}
+  html body .map-show-pill,html body .map-list-pill{width:132px}
+  html body .map-alert-pill{width:156px}
+  html body .map-list-pills{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:5;pointer-events:none}
+  html body .rm-bar .rm-close{display:none}
+
+  /* All-filters dialog becomes a bottom sheet that grows to full screen on scroll */
+  html body .all-filters-dialog{inset:auto 0 0 0;margin:0;width:100%;max-width:100%;height:82dvh;max-height:100dvh;border-radius:24px 24px 0 0;transition:height 300ms cubic-bezier(.32,.72,0,1),border-radius 300ms ease}
+  html body .all-filters-dialog.is-full{height:100dvh;border-radius:0}
+  html body .all-filters-dialog::backdrop{backdrop-filter:none}
+  html body .all-filters-grip{display:block;flex:none;width:40px;height:4px;margin:8px auto 0;border-radius:2px;background:#d9d9d9}
+  html body .all-filters-dialog>header{padding:12px 20px 16px}
+  html body .all-filters-dialog h2{margin:0;font-size:20px}
+  html body .all-filters-dialog.is-full>header{padding-block:8px}
+  html body .all-filters-dialog.is-full h2{font-size:18px}
+  html body .all-filters-dialog>header p{transition:opacity 200ms ease,max-height 300ms ease;max-height:40px}
+  html body .all-filters-dialog.is-full>header p{opacity:0;max-height:0;margin:0;overflow:hidden}
+  html body .all-filters-body{padding:20px}
+  html body .all-filters-dialog>footer{flex-wrap:nowrap;gap:12px;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid #00000014}
+  html body .all-filters-dialog .all-filters-clear{flex:none;min-height:48px;padding:12px 16px;font-size:14px}
+  html body .all-filters-dialog .all-filters-see{flex:1;min-height:48px;padding:12px 16px}
+  html body .area-range-suggestions,html body .area-range .all-filter-options{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-20px;padding-inline:20px;scroll-snap-type:x proximity;scroll-padding-inline:20px;-webkit-overflow-scrolling:touch}
+  /* The area suggestions are a carousel: each pill keeps its natural width on one line instead of squeezing to fit. */
+  html body .area-range .all-filter-options::-webkit-scrollbar{display:none}
+  html body .area-range .all-filter-options button{flex:none;width:auto;white-space:nowrap;scroll-snap-align:start}
+}
+@media(max-width:700px) and (prefers-reduced-motion:reduce){
+  html body .all-filters-dialog,html body .all-filters-dialog>header p{transition:none}
+}
+
+/* Related searches, FAQ link and other "Ver más" patterns (hidden on desktop) */
+.home-links-more,.search-faq-cta.is-after{display:none}
+@media(max-width:700px){
+  html body .search-faq-cta.is-before{display:none}
+  html body .search-faq-cta.is-after{display:block;align-self:center;min-height:44px;padding:8px 0;margin-top:-16px;text-align:center;font-size:14px}
+  html body .search-faq-count{text-align:center}
+  html body .home-links-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 16px}
+  html body .home-links-grid li[data-extra]{display:none}
+  html body .home-links-grid.is-expanded li[data-extra]{display:block}
+  html body .home-links-grid .home-links-more{display:block}
+  html body .home-links-grid .home-links-more button{min-height:44px;font-size:13px}
+  html body .home-links-grid .home-links-more strong{text-decoration:underline;text-underline-offset:3px}
+}
+
+/* ---- 3. Listing page ---- */
+.pp-float-cta,.pp-reviews-heading,.pp-tags-more,.pp-intro-crumbs.is-end{display:none}
+.pp-fair-track{background:none}
+.pp-fair-track i:nth-child(1),.pp-fair-track i:nth-child(2),.pp-fair-track i:nth-child(3){background:none}
+.pp-fair-track{background:linear-gradient(90deg,#2e9d6b 0%,#2f6fdf 50%,#ff5500 100%)}
+.pp-fair{--fair-color:#2f6fdf}
+.pp-fair-marker{background:var(--fair-color)!important}
+.pp-fair-score,.pp-fair-copy b{color:var(--fair-color)}
+@media(max-width:700px){
+  /* Price card right after the summary */
+  html body .pp-layout>*{order:3}
+  html body .pp-layout>.pp-intro{order:1}
+  html body .pp-layout>.pp-aside{order:2;margin-bottom:0}
+  html body .pp-intro-amount{font-size:20px;line-height:26px}
+  html body .pp-intro-fees{font-size:14px;line-height:20px}
+  html body .pp-intro-fees+.pp-mora-pill{margin-top:12px}
+  html body .pp-mora-pill{align-self:flex-start}
+  html body .pp-fair-track{height:6px;bottom:7px}
+  /* Section rhythm: 24 above and below, title to content 16 */
+  html body .pp-section{padding-block:24px}
+  html body .pp-section-title,html body .pp-similar-title{margin:0 0 16px;font-size:20px;line-height:26px}
+  html body .pp-about-head .pp-section-title{margin:0 0 16px}
+  html body .pp-similar-sub{font-size:14px}
+  html body .pp-ask-section{margin:0}
+  html body .pp-ask-section>*{margin-block:0}
+  /* Reviews */
+  html body .pp-reviews{gap:32px}
+  html body .pp-reviews-heading{display:block;margin:32px 0 16px;font-size:16px;line-height:22px;font-weight:600}
+  html body .pp-tags-more{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:#222;font:inherit;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  html body .pp-rating-mora,html body .pp-rating-hero p{font-size:14px}
+  /* Listing codes: one per line, no dot separators */
+  html body .pp-codes{display:grid;gap:4px;list-style:none;padding:0}
+  html body .pp-codes .pp-code::before,html body .pp-codes .pp-code::after{content:none!important}
+  /* Breadcrumb goes to the end of the page */
+  html body .pp-intro-crumbs.is-top{display:none}
+  html body .pp-intro-crumbs.is-end{display:flex;padding:24px var(--home-page-gutter)}
+  /* Floating visit button */
+  html body .pp-float-cta{display:inline-flex;align-items:center;justify-content:center;position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:80;min-height:48px;padding:0 28px;border:0;border-radius:999px;background:linear-gradient(180deg,#ff5500 0%,#ffad85 100%);color:#fff;font:600 16px/1 var(--app-font,inherit);box-shadow:0 6px 20px #00000040;opacity:0;transform:translate(-50%,16px);pointer-events:none;transition:opacity 200ms ease,transform 240ms cubic-bezier(.22,1,.36,1);cursor:pointer}
+  html body .pp-float-cta.is-visible{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+}
+@media(max-width:700px) and (prefers-reduced-motion:reduce){html body .pp-float-cta{transition:none}}
+
+/* ---- 4. Home ---- */
+@media(max-width:700px){
+  /* Search: sentence at 20px, tight lines, button full width below the field */
+  html body .home-search[data-layout=original]{--home-query-size:20px;--home-sentence-size:20px}
+  html body .home-search[data-layout=original] .home-sentence{gap:2px 8px;line-height:1.25}
+  html body .home-search[data-layout=original] .home-detail-row{margin-top:8px;flex-direction:column;align-items:stretch}
+  html body .home-search[data-layout=original] .home-start-slot{margin:0;width:100%}
+  html body .home-search[data-layout=original] .home-start{width:100%;justify-content:center}
+  html body .home-composer{--home-composer-copy-size:20px}
+  html body .home-composer .home-start-slot,html body .home-composer .home-start{width:100%;justify-content:center}
+  html body .home-composer .home-start-slot{margin-left:0}
+  html body :is(.home-composer,.home-search[data-layout=original]) .home-query-clear img{width:16px;height:16px}
+
+  /* Recent searches and suggestions: horizontal cards that bleed to the edge */
+  html body .idea-section .idea-rail{display:flex;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;gap:12px;padding-inline:var(--home-page-gutter);scroll-padding-inline:var(--home-page-gutter)}
+  html body .idea-section .idea-card{flex:0 0 84%;max-width:320px;scroll-snap-align:start}
+
+  /* Section titles 20px, subtitles 14px */
+  html body .home-evolution :is(.discovery-heading h2,.idea-section h2,.home-blog-head h2,.home-brokers h2,.home-links h2,.home-guest-promo-text h2){font-size:20px;line-height:28px}
+  html body .home-evolution :is(.discovery-heading p,.home-links p,.home-brokers>p){font-size:14px;line-height:20px}
+
+  /* Blog: title and link come before the featured story */
+  html body .home-blog{grid-template-columns:minmax(0,1fr);gap:24px}
+  html body .home-blog-side{display:contents}
+  html body .home-blog-head{order:-1}
+  html body .home-blog-feature{order:0;min-height:360px}
+  html body .home-blog-list{order:1}
+  html body .home-blog-more{min-height:44px}
+
+  /* Cities */
+  html body .home-popular-cities .home-pill,html body .home-city-tab{font-size:16px}
+
+  /* Brokers: rating follows the logo touched, always at the height of the middle logo */
+  html body .home-brokers h2{margin-bottom:28px}
+  html body .home-broker .home-broker-review{opacity:0;visibility:hidden;pointer-events:none}
+  html body .home-brokers[data-dealt=true] .home-broker[data-active] .home-broker-review{opacity:1;visibility:visible;pointer-events:auto;bottom:calc(100% + 24px + var(--drop) * var(--card))}
+  html body .home-brokers[data-dealt=true] .home-broker:hover:not([data-active]) .home-broker-review{opacity:0;visibility:hidden}
+}
+@media(max-width:360px){html body .home-popular-cities .home-pill,html body .home-city-tab{font-size:14px}}
+@media(max-width:320px){html body .home-composer{--home-composer-copy-size:18px}}
+@media(max-width:700px){
+  html body[data-home-motion] .home-evolution :is(.discovery-heading h2,.idea-section h2,.home-blog-head h2,.home-brokers h2,.home-links h2){font-size:20px;line-height:28px}
+  html body[data-home-motion] .home-evolution :is(.discovery-heading p,.home-links p,.home-brokers>p){font-size:14px;line-height:20px}
+  html body .home-search[data-layout=original] .home-sentence{flex-wrap:wrap;max-width:100%}
+  html body .home-search[data-layout=original] .home-word{max-width:100%}
+}
+
+/* "¿Te quedó alguna duda?" on phones: the rule and the line sit at their own height, the button reads only "WhatsApp". */
+@media (max-width: 700px) {
+  html body .me-card .me-foot{gap:16px}
+  html body .me-card .me-more{flex:none;font-size:14px;line-height:20px}
+  html body .me-card .me-lead{display:none}
+  html body .me-card .me-note{font-size:14px;line-height:20px}
+}
+
+/* Bianca's banner on phones: the title reads at 14px. */
+@media (max-width: 700px) {
+  html body .me:not(.me-card) .me-title{font-size:14px;line-height:20px}
+}
+
+/* Carousels on phones: every card fills its item, so the visit / WhatsApp buttons share one baseline even when a card has no visit tag. */
+@media (max-width: 700px) {
+  html body .discovery-rail>.discovery-item{display:flex}
+  html body .discovery-rail>.discovery-item>.discovery-card{flex:1 1 auto;min-width:0}
+}
+
+/* Neighborhood guide card on phones: the button fills the card width. */
+@media (max-width: 700px) {
+  html body .region-guide{align-self:stretch;width:100%;display:grid}
+  html body .region-guide .btn-secondary{width:100%;box-sizing:border-box;justify-content:center}
+}
+
+/* Bianca's banner on phones: tighter spacing, 14px button, and the close button is out of the flow so the text ignores its margin. */
+@media (max-width: 700px) {
+  html body .me:not(.me-card){position:relative;gap:12px;padding:16px}
+  html body .me:not(.me-card).is-closable{padding-right:16px}
+  html body .me:not(.me-card).is-closable .me-title{padding-right:0}
+  html body .me:not(.me-card) .me-close{position:absolute;top:4px;right:4px;width:36px;height:36px}
+  html body .me:not(.me-card) .me-actions{gap:8px}
+  html body .me:not(.me-card) .me-button{height:44px;min-height:44px;padding:10px 16px;font-size:14px;line-height:20px}
+  html body .me:not(.me-card) .me-mark img{width:32px;height:32px}
+}
+
+/* Second sentence: 12px, regular weight, with space after the first. */
+.me .me-br{display:none}
+@media (max-width: 700px) {
+  html body .me:not(.me-card) .me-br{display:inline}
+  html body .me:not(.me-card) .me-title>span+span{margin-top:8px;font-size:12px;line-height:16px;font-weight:400}
+}

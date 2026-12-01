@@ -125,11 +125,13 @@ function ResultsLinks({related, search, onSearch, onOpen, say, pt, id = 'results
 }
 
 /** Section from Figma 13043:12944: heading with arrows, one pill per group, and the selected group's links in a grid. */
+const VISIBLE_LINKS = 9;
 function LinkTabs({id, className = '', title, subtitle, groups}) {
   const {t} = useLanguage();
   const [index, setIndex] = useState(0);
+  const [expanded, setExpanded] = useState(false);
   const signature = groups.map(group => group.id).join('|');
-  useEffect(() => setIndex(0), [signature]);
+  useEffect(() => {setIndex(0); setExpanded(false);}, [signature]);
   if (!groups.length) return null;
   const at = Math.min(index, groups.length - 1);
   const group = groups[at];
@@ -140,12 +142,15 @@ function LinkTabs({id, className = '', title, subtitle, groups}) {
       onMove={direction => setIndex(Math.max(0, Math.min(groups.length - 1, at + direction)))}/>
     <div className="home-links-tabs" role="group" aria-label={title}>
       {groups.map((item, position) => <button key={item.id} type="button" className="home-pill home-city-tab"
-        aria-pressed={position === at} onClick={() => setIndex(position)}>{item.image && <img className="home-city-tab-image" src={item.image} alt="" width="40" height="40" loading="lazy"/>}{item.title}</button>)}
+        aria-pressed={position === at} onClick={() => {setIndex(position); setExpanded(false);}}>{item.image && <img className="home-city-tab-image" src={item.image} alt="" width="40" height="40" loading="lazy"/>}{item.title}</button>)}
     </div>
-    <ul className="home-links-grid" key={group.id}>
-      {group.items.map(item => <li key={item.id}>
+    <ul className={'home-links-grid' + (expanded ? ' is-expanded' : '')} key={group.id}>
+      {group.items.map((item, position) => <li key={item.id} data-extra={position >= VISIBLE_LINKS ? '' : undefined}>
         <button type="button" onClick={item.onClick}><strong>{item.label}</strong><span>{item.sub}</span></button>
       </li>)}
+      {group.items.length > VISIBLE_LINKS && <li className="home-links-more">
+        <button type="button" aria-expanded={expanded} onClick={() => setExpanded(open => !open)}><strong>{expanded ? t('Ver menos') : t('Ver más')}</strong></button>
+      </li>}
     </ul>
   </section>;
 }

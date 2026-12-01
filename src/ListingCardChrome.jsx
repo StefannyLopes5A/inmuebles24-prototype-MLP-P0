@@ -72,3 +72,14 @@ export function VisitScheduleTag({say}) {
     <span className="sr-only">{say('Agendamento de visita online. Confirmação em até 24 horas.', 'Agenda tu visita en línea. Confirmación en un máximo de 24 horas.')}</span>
   </span>;
 }
+
+/** "Publicado há 21 dias", with "oportunidade de negociação" on some listings that have been up for over 90 days. */
+export function ListingAgeTag({age, say}) {
+  const when = age.over ? say('+ 90 dias', '+ 90 días') : say(`${age.days} dias`, `${age.days} días`);
+  const text = `${say('Publicado há ', 'Publicado hace ')}${when}`;
+  const deal = age.negotiable ? say('oportunidade de negociação', 'oportunidad de negociación') : '';
+  return <span className="discovery-age" data-negotiable={age.negotiable || undefined}>
+    {age.negotiable && <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>}
+    <span>{text}{deal && <><span className="discovery-separator" aria-hidden="true">•</span>{deal}</>}</span>
+  </span>;
+}

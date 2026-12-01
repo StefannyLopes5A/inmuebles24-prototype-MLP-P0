@@ -1,5 +1,7 @@
 import React, {lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
+import {createPortal} from 'react-dom';
 import {useReducedMotion} from 'motion/react';
+import {allowsVisitScheduling} from './listingServices.js';
 import {FairPriceScore} from './FairPriceScore.jsx';
 import {Icon} from './App';
 import {homes, listingPrice} from './data';
@@ -116,6 +118,27 @@ export function PropertyDetail({home, search, pref = 'none', sort = 'recommended
   const toggleInsight = section => setOpenInsights(current => { const next = new Set(current); if (!next.delete(section)) next.add(section); return next; });
   useEffect(() => { setOpenInsights(new Set()); }, [home.id]);
   const price = listingPrice(home);
+  const priceRow = useRef(null), pillWidth = useRef(0);
+  const [pillBelow, setPillBelow] = useState(false);
+  const [floatCta, setFloatCta] = useState(false);
+  // On a narrow screen the pill moves under the fees line when it does not fit beside the price.
+  useLayoutEffect(() => {
+    const row = priceRow.current;
+    if (!row) return undefined;
+    const measure = () => {
+      const pill = row.querySelector('.pp-mora-pill'), amount = row.querySelector('.pp-intro-amount');
+      if (pill) pillWidth.current = pill.offsetWidth;
+      if (!amount || !pillWidth.current) return;
+      const compact = window.matchMedia('(max-width:700px)').matches;
+      const fits = amount.offsetWidth + 12 + pillWidth.current <= row.clientWidth;
+      setPillBelow(compact && !fits);
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(row);
+    measure();
+    return () => observer.disconnect();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [home.id, home.mode, language, currency]);
   const isSaved = saved.includes(home.id);
 
   useLayoutEffect(() => {title.current?.focus({preventScroll:true});}, []);
@@ -135,6 +158,26 @@ export function PropertyDetail({home, search, pref = 'none', sort = 'recommended
     return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); cancelAnimationFrame(frame); };
   }, []);
 
+  // Phones: once the card's own visit button scrolls out of view, a floating button takes its place.
+  useEffect(() => {
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const compact = window.matchMedia('(max-width:700px)').matches;
+      const button = card.current?.querySelector('.pp-card .mini-primary');
+      const nav = document.querySelector('.pp-nav');
+      if (!compact || !button) { setFloatCta(false); return; }
+      const edge = nav && nav.classList.contains('is-visible') ? nav.getBoundingClientRect().bottom : 0;
+      const box = button.getBoundingClientRect();
+      setFloatCta(box.bottom < edge || box.top > window.innerHeight);
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(check); };
+    window.addEventListener('scroll', onScroll, {passive:true});
+    window.addEventListener('resize', onScroll);
+    check();
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); cancelAnimationFrame(frame); };
+  }, [home.id, contact]);
+
   const reduce = useReducedMotion();
   function openContact(intent, question = '') {
     setContact({intent, question});
@@ -150,7 +193,7 @@ export function PropertyDetail({home, search, pref = 'none', sort = 'recommended
     const top = el.getBoundingClientRect().top + window.scrollY - header - 24;
     window.scrollTo({top, behavior:reduce ? 'instant' : 'smooth'});
   };
-  const priceQuestion = say('Pontuação de preço justo', 'Puntaje de precio justo');
+  const priceQuestion = say('Preço justo?', '¿Precio justo?');
   const crumbs = [
     say(home.mode === 'rent' ? 'Alugar' : 'Venda', home.mode === 'rent' ? 'Renta' : 'Venta'),
     say('Apartamento', 'Departamento'),
@@ -189,7 +232,7 @@ export function PropertyDetail({home, search, pref = 'none', sort = 'recommended
         <IconButton className="compare-back pp-hide" aria-pressed={hidden} onClick={() => onHide?.(home)} label={hidden ? say('Mostrar anúncio', 'Mostrar anuncio') : say('Ocultar anúncio', 'Ocultar anuncio')}><HideIcon/></IconButton>
       </div>
     </div>
-    <p className="pp-intro-crumbs">{crumbs.map((item, index) => <span key={`${item}-${index}`}>{index > 0 && <span className="pp-intro-dot" aria-hidden="true">·</span>}{item}</span>)}</p>
+    <p className="pp-intro-crumbs is-top">{crumbs.map((item, index) => <span key={`${item}-${index}`}>{index > 0 && <span className="pp-intro-dot" aria-hidden="true">·</span>}{item}</span>)}</p>
     <div id="pp-photos" className="pp-gallery"><ListingGallery home={home} gallery={story.gallery} say={say} language={language} opener={openGallery}/></div>
 
     <div className="pp-layout">
@@ -208,12 +251,13 @@ export function PropertyDetail({home, search, pref = 'none', sort = 'recommended
           </button>
         </div>
         <div className="pp-intro-offer">
-          <div className="pp-intro-price">
+          <div className="pp-intro-price" ref={priceRow}>
             <p className="pp-intro-amount">{money(price)} {currency}{home.mode === 'rent' && <small> / {say('mês', 'mes')}</small>}</p>
-            <button type="button" className="pp-mora-pill" aria-expanded={openInsights.has('price')} onClick={event => toggleInsight('price')}><img src={MORA_MARK} alt="" width="16" height="16"/><span>{priceQuestion}</span></button>
+            {!pillBelow && <button type="button" className="pp-mora-pill" aria-expanded={openInsights.has('price')} onClick={event => toggleInsight('price')}><img src={MORA_MARK} alt="" width="16" height="16"/><span>{priceQuestion}</span></button>}
           </div>
           {openInsights.has('price') && <FairPriceScore home={home} money={money} currency={currency} say={say}/>}
           <p className="pp-intro-fees"><span>{say('Condomínio', 'Mantenimiento')} {money(facts.fee)}</span><span className="pp-intro-fee-dot" aria-hidden="true">·</span><span>{say('IPTU', 'Predial')} {say('a confirmar', 'por confirmar')}</span></p>
+          {pillBelow && <button type="button" className="pp-mora-pill" aria-expanded={openInsights.has('price')} onClick={event => toggleInsight('price')}><img src={MORA_MARK} alt="" width="16" height="16"/><span>{priceQuestion}</span></button>}
         </div>
         <Host advertiser={advertiser} onReviews={toReviews} say={say}/>
       </section>
@@ -289,5 +333,10 @@ export function PropertyDetail({home, search, pref = 'none', sort = 'recommended
   <div className="pp-links-bleed">
     <HomeInternalLinks variant="results" search={linkSearch} onSearch={onSearch} onOpen={(item, event) => onOpenListing?.(item, event)}/>
   </div>
+  <p className="pp-intro-crumbs is-end">{crumbs.map((item, index) => <span key={`${item}-${index}`}>{index > 0 && <span className="pp-intro-dot" aria-hidden="true">·</span>}{item}</span>)}</p>
+  {createPortal(<button type="button" className={'pp-float-cta' + (floatCta && !contact ? ' is-visible' : '')} inert={!(floatCta && !contact)}
+    onClick={() => {card.current?.scrollIntoView({behavior:reduce ? 'instant' : 'smooth', block:'start'}); setTimeout(() => openContact('visit'), reduce ? 0 : 350);}}>
+    {allowsVisitScheduling(home) ? say('Agendar visita', 'Agendar visita') : say('Solicitar visita', 'Solicitar visita')}
+  </button>, document.body)}
   </>;
 }

@@ -35,7 +35,7 @@ export function HomeCityGuide({search, onSearch, onIntroDone, onChoose}) {
         <h2 id="home-city-guide-title">{title}</h2>
         <p>{t(SUBTITLE)}</p>
       </div>
-      <button type="button" className="home-blog-more">{t('Explorar todas las ciudades')}<Icon name="arrow" size={16}/></button>
+      <button type="button" className="home-blog-more">{t('Todas las ciudades')}<Icon name="arrow" size={16}/></button>
     </div>
     <div className="home-city-guide-grid">
       {CITY_GUIDE.map(city => <article className="discovery-item" key={city.id}>

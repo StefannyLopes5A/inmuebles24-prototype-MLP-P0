@@ -107,6 +107,13 @@ export function SearchBar({search,onChange,alert}) {
   return <>
     <section className="mora-bar" aria-label={say('Busca','Búsqueda')}>
       <div className="mora-bar-surface" aria-hidden="true"/>
+      <div className="mora-summary">
+        <button type="button" className="mora-summary-text" onClick={()=>setAllFilters(true)} aria-label={say('Editar filtros','Editar filtros')}>
+          <strong>{filters[0]?.[1]} · {filters[1]?.[1]}</strong>
+          <span>{[filters[2]?.[1],places.length?places.map(place=>place.label).join(', '):say('Cidade do México','Ciudad de México'),filters.find(([key])=>key==='budget')?.[1]].filter(Boolean).join(' · ')}</span>
+        </button>
+        <button type="button" className="mora-summary-tune" onClick={()=>setAllFilters(true)} aria-label={say('Mais filtros','Más filtros')}><img src={asset('tune')} alt=""/></button>
+      </div>
       <div className="mora-collapsed">
         <LocationField variant="bar" places={places} onChange={next=>apply({...current.current,places:next})} say={say}
           label={say('Localização','Ubicación')} placeholder={say('Bairro, rua, metrô, escola…','Colonia, calle, metro, escuela…')}/>

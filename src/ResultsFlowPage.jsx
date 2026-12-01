@@ -56,7 +56,10 @@ function resultsHeading(search, say, language) {
   const rooms = pt ? `${beds} ${beds === 1 ? 'quarto' : 'quartos'}` : `${beds} ${beds === 1 ? 'recámara' : 'recámaras'}`;
   const crumbs = [say(operation[0], operation[1]), say(type[1], type[2]), city, ...(place ? [place] : []), ...(search.address ? [search.address] : []), rooms];
   const titled = areas.length === 1 ? areas[0] : city;
-  return {crumbs, title:say(`Imóveis em ${titled}`, `Inmuebles en ${titled}`)};
+  const plural = {apartment:['Apartamentos','Departamentos'], house:['Casas','Casas'], land:['Terrenos','Terrenos'], office:['Escritórios','Oficinas'], commercial:['Imóveis comerciais','Locales comerciales']}[typeId] || [type[1], type[2]];
+  const opWord = {rent:['para alugar','en renta'], development:['em lançamento','en preventa'], auction:['em leilão','en remate']}[search.mode] || ['à venda','en venta'];
+  const subtitle = say(`com ${rooms} ${opWord[0]} em ${place || titled}`, `con ${rooms} ${opWord[1]} en ${place || titled}`);
+  return {crumbs, title:say(`Imóveis em ${titled}`, `Inmuebles en ${titled}`), short:say(plural[0], plural[1]), subtitle};
 }
 
 /** Homes outside the current search, preferring other neighborhoods. The carousel stays local and simulated. */
@@ -81,7 +84,7 @@ function SortControl({sort,onSort,language,say}) {
   return <>
     <button ref={anchor} type="button" className="mora-filter flow-sort" aria-haspopup="listbox" aria-expanded={open} aria-label={`${say('Ordenar por','Ordenar por')}: ${label}`}
       onClick={event=>{setMenuMotion(event.detail>0);setOpen(current=>!current);}} onKeyDown={event=>{if(event.key==='ArrowDown'){event.preventDefault();setMenuMotion(false);setOpen(true);}}}>
-      <span>{label}</span><img className="mora-chevron" src="/assets/search-flow/chevron.svg" alt=""/>
+      <span className="flow-sort-label">{label}</span><img className="mora-chevron" src="/assets/search-flow/chevron.svg" alt=""/><svg className="flow-sort-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg>
     </button>
     <HomePopover open={open} animate={menuMotion} anchor={anchor.current} label={say('Ordenar resultados','Ordenar resultados')} kind="list" variant="sort" onClose={close}>
       {SORTS.map(key=><button type="button" role="option" className="home-option" aria-selected={key===sort} key={key} onClick={event=>{onSort(key);close(true,event.detail>0);}}>{sortLabel(key,language)}</button>)}
@@ -182,7 +185,7 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
   return <div ref={root} className="search-flow-page home-evolution">
     <SearchBar search={search} onChange={onChange} alert={alert}/>
     {mapOpen
-      ? <Suspense fallback={<div className="rm-page" aria-busy="true"/>}><ResultsMap homes={visible} search={search} saved={saved} onSave={onSave} onOpen={onOpenFromMap} onClose={onCloseMap}/></Suspense>
+      ? <Suspense fallback={<div className="rm-page" aria-busy="true"/>}><ResultsMap homes={visible} search={search} saved={saved} onSave={onSave} onOpen={onOpenFromMap} onClose={onCloseMap} alert={alert}/></Suspense>
       : <>
     {hasResults&&moraState!=='gone'&&<div className={'mora-entry-search'+(moraState==='closing'?' is-closing':'')} onAnimationEnd={event=>{if(event.currentTarget===event.target&&moraState==='closing'){setMoraState('gone');setMoraSearchDismissed(true);}}}>
       <div className="mora-entry-search-inner"><MoraEntry id="mora-entry-search-title" title={say('Ficou com dúvidas sobre a sua busca?','¿Te quedaron dudas sobre tu búsqueda?')} say={say} onClose={()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches){setMoraState('gone');setMoraSearchDismissed(true);}else{setMoraState('closing');setMoraSearchDismissed(true);}}}/></div>
@@ -190,8 +193,9 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
     <div className={'flow-results-content'+(carouselMode?' has-visit-carousel':'')}>
       <div className="flow-results-heading">
         <div className="flow-results-title">
-          <nav className="flow-results-crumbs" aria-label={say('Caminho da busca','Ruta de la búsqueda')}>{heading.crumbs.map((crumb, index) => <span key={`${crumb}-${index}`}>{crumb}{index < heading.crumbs.length - 1 && <span className="flow-results-crumb-sep" aria-hidden="true">&gt;</span>}</span>)}</nav>
-          <h1 tabIndex={-1}>{new Intl.NumberFormat(language).format(visible.length)} {heading.title}</h1>
+          <nav className="flow-results-crumbs is-top" aria-label={say('Caminho da busca','Ruta de la búsqueda')}>{heading.crumbs.map((crumb, index) => <span key={`${crumb}-${index}`}>{crumb}{index < heading.crumbs.length - 1 && <span className="flow-results-crumb-sep" aria-hidden="true">&gt;</span>}</span>)}</nav>
+          <h1 tabIndex={-1}><span className="flow-title-full">{new Intl.NumberFormat(language).format(visible.length)} {heading.title}</span><span className="flow-title-short">{new Intl.NumberFormat(language).format(visible.length)} {heading.short}</span></h1>
+          <p className="flow-results-subtitle">{heading.subtitle}</p>
         </div>
         <SortControl sort={sort} onSort={onSort} language={language} say={say}/>
       </div>
@@ -202,6 +206,7 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
           onSelect={(area,mode)=>onChange({...search,mode,area,areas:[area],address:'',...(mode==='rent'?{budget:28000}:mode!==search.mode?{budget:7500000}:{})})}
         />}
         {renderGrid(secondBlock,'b')}
+        <div className="flow-crumbs-bottom"><nav className="flow-results-crumbs is-bottom" aria-label={say('Caminho da busca','Ruta de la búsqueda')}>{heading.crumbs.map((crumb, index) => <span key={`${crumb}-${index}`}>{crumb}{index < heading.crumbs.length - 1 && <span className="flow-results-crumb-sep" aria-hidden="true">&gt;</span>}</span>)}</nav></div>
         <ResultsPager page={safePage} pages={pageCount} slots={pagerSlots} onPage={goToPage} say={say}/>
         <NearbyResults homes={nearby} saved={saved} onLike={onSave} onOpen={onOpen} receipts={receipts} search={search} pref={assistantProps.pref}/>
         {hasResults&&<RegionInsights search={search} onChange={onChange} onOpen={onOpen} saved={saved} onLike={onSave}/>}
@@ -215,7 +220,7 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
       :carouselMode
       ?say(`Carrossel · ${marketCount} imóveis com agendamento fora do bloco de resultados`,`Carrusel · ${marketCount} inmuebles con agendamiento fuera del bloque de resultados`)
       :say(`Marketplace ${Math.round(market.share*100)}% · ${marketCount} de ${firstPage.length} imóveis com agendamento na primeira página`,`Marketplace ${Math.round(market.share*100)}% · ${marketCount} de ${firstPage.length} inmuebles con agendamiento en la primera página`)}</div>}
-    <Suspense fallback={null}><MapFloat homes={visible} search={search} label={mapAreaLabel(search,say)} onOpen={onOpenMap}/></Suspense>
+    <Suspense fallback={null}><MapFloat homes={visible} search={search} label={mapAreaLabel(search,say)} onOpen={onOpenMap} alert={alert}/></Suspense>
       </>}
   </div>;
 }

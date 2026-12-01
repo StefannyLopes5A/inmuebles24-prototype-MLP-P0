@@ -9,7 +9,9 @@ import {MoraSignature, MoraThinking, MoraWords} from './MoraVoice.jsx';
  */
 /** Each word is its own span so the title can arrive word by word, as the sentence does on the home. */
 function words(line, offset) {
-  return line.split(/\s+/).filter(Boolean).map((word, index) => <React.Fragment key={index}>{index > 0 && ' '}<span className="me-word" style={{'--me-i': offset + index}}>{word}</span></React.Fragment>);
+  const list = line.split(/\s+/).filter(Boolean);
+  // On phones the first sentence breaks after "sobre" ("…dudas sobre / tu búsqueda?"); the break is hidden on wide screens.
+  return list.map((word, index) => <React.Fragment key={index}>{index > 0 && (/^sobre$/i.test(list[index - 1]) && offset === 0 ? <br className="me-br"/> : ' ')}<span className="me-word" style={{'--me-i': offset + index}}>{word}</span></React.Fragment>);
 }
 
 /** Short on purpose: the line is a beat of "thinking" before Bianca types the answer in word by word. */
@@ -55,7 +57,7 @@ export function MoraEntry({id, title, questions = [], qa = [], say, className = 
       <div className="me-foot">
         <p className="me-more">{say('Quer saber mais? Continue a conversa com a Mora.', '¿Quieres saber más? Sigue la conversación con Mora.')}</p>
         <div className="me-actions">
-          <button type="button" className="me-button me-whatsapp" onClick={() => setChannel('whatsapp')}><img src="/assets/mora-entry/whatsapp.svg" alt="" width="20" height="20"/>{say('No WhatsApp', 'En WhatsApp')}</button>
+          <button type="button" className="me-button me-whatsapp" onClick={() => setChannel('whatsapp')}><img src="/assets/mora-entry/whatsapp.svg" alt="" width="20" height="20"/><span className="me-lead">{say('No ', 'En ')}</span>WhatsApp</button>
         </div>
       </div>
       {note}

@@ -8,6 +8,16 @@ const BAND = {
   above:['Acima do mercado', 'Por encima del mercado'],
 };
 
+const RULER = [[0, [46, 157, 107]], [50, [47, 111, 223]], [100, [255, 85, 0]]];
+/** Color of the ruler at `position` (0-100): green below market, blue fair, orange above. */
+export function rulerColor(position) {
+  const at = Math.max(0, Math.min(100, position));
+  const upper = RULER.findIndex(([stop]) => at <= stop);
+  const [fromStop, from] = RULER[Math.max(0, upper - 1)], [toStop, to] = RULER[Math.max(1, upper)];
+  const t = toStop === fromStop ? 0 : (at - fromStop) / (toStop - fromStop);
+  return `rgb(${from.map((channel, index) => Math.round(channel + (to[index] - channel) * t)).join(',')})`;
+}
+
 /** The score behind the price pill: a rule from "por debajo" to "por encima" with a marker where this listing sits. */
 export function FairPriceScore({home, money, currency, say}) {
   const fair = fairPriceScore(home);
@@ -20,7 +30,7 @@ export function FairPriceScore({home, money, currency, say}) {
     : say(`O m² está ${fair.pct}% ${side} da mediana de ${fair.comparables} parecidos em ${fair.area}.`, `El m² está ${fair.pct}% ${side} de la mediana de ${fair.comparables} parecidos en ${fair.area}.`);
   const unit = value => `${money(value)} ${currency}/m²`;
   const summary = say(`Pontuação de preço justo ${fair.score} de 100: ${label}. ${detail}`, `Puntaje de precio justo ${fair.score} de 100: ${label}. ${detail}`);
-  return <div className="pp-fair" data-band={fair.band}>
+  return <div className="pp-fair" data-band={fair.band} style={{'--fair-color':rulerColor(fair.position)}}>
     <div className="pp-fair-head">
       <strong className="pp-fair-score">{fair.score}<small>/100</small></strong>
       <div className="pp-fair-copy"><b>{label}</b><span>{detail}</span></div>

@@ -95,7 +95,7 @@ export function SearchFaq({search}) {
           : say(`Perguntas frequentes sobre alugar em ${area}`, `Preguntas frecuentes sobre cómo es rentar en ${area}`)}</h2>
         <p>{say('Toque uma carta para ver a resposta completa. Os valores são referência e não mudam sua busca.', 'Toca una carta para ver la respuesta completa. Las cifras son referencia y no cambian tu búsqueda.')}</p>
       </div>
-      <button type="button" className="search-faq-cta" onClick={() => {const next = (active + 1) % cards.length; setActive(next); setFlipped(deck ? new Set() : new Set([cards[next].id]));}}>
+      <button type="button" className="search-faq-cta is-before" onClick={() => {const next = (active + 1) % cards.length; setActive(next); setFlipped(deck ? new Set() : new Set([cards[next].id]));}}>
         {say('Todas as perguntas', 'Todas las preguntas')}
         <img src="/assets/price-insights/arrow-forward.svg" width="16" height="16" alt=""/>
       </button>
@@ -116,7 +116,7 @@ export function SearchFaq({search}) {
                   <span className="search-faq-teaser">{card.teaser}</span>
                 </span>
                 <span className="search-faq-actions">
-                  <span className="search-faq-link">{say('Explorar detalhes', 'Explorar detalles')}<img src="/assets/price-insights/chevron-down.svg" width="16" height="16" alt=""/></span>
+                  <span className="search-faq-link">{say('Ver detalhes', 'Ver detalles')}</span>
                   <span className="search-faq-go"><img src="/assets/price-insights/arrow-up.svg" width="20" height="20" alt=""/></span>
                 </span>
               </span>
@@ -127,7 +127,7 @@ export function SearchFaq({search}) {
                   {card.note && <span className="search-faq-note">{card.note}</span>}
                 </span>
                 <span className="search-faq-actions">
-                  <span className="search-faq-link">{say('Voltar', 'Volver')}<img src="/assets/price-insights/chevron-down.svg" width="16" height="16" alt=""/></span>
+                  <span className="search-faq-link">{say('Voltar', 'Volver')}</span>
                   <span className="search-faq-go is-back"><img src="/assets/price-insights/arrow-up.svg" width="20" height="20" alt=""/></span>
                 </span>
               </span>
@@ -137,6 +137,10 @@ export function SearchFaq({search}) {
       })}
     </div>
     {deck && <p className="search-faq-count" aria-live="polite">{say(`Pergunta ${active + 1} de ${cards.length}. Deslize para trocar.`, `Pregunta ${active + 1} de ${cards.length}. Desliza para cambiar.`)}</p>}
+    <button type="button" className="search-faq-cta is-after" onClick={() => {const next = (active + 1) % cards.length; setActive(next); setFlipped(deck ? new Set() : new Set([cards[next].id]));}}>
+        {say('Todas as perguntas', 'Todas las preguntas')}
+        <img src="/assets/price-insights/arrow-forward.svg" width="16" height="16" alt=""/>
+      </button>
   </section>;
 }
 

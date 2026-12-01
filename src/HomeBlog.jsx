@@ -37,7 +37,7 @@ export function HomeBlog() {
     <div className="home-blog-side">
       <div className="home-blog-head">
         <h2 id="home-blog-title">{t('Últimas noticias de real estate')}</h2>
-        <button type="button" className="home-blog-more">{t('Explorar más noticias')}<Icon name="arrow" size={16}/></button>
+        <button type="button" className="home-blog-more">{t('Más noticias')}<Icon name="arrow" size={16}/></button>
       </div>
       <ul className="home-blog-list">
         {STORIES.map(story => <li key={story.id} className={story.wide ? 'is-wide-only' : undefined}>

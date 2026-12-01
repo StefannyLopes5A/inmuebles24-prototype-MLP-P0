@@ -86,3 +86,8 @@ html[data-market-highlight] .flow-grid .discovery-item.has-visit .discovery-card
   .flow-result-item.is-visitless-row{padding-bottom:0}
 }
 @media(forced-colors:active){.discovery-chat{border-color:ButtonText;background:ButtonFace;color:ButtonText}}
+
+/* Listings without online visits: how long they have been up, flagged as a negotiation opportunity when it passes 90 days. */
+.discovery-age{display:flex;align-items:center;gap:8px;margin-top:12px;color:#111;font-size:14px;line-height:20px;font-weight:600;letter-spacing:-.2px}
+.discovery-age svg{flex:none;color:#07358f}
+.discovery-age .discovery-separator{margin:0 6px}

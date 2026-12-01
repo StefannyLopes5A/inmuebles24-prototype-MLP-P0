@@ -34,6 +34,7 @@ import "./version-switcher.css";
 import "./results-map.css";
 import "./location-field.css";
 import "./card-highlights.css";
+import "./mobile-results.css";
 
 const finalUrl = migratePrototypeUrl(location.href);
 if (finalUrl) history.replaceState(history.state,"",finalUrl);

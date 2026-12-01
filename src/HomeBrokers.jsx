@@ -2,7 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {useLanguage} from './i18n.jsx';
 
 const TITLE = 'Algunas de nuestras inmobiliarias más destacadas';
-const CAPTION = 'Explora las mejores propiedades en el mercado, donde la calidad y el diseño se encuentran. Encuentra tu hogar ideal en ubicaciones privilegiadas.';
+const CAPTION = 'Explora las mejores propiedades del mercado y encuentra tu hogar ideal.';
 const LEVEL = 'Nivel {level} / {count} calificaciones';
 
 /**
@@ -26,6 +26,9 @@ export function HomeBrokers({search, onSearch, onIntroDone, onChoose, onSelect})
   const say = (pt, es) => language === 'pt-BR' ? pt : es;
   const section = useRef(null);
   const [dealt, setDealt] = useState(false);
+  // Phones: the rating pill follows the logo last touched (the middle one to start); a touch no longer opens the search.
+  const [active, setActive] = useState(4);
+  const phone = () => window.matchMedia('(max-width:700px)').matches;
 
   function handleSelect(broker) {
     onIntroDone?.();
@@ -79,6 +82,7 @@ export function HomeBrokers({search, onSearch, onIntroDone, onChoose, onSelect})
       {BROKERS.map((broker, i) => <div
         className="home-broker"
         data-center={i === 4 || undefined}
+        data-active={i === active || undefined}
         data-edge={i < 2 ? 'start' : i > 6 ? 'end' : undefined}
         style={{'--i': i, '--drop': broker.drop, '--tilt': `${broker.tilt}deg`, '--z': 12 - Math.abs(i - 4)}}
         key={broker.id}>
@@ -103,7 +107,7 @@ export function HomeBrokers({search, onSearch, onIntroDone, onChoose, onSelect})
         <button
           type="button"
           className="home-broker-face"
-          onClick={() => handleSelect(broker)}
+          onClick={() => {if (phone()) setActive(i); else handleSelect(broker);}}
           aria-label={`${broker.name}, ${t('Inmobiliaria')}`}>
           <img src={`/assets/brokers/${broker.id}.jpg`} alt="" width="480" height="480" loading="lazy" decoding="async"/>
         </button>

@@ -81,7 +81,7 @@ function AreaRange({title, note, min, max, ranges, least, most, minName, maxName
 
 export function AllFilters({search, onChange, onClose}) {
   const {language} = useLanguage(), pt = language === 'pt-BR', say = (br, es) => pt ? br : es;
-  const dialog = useRef(null), previous = useRef(document.activeElement), locationAnchor = useRef(null);
+  const [full, setFull] = useState(false), dialog = useRef(null), previous = useRef(document.activeElement), locationAnchor = useRef(null);
   const labelId = useId();
   const [query, setQuery] = useState('');
   const [locationOpen, setLocationOpen] = useState(false);
@@ -136,9 +136,10 @@ export function AllFilters({search, onChange, onClose}) {
     .map(([id, br, es, ids]) => [id, say(br, es), ids.filter(value => CRITERIA.some(item => item.id === value))]);
   const criterionChip = id => <button type="button" key={id} aria-pressed={search.criteria?.includes(id) || false} onClick={() => toggleCriterion(id)}><CriterionIcon id={id}/>{chipLabel(id)}</button>;
   const locationSummary = selected.length ? selected.map(place => place.label).join(', ') : say('Buscar cidade, bairro ou rua', 'Buscar ciudad, colonia o calle');
-  return <dialog className="all-filters-dialog" ref={dialog} aria-labelledby="all-filters-title" onCancel={event => {event.preventDefault(); if (poiOpen) {setPoiOpen(false);return;} if (locationOpen) {setLocationOpen(false);return;} onClose();}} onClick={event => {if (event.target === dialog.current) {const box = dialog.current.getBoundingClientRect(); if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) onClose();}}}>
+  return <dialog className={'all-filters-dialog' + (full ? ' is-full' : '')} ref={dialog} aria-labelledby="all-filters-title" onCancel={event => {event.preventDefault(); if (poiOpen) {setPoiOpen(false);return;} if (locationOpen) {setLocationOpen(false);return;} onClose();}} onClick={event => {if (event.target === dialog.current) {const box = dialog.current.getBoundingClientRect(); if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) onClose();}}}>
+    <span className="all-filters-grip" aria-hidden="true"/>
     <header><div><h2 id="all-filters-title">{say('Todos os filtros', 'Todos los filtros')}</h2><p>{say('Sua busca se atualiza a cada alteração.', 'Tu búsqueda se actualiza con cada cambio.')}</p></div><button className="icon-button" onClick={onClose} aria-label={say('Fechar filtros', 'Cerrar filtros')}><Icon name="close"/></button></header>
-    <div className="all-filters-body">
+    <div className="all-filters-body" onScroll={event => {const next = event.currentTarget.scrollTop > 24; setFull(current => current === next ? current : next);}}>
       <fieldset><legend>{say('Operação', 'Operación')}</legend><div className="all-filter-options">{OPERATIONS.map(([id, br, es]) => <button key={id} type="button" aria-pressed={search.mode === id} onClick={() => apply({mode:id, ...(id !== search.mode ? {minBudget:0, budget:id === 'buy' ? 7500000 : 28000} : {})})}>{say(br, es)}</button>)}</div></fieldset>
       <div className="location-filter all-filter-address">
         <span className="location-filter-label" id={labelId}>{say('Localização', 'Ubicación')}</span>

@@ -21,7 +21,7 @@ const EXPAND_PATH = 'M200-200v-240h80v160h160v80H200Zm480-320v-160H520v-80h240v2
  * The floating map card on the results page: a quiet, non-interactive map of the search area.
  * It does not split the screen; it opens the full-screen map. It steps aside once the price block below the grid is in view.
  */
-export default function MapFloat({homes, search, label, onOpen}) {
+export default function MapFloat({homes, search, label, onOpen, alert}) {
   const {language, t} = useLanguage();
   const host = useRef(null), mapRef = useRef(null);
   const [tucked, setTucked] = useState(false);
@@ -69,5 +69,9 @@ export default function MapFloat({homes, search, label, onOpen}) {
       <span className="map-float-title">{label}</span>
       <span className="map-float-expand" aria-hidden="true"><svg width="20" height="20" viewBox="0 -960 960 960" fill="currentColor"><path d={EXPAND_PATH}/></svg></span>
     </button>
+    <div className="map-pills">
+      <button type="button" className="map-pill map-show-pill" onClick={onOpen}><img src="/assets/search-flow/floating-map.svg" alt="" width="16" height="16"/>{language === 'pt-BR' ? 'Mostrar mapa' : 'Mostrar mapa'}</button>
+      {alert && <button type="button" className={'map-pill map-alert-pill' + (alert.on ? ' is-on' : '')} aria-pressed={alert.on} onClick={alert.onToggle}><img src="/assets/search-flow/floating-notification.svg" alt="" width="16" height="16"/>{alert.on ? (language === 'pt-BR' ? 'Busca salva' : 'Búsqueda guardada') : (language === 'pt-BR' ? 'Salvar busca' : 'Guardar búsqueda')}</button>}
+    </div>
   </section>;
 }

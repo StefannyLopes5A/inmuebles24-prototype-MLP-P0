@@ -153,6 +153,25 @@ const MENU = [
   [{id:'logout', icon:'logout', es:'Cerrar sesión', br:'Sair da conta'}],
 ];
 
+/** The account entries as a plain list, for the phone drawer. Sign-out lives apart, at the end of the drawer. */
+export function AccountList({onSelect}) {
+  const say = useSay();
+  const items = MENU.slice(0, 2).flat();
+  return <ul className="account-list" aria-label={say('Cuenta', 'Conta')}>
+    {items.map(item => <li key={item.id}><button type="button" className="account-list-item" onClick={() => onSelect(item.id)}>
+      <Icon name={item.icon} size={20}/>{say(item.es, item.br)}
+    </button></li>)}
+  </ul>;
+}
+
+export function AccountLogout({onSelect}) {
+  const say = useSay();
+  const item = MENU[2][0];
+  return <button type="button" className="account-list-item account-logout" onClick={() => onSelect(item.id)}>
+    <Icon name={item.icon} size={20}/>{say(item.es, item.br)}
+  </button>;
+}
+
 export function AccountMenu({onSelect}) {
   const say = useSay();
   const reduce = useReducedMotion();

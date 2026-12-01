@@ -5,7 +5,17 @@ import {EASE_FADE} from './listingPanelMotion';
 import {Expandable, MoreButton} from './ListingSections';
 import {MORA_MARK, MoraWords} from './MoraVoice';
 
-const PREVIEW = 6, TOTAL = 12;
+const PREVIEW = 6, TOTAL = 12, PHONE_PREVIEW = 3, PHONE_TAGS = 5;
+const phoneQuery = () => typeof window !== 'undefined' && window.matchMedia('(max-width:700px)').matches;
+function usePhone() {
+  const [phone, setPhone] = useState(phoneQuery);
+  useEffect(() => {
+    const query = window.matchMedia('(max-width:700px)'), update = () => setPhone(query.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  return phone;
+}
 /** What reviewers keep saying the agency does well; people rate the agency as a whole, so these are mentions, not scores. */
 const TAGS = [
   {id:'care', label:['Atendimento atencioso', 'Atención cercana'], phrase:['atendem de perto', 'atienden de cerca'], d:'M4 5h16v11H8l-4 4zM8 10h8M8 13h5'},
@@ -121,6 +131,9 @@ function Review({review, language, say, clip = false}) {
 /** The advertiser's reputation, told like a stay's: Google reviews mixed with visits booked through Mora. */
 export function ListingReviews({home, advertiser, language, say, compact = false}) {
   const [all, setAll] = useState(false);
+  const [moreTags, setMoreTags] = useState(false);
+  const phone = usePhone();
+  const preview = phone ? PHONE_PREVIEW : PREVIEW;
   const [details, setDetails] = useState(false);
   const reduce = useReducedMotion();
   const hero = useRef(null);
@@ -152,7 +165,7 @@ export function ListingReviews({home, advertiser, language, say, compact = false
     `De ${total} avaliações, ${share(a.mentions, total, say)} diz que ${pick(a)}, e ${share(b.mentions, total, say)}, que ${pick(b)}. Está entre as mais bem avaliadas de ${home.area}; ${visits} dessas avaliações são de quem chegou pela Mora.`,
     `De ${total} reseñas, ${share(a.mentions, total, say)} dice que ${pick(a)}, y ${share(b.mentions, total, say)}, que ${pick(b)}. Está entre las mejor calificadas de ${home.area}; ${visits} de esas reseñas son de personas que llegaron por Mora.`,
   );
-  const shown = compact || all ? reviews : reviews.slice(0, PREVIEW);
+  const shown = compact || all ? reviews : reviews.slice(0, preview);
   const cloud = <div className="pp-rating-cloud">
     <h3>{say('O que mais destacam', 'Lo que más destacan')}</h3>
     <ul>{tags.map(tag => <li key={tag.id}>
@@ -165,7 +178,7 @@ export function ListingReviews({home, advertiser, language, say, compact = false
       <AnimatePresence initial={false}>
         {shown.map((review, i) => <motion.div key={review.name + i} className="pp-review-cell"
           initial={reduce ? {opacity:0} : {opacity:0, y:8}} animate={{opacity:1, y:0}} exit={{opacity:0, transition:{duration:0.12}}}
-          transition={reduce ? {duration:0.15} : {duration:0.2, ease:EASE_FADE, delay:(i - PREVIEW) * 0.05}}>
+          transition={reduce ? {duration:0.15} : {duration:0.2, ease:EASE_FADE, delay:(i - preview) * 0.05}}>
           <Review review={review} language={language} say={say} clip={compact}/>
         </motion.div>)}
       </AnimatePresence>
@@ -204,16 +217,18 @@ export function ListingReviews({home, advertiser, language, say, compact = false
             </div>
             <div className="pp-rating-tags">
               <h3>{say('O que mais destacam', 'Lo que más destacan')}</h3>
-              <ul>{tags.map(tag => <li key={tag.id}>
+              <ul>{(phone && !moreTags ? tags.slice(0, PHONE_TAGS) : tags).map(tag => <li key={tag.id}>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={tag.d}/></svg>
                 <span>{language === 'pt-BR' ? tag.label[0] : tag.label[1]}</span>
                 <small>{say(`${tag.mentions} menções`, `${tag.mentions} menciones`)}</small>
               </li>)}</ul>
+              {phone && tags.length > PHONE_TAGS && <button type="button" className="pp-tags-more" aria-expanded={moreTags} onClick={() => setMoreTags(open => !open)}>{moreTags ? say('Ver menos', 'Ver menos') : say('Ver mais', 'Ver más')}</button>}
             </div>
           </div>
+          <h3 className="pp-reviews-heading">{say('Avaliações de clientes', 'Reseñas de clientes')}</h3>
           {reviewList}
           <button type="button" className="pp-pill pp-reviews-more" aria-expanded={all} aria-controls="pp-review-list" onClick={() => setAll(!all)}>
-            {all ? say('Mostrar menos avaliações', 'Mostrar menos reseñas') : say(`Mostrar as ${reviews.length - PREVIEW} avaliações`, `Mostrar las ${reviews.length - PREVIEW} reseñas`)}
+            {all ? say('Mostrar menos avaliações', 'Mostrar menos reseñas') : say(`Mostrar as ${reviews.length - preview} avaliações`, `Mostrar las ${reviews.length - preview} reseñas`)}
           </button>
         </>}
   </div>;

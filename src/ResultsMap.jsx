@@ -36,7 +36,7 @@ function MapCard({home, saved, compact, docked, onSave, onClose, onOpen, search,
  * header, the filter bar and the footer stay. "Ver lista" sits in the top right corner and brings the list back; Escape
  * and the browser Back button do the same. Pins carry the price; a pin opens a small card that leads to the listing page.
  */
-export default function ResultsMap({homes, search, saved, onSave, onOpen, onClose}) {
+export default function ResultsMap({homes, search, saved, onSave, onOpen, onClose, alert}) {
   const {language, money, currency, t} = useLanguage();
   const pt = language === 'pt-BR';
   const say = (br, es) => pt ? br : es;
@@ -169,6 +169,7 @@ export default function ResultsMap({homes, search, saved, onSave, onOpen, onClos
       <p className="rm-count" role="status">{new Intl.NumberFormat(language).format(homes.length)} {say(homes.length === 1 ? 'imóvel' : 'imóveis', homes.length === 1 ? 'inmueble' : 'inmuebles')}</p>
       <button type="button" className="rm-close" onClick={onClose}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>{say('Ver lista', 'Ver lista')}</span></button>
     </header>
+    {alert && <div className="map-pills map-list-pills"><button type="button" className="map-pill map-list-pill" onClick={onClose}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>{say('Ver lista', 'Ver lista')}</button><button type="button" className={'map-pill map-alert-pill' + (alert.on ? ' is-on' : '')} aria-pressed={alert.on} onClick={alert.onToggle}><img src="/assets/search-flow/floating-notification.svg" alt="" width="16" height="16"/>{alert.on ? say('Busca salva', 'Búsqueda guardada') : say('Salvar busca', 'Guardar búsqueda')}</button></div>}
     {selected && !compact && !docked && cardHost.current && createPortal(<MapCard home={selected} search={search} saved={saved.includes(selected.id)} onSave={onSave} onClose={() => setSelectedId(null)} onOpen={onOpen} say={say}/>, cardHost.current)}
     {selected && (compact || docked) && <MapCard compact={compact} docked={docked} home={selected} search={search} saved={saved.includes(selected.id)} onSave={onSave} onClose={() => setSelectedId(null)} onOpen={onOpen} say={say}/>}
   </section>;

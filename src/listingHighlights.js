@@ -48,3 +48,15 @@ export function listingSeo(home, language = 'es-MX') {
   const place = home.street && home.street !== home.area ? `${home.street}, ${home.area}` : home.area;
   return `${kind} ${operation}${size} ${pt ? 'em' : 'en'} ${place}.`;
 }
+
+/**
+ * How long a listing has been up, for the cards without online visits. Illustrative and stable per listing, like the
+ * other market figures: most are recent, some pass 90 days, and only those are flagged as a negotiation opportunity.
+ */
+const AGES = [2, 5, 9, 14, 21, 30, 45, 62, 90, 91];
+export function listingAge(home) {
+  if (!home || home.development) return null;
+  const pick = seed(`age|${home.id}`);
+  const days = AGES[pick % AGES.length];
+  return {days, over:days > 90, negotiable:days > 90 && seed(`negotiate|${home.id}`) % 3 !== 0};
+}

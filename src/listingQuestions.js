@@ -1,6 +1,7 @@
 import {fairPriceScore} from './fairPrice.js';
 import {homeCoordinates} from './mapLocations.js';
 import {placesAround} from './pois.js';
+import {listingFacts} from './listingStory.js';
 
 /**
  * The suggested questions on the listing page and their answers. Each answer reads only what this listing and the
@@ -32,11 +33,45 @@ export function petsAnswer(home, say) {
   return say('O anúncio não diz se aceita pets. Pergunte à imobiliária antes de agendar a visita.', 'El anuncio no dice si acepta mascotas. Pregúntalo a la inmobiliaria antes de agendar la visita.');
 }
 
+export function schoolsAnswer(home, say) {
+  const schools = placesAround(homeCoordinates(home), ['escola'], {radius:1000, limit:3, reach:3000})?.escola;
+  const items = schools?.items || [];
+  if (items.length) {
+    const names = items.map(item => item.name).join(', ');
+    return say(`O catálogo mostra ${items.length === 1 ? 'uma escola' : `${items.length} escolas`} a até 1 km em linha reta: ${names}. Confirme vagas e rotas com cada escola.`, `El catálogo muestra ${items.length === 1 ? 'una escuela' : `${items.length} escuelas`} a menos de 1 km en línea recta: ${names}. Confirma cupos y rutas con cada escuela.`);
+  }
+  if (schools?.closest) return say(`Não há escolas do catálogo a 1 km. A mais próxima é ${schools.closest.name}, a cerca de ${schools.closest.minutes} min a pé em linha reta.`, `No hay escuelas del catálogo a 1 km. La más cercana es ${schools.closest.name}, a unos ${schools.closest.minutes} min a pie en línea recta.`);
+  return say('O catálogo não tem escolas perto desta posição. Confirme com a imobiliária.', 'El catálogo no tiene escuelas cerca de esta posición. Confírmalo con la inmobiliaria.');
+}
+
+export function sizeAnswer(home, say) {
+  const {size, beds} = listingFacts(home);
+  return say(`O anúncio mostra ${size} m² e ${beds} ${beds === 1 ? 'quarto' : 'quartos'}. Peça à imobiliária a metragem construída e a útil antes de visitar.`, `El anuncio muestra ${size} m² y ${beds} ${beds === 1 ? 'recámara' : 'recámaras'}. Pide a la inmobiliaria la superficie construida y la útil antes de visitar.`);
+}
+
+export function parkingAnswer(home, say) {
+  const {parking} = listingFacts(home);
+  return say(`O anúncio lista ${parking} ${parking === 1 ? 'vaga' : 'vagas'}. Confirme se é coberta e se está incluída no preço.`, `El anuncio lista ${parking} ${parking === 1 ? 'estacionamiento' : 'estacionamientos'}. Confirma si es techado y si está incluido en el precio.`);
+}
+
+export function mortgageAnswer(say) {
+  return say('O anúncio não informa se aceita financiamento hipotecário. Pergunte à imobiliária quais bancos e condições são aceitos.', 'El anuncio no informa si acepta crédito hipotecario. Pregunta a la inmobiliaria qué bancos y condiciones acepta.');
+}
+
+export function propertyTaxAnswer(say) {
+  return say('O valor do predial não aparece no anúncio: está por confirmar. Peça à imobiliária o comprovante mais recente.', 'El monto del predial no aparece en el anuncio: está por confirmar. Pide a la inmobiliaria el comprobante más reciente.');
+}
+
 /** `question` is the pair [pt, es] the chips use; `answer` is already in the active language. */
 export function listingQuestions(home, say) {
   return [
     {id:'price', question:['O preço está bom?', '¿El precio está bien?'], answer:priceAnswer(home, say)},
+    {id:'schools', question:['Tem escolas perto?', '¿Hay escuelas cerca?'], answer:schoolsAnswer(home, say)},
     {id:'metro', question:['Quanto tempo até o metrô?', '¿Cuánto tardo al metro?'], answer:metroAnswer(home, say)},
+    {id:'size', question:['Quantos m² tem?', '¿Cuántos m² tiene?'], answer:sizeAnswer(home, say)},
+    {id:'parking', question:['Tem vaga?', '¿Tiene estacionamiento?'], answer:parkingAnswer(home, say)},
+    ...(home?.mode === 'rent' ? [] : [{id:'mortgage', question:['Aceita financiamento?', '¿Acepta crédito hipotecario?'], answer:mortgageAnswer(say)}]),
+    {id:'tax', question:['Quanto é o predial?', '¿Cuánto es el predial?'], answer:propertyTaxAnswer(say)},
     {id:'pets', question:['Aceitam pets?', '¿Aceptan mascotas?'], answer:petsAnswer(home, say)},
   ];
 }

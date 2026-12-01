@@ -7,11 +7,13 @@ const catalog = homes.filter(home => !home.development);
 const es = (br, pt) => pt;
 const pt = (br) => br;
 
-test('every listing gets the three suggested questions with a non-empty answer in both languages', () => {
+test('every listing gets its suggested questions (the mortgage one only for sales) with a non-empty answer in both languages', () => {
   for (const home of catalog) {
     for (const say of [es, pt]) {
       const items = listingQuestions(home, say);
-      assert.deepEqual(items.map(item => item.id), ['price', 'metro', 'pets']);
+      assert.deepEqual(items.map(item => item.id), home.mode === 'rent'
+        ? ['price', 'schools', 'metro', 'size', 'parking', 'tax', 'pets']
+        : ['price', 'schools', 'metro', 'size', 'parking', 'mortgage', 'tax', 'pets']);
       for (const item of items) {
         assert.equal(item.question.length, 2);
         assert.ok(item.answer.length > 20, `${home.id} ${item.id}`);

@@ -64,7 +64,10 @@ function nearbyListings(search, visible) {
   const shown = new Set(visible.map(home => home.id));
   const areas = new Set(selectedAreas(search).filter(area => area && area !== 'Ambas zonas'));
   const mode = search.mode === 'rent' || search.mode === 'buy' ? search.mode : null;
-  const pool = homes.filter(home => !home.development && !shown.has(home.id) && (!mode || home.mode === mode));
+  const fresh = homes.filter(home => !home.development && !shown.has(home.id));
+  // Every results page keeps this carousel: widen the pool (other operation, then already-shown homes) before giving up.
+  const sameMode = fresh.filter(home => !mode || home.mode === mode);
+  const pool = sameMode.length >= 4 ? sameMode : fresh.length >= 4 ? fresh : homes.filter(home => !home.development && (!mode || home.mode === mode));
   const outside = areas.size ? pool.filter(home => home.area && !areas.has(home.area)) : [];
   const list = outside.length >= 4 ? outside : pool;
   return list.slice().sort((a, b) => listingPrice(b) - listingPrice(a) || String(a.street).localeCompare(String(b.street), 'es')).slice(0, 12);

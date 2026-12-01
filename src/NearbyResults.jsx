@@ -2,6 +2,7 @@ import React from 'react';
 import {HouseCard} from './Home';
 import {RailHeading, useRailScroll} from './DiscoveryRail.jsx';
 import {useLanguage} from './i18n';
+import {allowsVisitScheduling} from './listingServices.js';
 
 const TITLE = 'Resultados en localidades próximas';
 const SUBTITLE = 'Mantente atento a las propiedades más deseadas';
@@ -12,7 +13,7 @@ export function NearbyResults({homes, saved, onLike, onOpen, receipts = [], sear
   const title = t(TITLE);
   const {rail, position, measure, move} = useRailScroll([homes.length, homes[0]?.id]);
   if (homes.length < 2) return null;
-  return <section className="discovery-section nearby-results" aria-labelledby="nearby-results-title">
+  return <section className={'discovery-section nearby-results'+(homes.some(allowsVisitScheduling)?'':' no-visit')} aria-labelledby="nearby-results-title">
     <RailHeading
       titleId="nearby-results-title"
       title={title}

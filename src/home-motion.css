@@ -37,10 +37,11 @@ body[data-home-motion=holofote] .home-guest-promo-fan[data-motion-hover=true] .i
 body[data-home-motion=holofote] .home-guest-promo-fan[data-motion-hover=true] .idea-photo:nth-child(3) {translate:6px -6px;rotate:5deg}
 body[data-home-motion=holofote] .home-guest-promo-fan[data-motion-hover=true] .idea-photo:last-child {translate:15px -8px;rotate:12deg}
 body[data-home-motion=holofote] .region-fan .region-fan-photo {transition:transform 240ms cubic-bezier(.22,1,.36,1),translate 450ms cubic-bezier(.22,1,.36,1),rotate 450ms cubic-bezier(.22,1,.36,1)}
-body[data-home-motion=holofote] .region-fan[data-motion-hover=true] .region-fan-photo:first-child {translate:-10px -3px;rotate:-10deg}
-body[data-home-motion=holofote] .region-fan[data-motion-hover=true] .region-fan-photo:nth-child(2) {translate:-4px -5px;rotate:-4deg}
-body[data-home-motion=holofote] .region-fan[data-motion-hover=true] .region-fan-photo:nth-child(3) {translate:6px -6px;rotate:5deg}
-body[data-home-motion=holofote] .region-fan[data-motion-hover=true] .region-fan-photo:last-child {translate:15px -8px;rotate:12deg}
+body[data-home-motion=holofote] .region-about[data-motion-hover=true] .region-fan-photo:nth-child(1) {translate:-10px -3px;rotate:-10deg}
+body[data-home-motion=holofote] .region-about[data-motion-hover=true] .region-fan-photo:nth-child(2) {translate:-4px -5px;rotate:-4deg}
+body[data-home-motion=holofote] .region-about[data-motion-hover=true] .region-fan-photo:nth-child(3) {translate:2px -7px;rotate:1deg}
+body[data-home-motion=holofote] .region-about[data-motion-hover=true] .region-fan-photo:nth-child(4) {translate:8px -6px;rotate:6deg}
+body[data-home-motion=holofote] .region-about[data-motion-hover=true] .region-fan-photo:nth-child(5) {translate:15px -8px;rotate:12deg}
 body[data-home-motion=holofote] .idea-property-preview {animation:none}
 body[data-home-motion=holofote] .preview-visual {display:block;position:relative;overflow:hidden}
 body[data-home-motion=holofote] .idea-property-preview[data-open=false] {pointer-events:none;opacity:0}

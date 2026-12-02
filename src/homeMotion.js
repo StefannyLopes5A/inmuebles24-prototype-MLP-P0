@@ -215,7 +215,7 @@ function createHomeMotion(root) {
 
   function resetCardHover(card) {
     delete card.dataset.motionHover;
-    const surface = card.matches('.photo-stack,.region-fan') ? card : card.querySelector('.photo-stack,.discovery-media,.neighborhood-card');
+    const surface = card.matches('.photo-stack,.region-fan') ? card : card.querySelector('.photo-stack,.region-fan,.discovery-media,.neighborhood-card,.home-blog-thumb');
     if (surface) surface.style.transform = '';
     card.querySelectorAll('.discovery-tags,.discovery-like').forEach(control => {control.style.translate = '';});
   }
@@ -225,19 +225,23 @@ function createHomeMotion(root) {
     for (const animation of animations) animation.cancel();
     animations.clear(); layoutMoves.clear();
     for (const close of [...sweeps.values()]) close();
-    root.querySelectorAll('.idea-card[data-motion-hover],.home-guest-promo-fan[data-motion-hover],.region-fan[data-motion-hover],.discovery-item[data-motion-hover],.neighborhood-item[data-motion-hover]').forEach(resetCardHover);
+    root.querySelectorAll('.idea-card[data-motion-hover],.home-guest-promo-fan[data-motion-hover],.region-fan[data-motion-hover],.discovery-item[data-motion-hover],.neighborhood-item[data-motion-hover],.home-blog-item[data-motion-hover],.region-about[data-motion-hover]').forEach(resetCardHover);
     root.querySelectorAll('[data-next-selecting]').forEach(el => delete el.dataset.nextSelecting);
   }
   function move(event) {
     if (!enabled() || !finePointer.matches) return;
-    const card = event.target.closest('.idea-card,.home-guest-promo-fan,.region-fan,.home-evolution .discovery-item,.home-evolution .neighborhood-item');
+    const card = event.target.closest('.idea-card,.home-guest-promo-fan,.region-fan,.home-evolution .discovery-item,.home-evolution .neighborhood-item,.home-evolution .home-blog-item,.region-about');
     if (card && root.contains(card)) {
       const bounds = card.getBoundingClientRect();
       if (!bounds.width || !bounds.height) return;
       const x = (event.clientX-bounds.left)/bounds.width-.5, y = (event.clientY-bounds.top)/bounds.height-.5;
-      if (card.matches('.idea-card,.home-guest-promo-fan,.region-fan')) {
-        const stack = card.matches('.home-guest-promo-fan,.region-fan') ? card : card.querySelector('.photo-stack');
+      if (card.matches('.idea-card,.home-guest-promo-fan,.region-fan,.region-about')) {
+        const stack = card.matches('.home-guest-promo-fan,.region-fan') ? card : card.querySelector('.photo-stack,.region-fan');
         if (stack) stack.style.transform = `perspective(600px) rotateY(${x*18}deg) rotateX(${-y*12}deg) translateY(-6px) scale(1.06)`;
+      }
+      else if (card.matches('.home-blog-item')) {
+        const photo = card.querySelector('.home-blog-thumb'), dx = x*9, dy = y*6;
+        photo.style.transform = `translate(${dx}px,${dy}px) scale(1.05)`;
       }
       else if (card.matches('.neighborhood-item')) {
         const surface = card.querySelector('.neighborhood-card'), dx = x*9, dy = y*6;
@@ -256,7 +260,7 @@ function createHomeMotion(root) {
     }
   }
   function leave(event) {
-    const card = event.target.closest('.idea-card,.home-guest-promo-fan,.region-fan,.home-evolution .discovery-item,.home-evolution .neighborhood-item');
+    const card = event.target.closest('.idea-card,.home-guest-promo-fan,.region-fan,.home-evolution .discovery-item,.home-evolution .neighborhood-item,.home-evolution .home-blog-item,.region-about');
     if (card && root.contains(card) && !card.contains(event.relatedTarget)) {
       resetCardHover(card);
     }

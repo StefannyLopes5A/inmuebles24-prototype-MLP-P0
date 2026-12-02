@@ -38,7 +38,7 @@ export function HomeCityGuide({search, onSearch, onIntroDone, onChoose}) {
       <button type="button" className="home-blog-more">{t('Todas las ciudades')}<Icon name="arrow" size={16}/></button>
     </div>
     <div className="home-city-guide-grid">
-      {CITY_GUIDE.map(city => <article className="discovery-item" key={city.id}>
+      {CITY_GUIDE.slice(0, 5).map(city => <article className="discovery-item" key={city.id}>
         <div className="discovery-card">
           <button type="button" className="discovery-open" aria-disabled={!city.sampleArea || undefined} onClick={() => open(city)} aria-label={t(city.label)}>
             <span className="discovery-media">

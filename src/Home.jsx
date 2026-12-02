@@ -401,8 +401,10 @@ export function Home({search,setSearch,onSearch,saved,onLike,onOpen,receipts=[],
         </>
         : <>
           <HomePopularCities search={search} onSearch={onSearch}/>
-          {guestRails.map((collection,index)=><InspirationRail key={collection.title} {...collection} compact={index>0} search={search} {...common}/>)}
-          <NeighborhoodRail onSelect={openNeighborhood}/>
+          {guestRails.map((collection,index)=><React.Fragment key={collection.title}>
+            <InspirationRail {...collection} compact={index>0} search={search} {...common}/>
+            {index===0&&<NeighborhoodRail onSelect={openNeighborhood}/>}
+          </React.Fragment>)}
         </>}
       <HomeBlog/>
       <HomeCityGuide search={search} onSearch={onSearch}/>

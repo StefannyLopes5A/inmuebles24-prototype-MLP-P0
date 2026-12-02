@@ -104,7 +104,7 @@ function createHomeMotion(root) {
   const scrollSection = '.idea-section,.discovery-section,.home-blog,.home-brokers,.home-links,.catalog-footer';
   // The guest promo is tall and already peeks into the first fold, so it waits until it has actually entered.
   const guestReveal = '.home-guest-promo-reveal';
-  const revealCardSelector = '.idea-card,.discovery-item,.home-city,.home-city-links>li,.neighborhood-item,.home-blog-feature,.home-blog-item,.home-links-cols>div,.home-brokers-fan,.home-brokers>p,.home-brokers-all,.home-guest-features>li,.home-guest-promo-join,.catalog-footer-top,.catalog-footer-grid>div,.catalog-wordmark,.catalog-legal';
+  const revealCardSelector = '.idea-card,.discovery-item,.home-city,.home-city-links>li,.neighborhood-item,.home-blog-item,.home-links-cols>div,.home-brokers-fan,.home-brokers>p,.home-brokers-all,.home-guest-features>li,.home-guest-promo-join,.catalog-footer-top,.catalog-footer-grid>div,.catalog-wordmark,.catalog-legal';
   function showSection(section) {
     // The data attribute is the live stage; `stage` can lag behind it while the sentence intro restarts.
     if (sections.has(section) || stage < 3 || Number(root.dataset.introStage) < 3) return;

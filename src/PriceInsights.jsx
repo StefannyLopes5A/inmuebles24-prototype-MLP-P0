@@ -4,7 +4,7 @@ import {normalizeSearch} from './journey';
 import {parseBudgetAmount, priceDistribution} from './homeSearchModel.js';
 import {PriceHistogram} from './PriceHistogram';
 import {BUDGET_BAR_HEIGHTS} from './HomeSearch.jsx';
-import {countInRange, insightListings, insightMode, nearbyAreaPrices} from './priceInsights.js';
+import {countInRange, insightListings, insightMode, nearbyAreaPrices, simulatedCount} from './priceInsights.js';
 
 const asset = name => `/assets/price-insights/${name}`;
 
@@ -61,7 +61,7 @@ export function PriceInsights({search, onChange}) {
   const titleId = useId(), nearbyId = useId(), errorId = useId();
   const noun = propertyNoun(current, pt);
   const place = placeLabel(current.areas, say);
-  const count = countInRange(listings, range.min, range.max);
+  const count = simulatedCount(countInRange(listings, range.min, range.max), listings.length, current.areas[0] || place);
   const operation = mode === 'rent' ? say('para alugar', 'en renta') : say('à venda', 'en venta');
   const formatValue = value => metric === 'm2' ? `${money(value)}/m²` : money(value);
   function applySearch(changes) {

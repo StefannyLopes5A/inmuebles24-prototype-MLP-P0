@@ -26,6 +26,15 @@ export const countInRange = (listings, min, max) => listings.filter(home => {
   return price >= min && price <= max;
 }).length;
 
+/** Reference size of a colonia's inventory (the prototype catalog is a small sample): always large, stable per area. */
+export const referenceTotal = area => 180 + [...String(area)].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) % 997, 7) % 420;
+
+/** The share of the catalog sample inside the range, scaled up to the reference inventory so counts read like a real portal. */
+export function simulatedCount(inRange, sample, area) {
+  if (!inRange || !sample) return 0;
+  return Math.max(24, Math.round(referenceTotal(area) * inRange / sample));
+}
+
 const distance = ([lngA, latA], [lngB, latB]) => Math.hypot((lngA - lngB) * Math.cos(latA * Math.PI / 180), latA - latB);
 
 /**
@@ -79,6 +88,7 @@ export function regionSnapshot(search, inventory = catalog) {
   return {
     area, beds:fitting.length ? beds : null, count:listings.length,
     median:medianPrice, medianPerM2:median(listings.map(pricePerM2)),
+    medianSize:median(listings.map(home => home.size).filter(size => size > 0)),
     lowest:byPrice[0], highest:byPrice.at(-1), representative,
     updatedAt:listings.map(home => home.capturedAt).filter(Boolean).sort().at(-1) || null,
   };

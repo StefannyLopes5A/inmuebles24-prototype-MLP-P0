@@ -228,12 +228,7 @@
   html body .home-evolution :is(.discovery-heading h2,.idea-section h2,.home-blog-head h2,.home-brokers h2,.home-links h2,.home-guest-promo-text h2){font-size:20px;line-height:28px}
   html body .home-evolution :is(.discovery-heading p,.home-links p,.home-brokers>p){font-size:14px;line-height:20px}
 
-  /* Blog: title and link come before the featured story */
-  html body .home-blog{grid-template-columns:minmax(0,1fr);gap:24px}
-  html body .home-blog-side{display:contents}
-  html body .home-blog-head{order:-1}
-  html body .home-blog-feature{order:0;min-height:360px}
-  html body .home-blog-list{order:1}
+  /* Blog */
   html body .home-blog-more{min-height:44px}
 
   /* Cities */

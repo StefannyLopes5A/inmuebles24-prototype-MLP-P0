@@ -144,6 +144,8 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
   // The neighborhood price rail closes the results block. A carousel of listings with visit scheduling sits between the
   // two blocks of rows, without repeating the ones already on this page. Marketplace on top keeps the rows alone, with no carousel.
   const showNeighborhoods=hasResults;
+  // Marketplace on top has no carousel: the city price rail separates the two blocks of four rows instead.
+  const railInside=topMode&&secondBlock.length>0;
   const onPage=new Set(pageItems.map(home=>home.id));
   const scheduled=topMode||search.visit==='only'?[]:base.filter(home=>allowsVisitScheduling(home)&&!onPage.has(home.id)).slice(0,12);
   const pagerSlots=width < 640 ? 3 : 5;
@@ -202,11 +204,14 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
       </div>
       <div className={'flow-results-workspace'}><section className="flow-listings" aria-label={t('Todos los resultados')}>
         {renderGrid(firstBlock,'a')}
+        {showNeighborhoods&&railInside&&<NeighborhoodRail
+          onSelect={(area,mode)=>onChange({...search,mode,area,areas:[area],address:'',...(mode==='rent'?{budget:28000}:mode!==search.mode?{budget:7500000}:{})})}
+        />}
         {scheduled.length>1&&<VisitCarousel homes={scheduled} saved={saved} onLike={onSave} onOpen={onOpen} receipts={receipts} search={search} pref={assistantProps.pref}/>}
         {renderGrid(secondBlock,'b')}
         <div className="flow-crumbs-bottom"><nav className="flow-results-crumbs is-bottom" aria-label={say('Caminho da busca','Ruta de la búsqueda')}>{heading.crumbs.map((crumb, index) => <span key={`${crumb}-${index}`}>{crumb}{index < heading.crumbs.length - 1 && <span className="flow-results-crumb-sep" aria-hidden="true">&gt;</span>}</span>)}</nav></div>
         <ResultsPager page={safePage} pages={pageCount} slots={pagerSlots} onPage={goToPage} say={say}/>
-        {showNeighborhoods&&<NeighborhoodRail
+        {showNeighborhoods&&!railInside&&<NeighborhoodRail
           onSelect={(area,mode)=>onChange({...search,mode,area,areas:[area],address:'',...(mode==='rent'?{budget:28000}:mode!==search.mode?{budget:7500000}:{})})}
         />}
         <NearbyResults homes={nearby} saved={saved} onLike={onSave} onOpen={onOpen} receipts={receipts} search={search} pref={assistantProps.pref}/>

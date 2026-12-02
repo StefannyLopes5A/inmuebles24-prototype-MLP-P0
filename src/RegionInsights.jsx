@@ -4,7 +4,7 @@ import {listingPrice} from './data';
 import {normalizeSearch} from './journey';
 import {coloniaVision, textOf} from './mapWidgetContent.js';
 import {regionLandmark} from './regionLandmark.js';
-import {insightMode, regionPhotos, regionSnapshot} from './priceInsights.js';
+import {insightMode, referenceTotal, regionPhotos, regionSnapshot} from './priceInsights.js';
 import {neighborhoodCentroid} from './mapLocations.js';
 import {nearbyPois, poisFor} from './pois.js';
 import {PropertyPreview, previewPhotoProps, usePropertyPreview} from './ideaPreview.jsx';
@@ -100,7 +100,10 @@ export function RegionInsights({search, onChange, onOpen, saved = [], onLike}) {
           </button>)}
         </div>
         <div className="region-copy">
-          <h2 id={`${id}-about`}>{say(`Conheça tudo sobre como é viver em ${area}`, `Conoce todo sobre cómo es vivir en ${area}`)}</h2>
+          <div className="region-title">
+            <h2 id={`${id}-about`}>{say(`Assim se vive em ${area}`, `Así se vive en ${area}`)}</h2>
+            <span className="region-tag">{referenceTotal(area)} {say('imóveis', 'inmuebles')}</span>
+          </div>
           {paragraphs.map((text, index) => <p key={index} className="region-reading">{text}</p>)}
         </div>
       </div>

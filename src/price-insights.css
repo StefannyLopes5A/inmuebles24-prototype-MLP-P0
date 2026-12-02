@@ -1,5 +1,5 @@
 /* Space above and below everything after the results pagination (nearby homes, neighborhoods, price insights, region, places, cost of living, FAQ, related links) */
-:root{--results-section-pad:56px}
+:root{--results-section-pad:48px}
 /* Results price insights, Figma 12899:44837 (Rediseño del listado 2025). */
 .price-insights{container-type:inline-size;align-self:stretch;width:100%;max-width:100%;min-width:0;box-sizing:border-box;padding:var(--results-section-pad) var(--home-page-gutter)}
 .price-insights-layout{display:flex;align-items:stretch;gap:40px;width:100%;min-width:0}
@@ -102,6 +102,8 @@ button.price-insights-area-name:hover{color:#f50}
 
 .region-about-body{display:flex;flex-direction:column;align-items:center;gap:28px}
 .region-about .region-copy{align-self:stretch;gap:16px;width:100%}
+.region-title{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-bottom:12px}
+.region-tag{display:inline-flex;align-items:center;padding:6px 14px;border-radius:99px;background:#ebebeb;font-size:13px;line-height:18px;font-weight:600;color:#222;white-space:nowrap}
 .region-about h2{font-size:20px;line-height:1.25;font-weight:600;text-wrap:balance}
 .region-fan{--step:62px;position:relative;width:min(335px,100%);height:92px}
 .region-fan-photo{--s:calc(var(--size)*1px);position:absolute;top:2px;width:var(--s);height:var(--s);padding:0;border:4px solid #fff;border-radius:16px;background:#fff;box-shadow:0 4px 14px #00000021;overflow:hidden;cursor:pointer;transition:transform 240ms var(--flow-motion,ease)}
@@ -314,9 +316,9 @@ button.price-insights-area-name:hover{color:#f50}
 
 body .search-flow-page .flow-listings .discovery-section:is(.nearby-results,.neighborhood-section){padding-block:var(--results-section-pad)}
 /* Nearby carousel to the region section: half the old gap (56 + 56 of padding became 0 + 28; the visit cards keep their button slot). */
-body .search-flow-page .flow-listings .discovery-section.nearby-results{padding-bottom:32px}
+body .search-flow-page .flow-listings .discovery-section.nearby-results{padding-bottom:16px}
 /* No card carries the visit tag (~32px under the text): add that room so the gap to the region section stays the same. */
-body .search-flow-page .flow-listings .discovery-section.nearby-results.no-visit{padding-bottom:64px}
+body .search-flow-page .flow-listings .discovery-section.nearby-results.no-visit{padding-bottom:var(--results-section-pad)}
 /* The visit carousel sits above the results: breathing room before the grid instead of the nearby-results tightness. */
 body .search-flow-page .flow-listings .discovery-section.visit-carousel{padding-block:24px 32px}
 /* Carousel variation: 24px from the h1 to the carousel, and 48px between the rows of the results block. */

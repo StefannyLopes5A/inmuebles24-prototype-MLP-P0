@@ -19,7 +19,7 @@ const EXPAND_PATH = 'M200-200v-240h80v160h160v80H200Zm480-320v-160H520v-80h240v2
 
 /**
  * The floating map card on the results page: a quiet, non-interactive map of the search area.
- * It does not split the screen; it opens the full-screen map. It steps aside once the price block below the grid is in view.
+ * It does not split the screen; it opens the full-screen map. It steps aside once the results pager has been passed.
  */
 export default function MapFloat({homes, search, label, onOpen, alert}) {
   const {language, t} = useLanguage();
@@ -50,10 +50,14 @@ export default function MapFloat({homes, search, label, onOpen, alert}) {
     let frame = 0;
     const check = () => {
       frame = 0;
-      const rich = document.querySelector('.price-insights');
-      if (!rich) { setTucked(false); return; }
+      // The card steps aside once the pager is behind the viewer's reading line; without a pager, at the first block after the grid.
+      const pager = document.querySelector('.results-pager');
+      const after = document.querySelector('.neighborhood-section,.nearby-results,.region-insights,.price-insights');
+      if (!pager && !after) { setTucked(false); return; }
       const compact = document.documentElement.clientWidth <= 700;
-      setTucked(rich.getBoundingClientRect().top < window.innerHeight - (compact ? 144 : 240));
+      setTucked(pager
+        ? pager.getBoundingClientRect().bottom < window.innerHeight - 80
+        : after.getBoundingClientRect().top < window.innerHeight - (compact ? 144 : 240));
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(check); };
     check();

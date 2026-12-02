@@ -5,15 +5,14 @@ import {agencyServiceTooltip, agencyTopService} from './listingCardTags';
 
 const SEAL_PATH = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z';
 
-const TAG_ICONS = {visit:'/assets/card-tags/calendar-icon.png'};
 const CROWN = '/assets/card-tags/crown.png';
 
-/** Tags over the photo. The calendar marks "Visita online" and the crown marks the Premiere tiers (Figma 13285:19746). */
+/** Tags over the photo. The crown marks the Premiere tiers (Figma 13285:19746). */
 export function ListingTagList({tags}) {
   return tags.map(tag => {
-    const icon = tag.crown ? CROWN : TAG_ICONS[tag.id];
+    const icon = tag.crown ? CROWN : null;
     return <span className="discovery-tag" data-tag={tag.id} data-tier={tag.kind} key={tag.id}>
-      {icon && <span className={'discovery-tag-icon'+(tag.id === 'visit' ? ' is-calendar' : '')} aria-hidden="true"><img src={icon} alt="" width="16" height="16"/></span>}
+      {icon && <span className="discovery-tag-icon" aria-hidden="true"><img src={icon} alt="" width="16" height="16"/></span>}
       {tag.label}
     </span>;
   });

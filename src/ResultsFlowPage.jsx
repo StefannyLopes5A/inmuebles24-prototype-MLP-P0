@@ -112,9 +112,11 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
   const base=sort==='recommended'
     ?sortByTier(visible)
     :sortResults(visible, sort, new Set(matchingHomes(search).map(home=>home.id)));
-  const listed=base;
+  // Carousel layout: listings with visit scheduling leave the rows and live only in the carousel (unless the visit filter is on).
+  const carouselMode=market.layout==='carousel'&&search.visit!=='only';
+  const listed=carouselMode?base.filter(home=>!allowsVisitScheduling(home)):base;
   const topMode=market.layout==='top'&&search.visit!=='only';
-  const mixing=sort==='recommended'&&!topMode&&search.visit!=='only';
+  const mixing=sort==='recommended'&&!topMode&&!carouselMode&&search.visit!=='only';
   const withExtras=()=>{const pool=withMarketExtras(listed,{mode:search.mode,visit:search.visit});return sort==='recommended'?sortByTier(pool):pool;};
   const ordered=topMode?marketplaceOnTop(withExtras(), columns):mixing?orderPagesByTier(mixVisitListings(withExtras(), pageSize, market.share), pageSize):listed;
   const hasResults=ordered.length>0;
@@ -134,7 +136,7 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
     if(spot)root.dataset.marketHighlight='';else delete root.dataset.marketHighlight;
     return()=>{delete root.dataset.marketHighlight;};
   },[spot]);
-  const sameMode=homes.filter(home=>!home.development&&home.mode===(search.mode==='rent'?'rent':'buy'));
+  const sameMode=homes.filter(home=>!home.development&&home.mode===(search.mode==='rent'?'rent':'buy')&&!(carouselMode&&allowsVisitScheduling(home)));
   const pageable=padResultPages(ordered, sameMode, pageSize);
   const pageCount=Math.max(1, Math.ceil(pageable.length / pageSize));
   const safePage=Math.min(page, pageCount);
@@ -144,12 +146,12 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
   // The neighborhood price rail closes the results block. A carousel of listings with visit scheduling sits between the
   // two blocks of rows, without repeating the ones already on this page. Marketplace on top keeps the rows alone, with no carousel.
   const showNeighborhoods=hasResults;
-  // Marketplace on top has no carousel: the city price rail separates the two blocks of four rows instead.
-  const railInside=topMode&&secondBlock.length>0;
+  // Every layout except the carousel one puts the city price rail between the two blocks of four rows; the carousel layout keeps it at the end.
+  const railInside=!carouselMode&&secondBlock.length>0;
   const onPage=new Set(pageItems.map(home=>home.id));
   const scheduled=topMode||search.visit==='only'?[]:base.filter(home=>allowsVisitScheduling(home)&&!onPage.has(home.id)).slice(0,12);
   const pagerSlots=width < 640 ? 3 : 5;
-  const nearby=nearbyListings(search, ordered);
+  const nearby=nearbyListings(search, ordered).filter(home=>!carouselMode||!allowsVisitScheduling(home));
   useEffect(()=>{
     const onResize=()=>setWidth(viewportWidth());
     window.addEventListener('resize',onResize);
@@ -221,7 +223,9 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
         {hasResults&&<HomeInternalLinks variant="results" search={search} onSearch={onChange} onOpen={onOpen}/>}
       </section></div>
     </div>
-    {spot&&<div className="market-meter" role="status">{topMode
+    {spot&&<div className="market-meter" role="status">{carouselMode
+      ?say('Marketplace em carrossel · os imóveis com agendamento aparecem só no carrossel','Marketplace en carrusel · los inmuebles con agendamiento aparecen solo en el carrusel')
+      :topMode
       ?say(`Marketplace no topo · ${marketCount} de ${topSlots} imóveis das duas primeiras linhas têm agendamento`,`Marketplace arriba · ${marketCount} de ${topSlots} inmuebles de las dos primeras filas tienen agendamiento`)
       :say(`Marketplace ${Math.round(market.share*100)}% · ${marketCount} de ${firstPage.length} imóveis com agendamento na primeira página`,`Marketplace ${Math.round(market.share*100)}% · ${marketCount} de ${firstPage.length} inmuebles con agendamiento en la primera página`)}</div>}
     <Suspense fallback={null}><MapFloat homes={visible} search={search} label={mapAreaLabel(search,say)} onOpen={onOpenMap} alert={alert}/></Suspense>

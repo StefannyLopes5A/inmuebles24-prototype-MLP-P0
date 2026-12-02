@@ -55,12 +55,13 @@ export const GUIDE_STOPS = [
   {
     id:'marketplace',
     title:'Marketplace',
-    body:'Listings that allow online visit scheduling. Pick their share of the first page (with a carousel of them between the result rows), or the first two rows.',
+    body:'Listings that allow online visit scheduling. Pick their share of the first page (with a carousel of them between the result rows), the first two rows, or only a carousel (they leave the result rows).',
     actions:[
       {id:'market-20', label:'20% marketplace'},
       {id:'market-40', label:'40% marketplace'},
       {id:'market-60', label:'60% marketplace'},
       {id:'market-top', label:'Marketplace on top'},
+      {id:'market-carousel', label:'Carousel'},
     ],
   },
   {

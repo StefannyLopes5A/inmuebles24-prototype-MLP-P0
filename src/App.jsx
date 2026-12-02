@@ -151,6 +151,7 @@ const [saved,setSaved]=useState(()=>normalizeSaved(stored().saved,KNOWN_HOMES));
      case 'map-float':guideResults();return;
      case 'map-full':if(current.page==='results'&&current.map==='full')return;navigate({...current,page:'results',propertyId:null,map:'full'},{layer:'map',scroll:0});return;
      case 'market-20':case 'market-40':case 'market-60':setMarketplace({share:Number(action.slice(7))/100,layout:'mixed'},{pulse:true});guideResults();return;
+    case 'market-carousel':setMarketplace({layout:'carousel'},{pulse:true});guideResults();return;
     case 'market-top':setMarketplace({layout:'top'},{pulse:true});guideResults();return;
      case 'listing':guideListing();return;
      case 'seo-home':navigate({...current,page:'home',propertyId:null},{scroll:0});return;

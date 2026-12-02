@@ -44,3 +44,11 @@
 .discovery-tags{gap:8px}
 .discovery-tags{max-width:calc(100% - 64px)}
 .discovery-tags .discovery-tag{box-sizing:border-box;height:24px;padding-block:0;line-height:1;align-items:center}
+
+/* "Visita online": a soft shimmer sweeps the tag while the pointer is over its card. */
+.discovery-tags .discovery-tag[data-tag="visit"]{position:relative;isolation:isolate}
+.discovery-tags .discovery-tag[data-tag="visit"]::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);background-size:250% 100%;background-position:130% 0;background-repeat:no-repeat;opacity:0}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .discovery-card:hover .discovery-tags .discovery-tag[data-tag="visit"]::after{opacity:1;animation:visit-tag-shimmer 1.4s cubic-bezier(.4,0,.2,1) infinite}
+}
+@keyframes visit-tag-shimmer{0%{background-position:130% 0}60%,100%{background-position:-30% 0}}

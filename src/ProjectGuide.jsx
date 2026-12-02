@@ -51,6 +51,7 @@ function Ring({target,onDone}) {
 /** Which marketplace option is on now, so the guide can show it instead of always highlighting the first button. */
 function marketActive(id,market) {
   if(id==='market-top')return market.layout==='top';
+  if(id==='market-carousel')return market.layout==='carousel';
   return market.layout==='mixed'&&id===`market-${Math.round(market.share*100)}`;
 }
 

@@ -6,8 +6,8 @@ import {useSyncExternalStore} from 'react';
  * demo switch, kept for the session; it is not a filter and never reaches the URL.
  */
 export const MARKET_SHARES = [0.2, 0.4, 0.6];
-/** mixed: a share of the first page, plus the scheduling carousel; top: the first two rows of the results. */
-export const LAYOUTS = ['mixed', 'top'];
+/** mixed: a share of the first page, plus the scheduling carousel; top: the first two rows; carousel: they leave the rows and only show in a carousel. */
+export const LAYOUTS = ['mixed', 'top', 'carousel'];
 export const DEFAULT_MARKET = {share:0.4, layout:'mixed', pulse:0};
 const KEY = 'inmuebles24-v2-marketplace';
 

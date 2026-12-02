@@ -1,7 +1,13 @@
 import React from 'react';
 import {languages, useLanguage} from './i18n.jsx';
 
-const EXPLORE = ['Guía de la ciudad', 'Guía de colonias', 'Calles y avenidas', 'Condominios', 'Puntos de interés'];
+const EXPLORE = [
+  ['Guía de la ciudad', 'Barrios, transporte y vida local'],
+  ['Guía de colonias', 'Precios y servicios por colonia'],
+  ['Calles y avenidas', 'Inmuebles por calle'],
+  ['Condominios', 'Edificios y desarrollos'],
+  ['Puntos de interés', 'Escuelas, parques y metro'],
+];
 
 const COLUMNS = [
   {title: 'Soluciones para', links: ['Corredores', 'Inmobiliarias', 'Constructoras', 'Desarrolladoras', 'Nuestros socios', 'Compradores', 'Inquilinos']},
@@ -24,7 +30,7 @@ export function CatalogFooter() {
       <div className="catalog-explore">
         <strong>{t('Para explorar más')}</strong>
         <div className="catalog-pills">
-          {EXPLORE.map(label => <button type="button" key={label}>{t(label)}</button>)}
+          {EXPLORE.map(([label, hint]) => <button type="button" key={label}><strong>{t(label)}</strong><span>{t(hint)}</span></button>)}
         </div>
       </div>
       <div className="catalog-social">

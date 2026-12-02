@@ -52,7 +52,7 @@ export default function RegionMap({area, language, side, interactive = false, po
         map.addLayer({id: 'region-line', type: 'line', source: 'region', paint: {'line-color': '#111', 'line-width': 1.6, 'line-opacity': 0.85}});
         if (bounds) {
           const width = host.current?.clientWidth || 0;
-          const padding = side === 'right' && width >= 640 ? {top: 24, bottom: 24, right: 24, left: Math.round(Math.min(416, width * 0.55))} : 28;
+          const padding = side === 'right' && width >= 640 ? {top: 24, bottom: 24, right: 24, left: Math.round(Math.min(368, width * 0.55))} : 28;
           map.fitBounds(bounds, {padding, duration: 0, maxZoom: 15.5});
         }
       }

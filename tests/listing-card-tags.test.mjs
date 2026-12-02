@@ -67,3 +67,12 @@ test('Match perfecto needs every filter met and a top-rated agency', () => {
     if (ids.includes('match')) assert.ok(agencyTopService(advertiserFor(home).rating), home.id);
   }
 });
+
+test('visitFirst puts Visita online ahead of every other tag, next to the tier', async () => {
+  const {homes} = await import('../src/data.js');
+  const {allowsVisitScheduling} = await import('../src/listingServices.js');
+  const home = homes.find(item => allowsVisitScheduling(item));
+  const tags = listingCardTags(home, {search:{mode:home.mode === 'rent' ? 'rent' : 'buy'}, visitFirst:true, signal:'Mejor precio', viewed:true});
+  assert.equal(tags[0].id, 'visit');
+  assert.ok(tags.length <= 2);
+});

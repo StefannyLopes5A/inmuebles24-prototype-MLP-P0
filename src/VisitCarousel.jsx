@@ -24,7 +24,7 @@ export function VisitCarousel({homes, saved, onLike, onOpen, receipts = [], sear
       onMove={move}
       nextDisabled={homes.length < 2}/>
     <div className="discovery-rail nearby-results-rail" ref={rail} onScroll={measure}>
-      {homes.map(home => <HouseCard key={home.id} home={home} search={search} pref={pref} contacted={receipts.some(receipt => receipt.propertyId === home.id)} saved={saved.includes(home.id)} onLike={onLike} onOpen={onOpen}/>)}
+      {homes.map(home => <HouseCard key={home.id} home={home} visitFirst search={search} pref={pref} contacted={receipts.some(receipt => receipt.propertyId === home.id)} saved={saved.includes(home.id)} onLike={onLike} onOpen={onOpen}/>)}
     </div>
   </section>;
 }

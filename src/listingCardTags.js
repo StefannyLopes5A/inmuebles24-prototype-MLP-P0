@@ -28,10 +28,11 @@ function isPerfectMatch(home, search, pref, language) {
 /**
  * Tags over the photo, at most `max` (two). The placement tier (Superdestacado, Destacado, with the crown for
  * Premiere) is always kept; Simples listings have none. The other slot goes to the first of: Match perfecto,
- * the active sort's signal, Visualizado, Visita online, Nuevo (returning visitors only).
+ * the active sort's signal, Visualizado, Visita online, Nuevo (returning visitors only). In the visit carousel
+ * (`visitFirst`) Visita online outranks all of them, so each card there shows it plus its tier.
  * No tag describes the property: characteristics stay in the facts.
  */
-export function listingCardTags(home, {search, pref = 'none', language = 'es-MX', contacted = false, max = LISTING_TAG_LIMIT, signal = null, returning = false, viewed = false} = {}) {
+export function listingCardTags(home, {search, pref = 'none', language = 'es-MX', contacted = false, max = LISTING_TAG_LIMIT, signal = null, returning = false, viewed = false, visitFirst = false} = {}) {
   const say = (br, es) => (language === 'pt-BR' ? br : es);
   const limit = Math.max(0, contacted ? max - 1 : max);
   const placement = tierTag(home, say);
@@ -40,7 +41,7 @@ export function listingCardTags(home, {search, pref = 'none', language = 'es-MX'
   if (isPerfectMatch(home, search, pref, language)) candidates.push({id:'match', priority:100, label:say('Match perfeito', 'Match perfecto')});
   if (signal) candidates.push({id:'signal', priority:95, label:signal});
   if (viewed) candidates.push({id:'viewed', priority:92, label:say('Visualizado', 'Visualizado')});
-  if (allowsVisitScheduling(home)) candidates.push({id:'visit', priority:90, label:say('Visita online', 'Visita en línea')});
+  if (allowsVisitScheduling(home)) candidates.push({id:'visit', priority:visitFirst ? 1000 : 90, label:say('Visita online', 'Visita en línea')});
   if (returning && marketFacts(home).days <= NEW_LISTING_DAYS) candidates.push({id:'new', priority:72, label:say('Novo', 'Nuevo')});
 
   const others = candidates.sort((a, b) => b.priority - a.priority).slice(0, Math.max(0, limit - (placement ? 1 : 0)));

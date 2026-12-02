@@ -267,11 +267,11 @@ export function RailListingCopy({home:h, videoRef, detailed=false, pills=true}) 
   </>;
 }
 
-export function HouseCard({home, saved, onLike, onOpen, contacted=false, search, pref='none', signal=null, pills=true}) {
+export function HouseCard({home, saved, onLike, onOpen, contacted=false, search, pref='none', signal=null, pills=true, visitFirst=false}) {
   const {t,language,money}=useLanguage();
   const videoRef=useRef(null);
   const [viewed,setViewed]=useState(()=>wasViewed(home.id));
-  const tags=useMemo(()=>listingCardTags(home,{search,pref,language,contacted,signal,viewed,returning:isReturningVisitor()}),[home,search,pref,language,contacted,signal,viewed]);
+  const tags=useMemo(()=>listingCardTags(home,{search,pref,language,contacted,signal,viewed,visitFirst,returning:isReturningVisitor()}),[home,search,pref,language,contacted,signal,viewed,visitFirst]);
   const openListing=event=>{markViewed(home.id);setTimeout(()=>setViewed(true),900);onOpen(home,event);};
   const highlights=useMemo(()=>pills?highlightCopy(listingHighlights(home),{say:(br,es)=>language==='pt-BR'?br:es,money}):{},[home,language,money,pills]);
   const intent=useHoverIntent(home);

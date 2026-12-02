@@ -5,8 +5,18 @@ import {agencyServiceTooltip, agencyTopService} from './listingCardTags';
 
 const SEAL_PATH = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z';
 
+const TAG_ICONS = {visit:'/assets/card-tags/calendar.png'};
+const CROWN = '/assets/card-tags/crown.png';
+
+/** Tags over the photo. The calendar marks "Visita online" and the crown marks the Premiere tiers (Figma 13285:19746). */
 export function ListingTagList({tags}) {
-  return tags.map(tag => <span className="discovery-tag" data-tag={tag.id} key={tag.id}>{tag.label}</span>);
+  return tags.map(tag => {
+    const icon = tag.crown ? CROWN : TAG_ICONS[tag.id];
+    return <span className="discovery-tag" data-tag={tag.id} data-tier={tag.kind} key={tag.id}>
+      {icon && <span className={'discovery-tag-icon'+(tag.id === 'visit' ? ' is-calendar' : '')} aria-hidden="true"><img src={icon} alt="" width="16" height="16"/></span>}
+      {tag.label}
+    </span>;
+  });
 }
 
 export function ListingAgencyLogo({home, say, logoSrc, alt, imageClass = 'discovery-agency-logo'}) {
@@ -55,21 +65,6 @@ export function HighlightTip({kind, copy}) {
   return <span className="discovery-tip" data-kind={kind} aria-hidden="true">
     <img src={MORA_MARK} alt="" width="24" height="24"/>
     <span>{before}<b>{bold}</b>{after}</span>
-  </span>;
-}
-
-/** Premier crown beside "Súper destacado" (Figma 13225:740849). */
-export function CrownIcon() {
-  return <svg className="discovery-crown" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5L3 7zm2.6 14h12.8v2H5.6v-2z"/></svg>;
-}
-
-/** Pill under the facts for listings whose advertiser takes visit bookings online (Figma 13225:740889). */
-export function VisitScheduleTag({say}) {
-  return <span className="discovery-visit-tag" data-tag="visit">
-    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>
-    <span className="visit-tag-full" aria-hidden="true">{say('Agendamento de visita online', 'Agenda tu visita en línea')}<span className="discovery-separator">•</span>{say('24 horas', '24 horas')}</span>
-    <span className="visit-tag-short" aria-hidden="true">{say('Agende sua visita', 'Agenda tu visita')}</span>
-    <span className="sr-only">{say('Agendamento de visita online. Confirmação em até 24 horas.', 'Agenda tu visita en línea. Confirmación en un máximo de 24 horas.')}</span>
   </span>;
 }
 

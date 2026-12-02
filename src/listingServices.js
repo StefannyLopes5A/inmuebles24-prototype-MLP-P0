@@ -1,5 +1,6 @@
 import {seed} from './listingAdvertiser.js';
 import {homes} from './data.js';
+import {listingText} from './listingText.js';
 
 /**
  * Simulated listing services. Nothing here comes from the catalog snapshot: each flag is a stable
@@ -12,7 +13,9 @@ export const VISIT_SHARE = 0.4;
 const SUPER_SHARE = 0.6;
 /** Share of each operation's catalog with online visit scheduling (the marketplace): a subset of the Súper destacados. */
 const VISIT_SHARE_OF_CATALOG = 0.44;
-/** Share of listings that carry the Premier crown, independently of being Súper destacado. */
+/** Share of the listings that are not Superdestacado that are Destacado; the rest are Simples (no tag). */
+const FEATURED_SHARE_OF_REST = 0.5;
+/** Share of Superdestacado and Destacado listings that carry the Premiere crown. */
 const PREMIER_PERCENT = 15;
 
 const bucket = (kind, home) => seed(`${kind}|${home?.id}`) % 100000;
@@ -24,15 +27,17 @@ const byBucket = kind => (a, b) => bucket(kind, a) - bucket(kind, b) || a.id.loc
  * flips, so the counts are exact: every marketplace share (20, 40, 60%) fits on a full page, and the share rules mix
  * Súper destacados with and without scheduling, which "marketplace on top" does not.
  */
-const { superIds, visitIds } = (() => {
-  const supers = new Set(), visits = new Set();
+const { superIds, featuredIds, visitIds } = (() => {
+  const supers = new Set(), featured = new Set(), visits = new Set();
   for (const mode of ['buy', 'rent']) {
     const group = homes.filter(home => !home.development && home.mode === mode);
     const top = group.slice().sort(byBucket('super')).slice(0, Math.round(group.length * SUPER_SHARE));
     top.forEach(home => supers.add(home.id));
+    const rest = group.filter(home => !supers.has(home.id)).sort(byBucket('featured'));
+    rest.slice(0, Math.round(rest.length * FEATURED_SHARE_OF_REST)).forEach(home => featured.add(home.id));
     top.slice().sort(byBucket('visit')).slice(0, Math.round(group.length * VISIT_SHARE_OF_CATALOG)).forEach(home => visits.add(home.id));
   }
-  return { superIds: supers, visitIds: visits };
+  return { superIds: supers, featuredIds: featured, visitIds: visits };
 })();
 
 /** Online visit scheduling: available only on Súper destacado listings, and not on all of them. Developments keep their own contact. */
@@ -43,26 +48,37 @@ export function allowsVisitScheduling(home) {
 
 /**
  * Placement of a listing, from the best tier down:
- *   1. Premier + Súper destacado   2. Súper destacado   3. Premier + Destacado   4. Destacado
- * "Súper destacado" and the Premier crown are independent: Premier can sit on a Súper destacado or a Destacado.
+ *   1. Superdestacado premiere   2. Superdestacado   3. Destacado premiere   4. Destacado   5. Simples (no tag)
+ * Premiere (the crown) sits on a Superdestacado or a Destacado, never on a Simples.
  * Developments have no placement tier of their own and rank as Destacado.
  */
 export function listingTier(home) {
   const dev = !home || home.development;
   const superListing = !dev && superIds.has(home.id);
-  const premier = !dev && bucket('premier', home) % 100 < PREMIER_PERCENT;
-  const rank = superListing ? (premier ? 1 : 2) : (premier ? 3 : 4);
-  return {rank, super:superListing, premier};
+  const featured = dev || (!superListing && featuredIds.has(home.id));
+  const premier = !dev && (superListing || featured) && bucket('premier', home) % 100 < PREMIER_PERCENT;
+  const rank = superListing ? (premier ? 1 : 2) : featured ? (premier ? 3 : 4) : 5;
+  return {rank, super:superListing, featured, premier, simple:rank === 5};
 }
 
-/** Line above the price: "Súper destacado" or "Destacado", with the crown for Premier. No property type, no operation. */
-export function cardKicker(home, say) {
+/** The placement tag over the photo ("Superdestacado", "Destacado", with the crown for Premiere). Simples listings have none. */
+export function tierTag(home, say) {
   const tier = listingTier(home);
+  if (tier.simple) return null;
   return {
+    id:'tier',
     kind:['', 'premier-super', 'super', 'premier-featured', 'featured'][tier.rank],
-    label:tier.super ? say('Super destaque', 'Súper destacado') : say('Destaque', 'Destacado'),
+    label:tier.super ? say('Superdestaque', 'Superdestacado') : say('Destaque', 'Destacado'),
     crown:tier.premier,
   };
+}
+
+/** Line above the price: the property type, taken from the announcement title (never the tier or the operation). */
+export function propertyTypeLabel(home, say) {
+  const ids = new Set(listingText(home).attributes.map(item => item.id));
+  if (ids.has('penthouse')) return 'Penthouse';
+  if (ids.has('loft')) return 'Loft';
+  return say('Apartamento', 'Departamento');
 }
 
 /** The results order within a tier is kept: a stable sort by placement tier, best first. */

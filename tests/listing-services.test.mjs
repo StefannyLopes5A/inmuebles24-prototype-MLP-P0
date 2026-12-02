@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {homes} from '../src/data.js';
-import {allowsVisitScheduling, cardKicker, listingTier, sortByTier, orderPagesByTier, mixVisitListings, marketplaceOnTop, withMarketExtras, visitDays, visitDayLabel, visitDayAvailable, visitDayParts, visitMessage, VISIT_TIMES} from '../src/listingServices.js';
+import {allowsVisitScheduling, tierTag, propertyTypeLabel, listingTier, sortByTier, orderPagesByTier, mixVisitListings, marketplaceOnTop, withMarketExtras, visitDays, visitDayLabel, visitDayAvailable, visitDayParts, visitMessage, VISIT_TIMES} from '../src/listingServices.js';
 import {prototypeResults, normalizeSearch} from '../src/journey.js';
 import {resultsPageSize} from '../src/resultsPager.js';
 
@@ -24,27 +24,35 @@ test('developments never offer online scheduling or paid placement', () => {
   }
 });
 
-test('cards read "Súper destacado" or "Destacado", with the crown for Premier, never a property type or operation', () => {
+test('placement tags: Superdestacado or Destacado, the crown for Premiere, none for Simples', () => {
   const kinds = new Set();
   for (const home of catalog) {
-    const kicker = cardKicker(home, say);
+    const tag = tierTag(home, say);
     const tier = listingTier(home);
-    kinds.add(kicker.kind);
-    assert.equal(kicker.label, tier.super ? 'Súper destacado' : 'Destacado', home.id);
-    assert.equal(kicker.crown, tier.premier);
-    assert.ok(!/venta|renta|departamento|patrocinado/i.test(kicker.label));
+    if (tier.simple) { assert.equal(tag, null, home.id); kinds.add('simple'); continue; }
+    kinds.add(tag.kind);
+    assert.equal(tag.label, tier.super ? 'Superdestacado' : 'Destacado', home.id);
+    assert.equal(tag.crown, tier.premier);
   }
-  assert.deepEqual([...kinds].sort(), ['featured', 'premier-featured', 'premier-super', 'super']);
+  assert.deepEqual([...kinds].sort(), ['featured', 'premier-featured', 'premier-super', 'simple', 'super']);
 });
 
-test('tier hierarchy: Premier Súper, Súper, Premier Destacado, Destacado', () => {
+test('the line above the price is the property type, never the tier or the operation', () => {
+  for (const home of catalog) {
+    const label = propertyTypeLabel(home, say);
+    assert.ok(['Departamento', 'Penthouse', 'Loft'].includes(label), home.id);
+  }
+});
+
+test('tier hierarchy: Superdestacado premiere, Superdestacado, Destacado premiere, Destacado, Simples', () => {
   const ranks = {};
   for (const home of catalog) {
     const tier = listingTier(home);
-    assert.equal(tier.rank, tier.super ? (tier.premier ? 1 : 2) : (tier.premier ? 3 : 4));
+    assert.equal(tier.rank, tier.super ? (tier.premier ? 1 : 2) : tier.featured ? (tier.premier ? 3 : 4) : 5);
+    assert.ok(!tier.premier || tier.super || tier.featured, 'Premiere never sits on a Simples');
     ranks[tier.rank] = true;
   }
-  assert.deepEqual(Object.keys(ranks), ['1', '2', '3', '4']);
+  assert.deepEqual(Object.keys(ranks), ['1', '2', '3', '4', '5']);
   const sorted = sortByTier(catalog);
   assert.deepEqual(sorted.map(home => listingTier(home).rank), sorted.map(home => listingTier(home).rank).sort((a, b) => a - b));
   // Stable inside a tier.

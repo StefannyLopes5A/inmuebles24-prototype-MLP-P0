@@ -1,8 +1,6 @@
 import {marketFacts, searchFit} from './moraAnalysis.js';
-import {seed} from './listingAdvertiser.js';
-import {listingText} from './listingText.js';
-import {photoReading} from './moraInsights.js';
-import {listingHighlights} from './listingHighlights.js';
+import {advertiserFor} from './listingAdvertiser.js';
+import {allowsVisitScheduling, tierTag} from './listingServices.js';
 
 export const LISTING_TAG_LIMIT = 2;
 const NEW_LISTING_DAYS = 14;
@@ -18,23 +16,9 @@ export function agencyServiceTooltip(say) {
   );
 }
 
-function styleTagForNewListing(home, say) {
-  const reading = photoReading(home);
-  const attrs = listingText(home).attributes;
-  if (reading?.condition === 'remodelado' || attrs.some(item => item.id === 'remodeled')) {
-    return say('Recém-reformado', 'Recién remodelado');
-  }
-  if (attrs.some(item => item.id === 'loft' || item.id === 'penthouse')) {
-    return say('Moderno', 'Moderno');
-  }
-  const variant = seed(`style|${home.id}`) % 3;
-  if (variant === 0) return say('Reformado', 'Remodelado');
-  if (variant === 1) return say('Moderno', 'Moderno');
-  return null;
-}
-
+/** Every filter the visitor set is met and the advertiser is one of the top-rated agencies: it works as "recommended". */
 function isPerfectMatch(home, search, pref, language) {
-  if (!search) return false;
+  if (!search || !agencyTopService(advertiserFor(home).rating)) return false;
   const fit = searchFit(home, search, pref, {language});
   if (!fit?.criteria?.length) return false;
   const decided = fit.criteria.filter(item => item.status !== 'unknown');
@@ -42,33 +26,23 @@ function isPerfectMatch(home, search, pref, language) {
 }
 
 /**
- * Up to two tags for discovery cards and photo chrome; contacted reserves one slot when shown separately.
- * `signal` is the active sort's tag (e.g. "Por debajo de la mediana"): it comes right after a perfect match.
+ * Tags over the photo, at most `max` (two). The placement tier (Superdestacado, Destacado, with the crown for
+ * Premiere) is always kept; Simples listings have none. The other slot goes to the first of: Match perfecto,
+ * the active sort's signal, Visualizado, Visita online, Nuevo (returning visitors only).
+ * No tag describes the property: characteristics stay in the facts.
  */
-export function listingCardTags(home, {search, pref = 'none', language = 'es-MX', contacted = false, max = LISTING_TAG_LIMIT, signal = null} = {}) {
+export function listingCardTags(home, {search, pref = 'none', language = 'es-MX', contacted = false, max = LISTING_TAG_LIMIT, signal = null, returning = false, viewed = false} = {}) {
   const say = (br, es) => (language === 'pt-BR' ? br : es);
   const limit = Math.max(0, contacted ? max - 1 : max);
+  const placement = tierTag(home, say);
   const candidates = [];
 
-  if (isPerfectMatch(home, search, pref, language)) {
-    candidates.push({id:'match', priority:100, label:say('Match perfeito', 'Match perfecto')});
-  }
+  if (isPerfectMatch(home, search, pref, language)) candidates.push({id:'match', priority:100, label:say('Match perfeito', 'Match perfecto')});
   if (signal) candidates.push({id:'signal', priority:95, label:signal});
-  // The drop percentage and high demand keep their own pills on the card; a listing with a drop also earns this tag.
-  if (listingHighlights(home).drop) candidates.push({id:'price', priority:90, label:say('Melhor preço', 'Mejor precio')});
-  const market = marketFacts(home);
+  if (viewed) candidates.push({id:'viewed', priority:92, label:say('Visualizado', 'Visualizado')});
+  if (allowsVisitScheduling(home)) candidates.push({id:'visit', priority:90, label:say('Visita online', 'Visita en línea')});
+  if (returning && marketFacts(home).days <= NEW_LISTING_DAYS) candidates.push({id:'new', priority:72, label:say('Novo', 'Nuevo')});
 
-  const isNew = market.days <= NEW_LISTING_DAYS;
-  if (isNew) {
-    const style = styleTagForNewListing(home, say);
-    if (style) candidates.push({id:'style', priority:78, label:style});
-    candidates.push({id:'new', priority:72, label:say('Anúncio novo', 'Anuncio nuevo')});
-  }
-
-  if (home.video) {
-    candidates.push({id:'tour', priority:50, label:say('Tour virtual', 'Tour virtual')});
-  }
-
-  const ranked = candidates.sort((a, b) => b.priority - a.priority);
-  return ranked.slice(0, limit);
+  const others = candidates.sort((a, b) => b.priority - a.priority).slice(0, Math.max(0, limit - (placement ? 1 : 0)));
+  return placement && limit > 0 ? [...others, placement] : others;
 }

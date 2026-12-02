@@ -1,7 +1,7 @@
 /* Result card highlights: price-drop and high-demand pills, Mora's tooltips and the SEO line (Figma 13106:21120, 13106:20661, 13099:643053). */
 .discovery-open{text-align:left}
 .discovery-price-row{display:flex;align-items:center;gap:8px;min-width:0}
-.discovery-seo{display:-webkit-box;min-height:calc(2 * 16.8px);-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-top:16px;color:#575763;font-size:12px;line-height:16.8px;text-align:left;text-transform:none;white-space:normal;overflow-wrap:anywhere}
+.discovery-seo{display:-webkit-box;min-height:calc(2 * 16.8px);-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-top:8px;color:#575763;font-size:12px;line-height:16.8px;text-align:left;text-transform:none;white-space:normal;overflow-wrap:anywhere}
 .discovery-seo+.discovery-meta{padding-top:8px}
 .discovery-pill{position:relative;display:inline-flex;align-items:center;gap:4px;flex:none;box-sizing:border-box;padding:4px 12px;overflow:hidden;border:1px solid transparent;border-radius:24px;color:#111;font-size:12px;line-height:14px;font-weight:600;letter-spacing:.06px;text-shadow:none;white-space:nowrap}
 /* The photo's copy block ignores the pointer, so the pill opts back in to be hoverable. */
@@ -30,19 +30,12 @@
 @media(prefers-reduced-motion:reduce){.discovery-card:is(:hover,:focus-within) .discovery-pill-label{animation:none}.discovery-tip{transition:none;transform:none}}
 @media(forced-colors:active){.discovery-pill{border-color:CanvasText}.discovery-pill-label{-webkit-text-fill-color:currentColor;background:none}.discovery-tip{border-color:CanvasText;background:Canvas}}
 
-/* Placement line above the price: "Súper destacado" (+ crown for premier) or "Destacado". Figma 13225:740846. */
+/* Line above the price: the property type (Figma 13285:19738). */
 .discovery-kind{gap:4px;font-size:12px;line-height:1.4}
-.discovery-kind .discovery-crown{flex:none;color:currentColor}
 
-/* Visit scheduling (Figma 13225:740834): online-visit pill under the facts and a "Agendar visita" button that
+/* Visit scheduling (Figma 13285:19781): the "Visita online" tag sits over the photo, and a "Agendar visita" button that
    appears on hover or focus. Its slot is reserved so the grid does not jump; touch screens show it always. */
-.discovery-visit-tag{display:flex;width:fit-content;max-width:100%;align-items:center;gap:4px;box-sizing:border-box;margin-top:8px;padding:4px 12px;border:1px solid transparent;border-radius:24px;background:none;color:#111;position:relative;font-size:12px;line-height:16px;font-weight:600;letter-spacing:-.4px;white-space:nowrap}
-.discovery-visit-tag::before{content:"";position:absolute;inset:-1px;padding:1px;border-radius:inherit;background:var(--mora-gradient);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
-.discovery-visit-tag svg{flex:none;color:#07358f}
 /* Hover: the same Mora gradient sweep as the price-drop pill runs through the tag text (no background). */
-.discovery-visit-tag :is(.visit-tag-full,.visit-tag-short){--sweep-base:#111;background-image:linear-gradient(90deg,var(--sweep-base) 30%,var(--motion-orange,#ff553b) 42%,var(--motion-blue,#07358f) 58%,var(--sweep-base) 70%);background-size:350% 100%;background-position:100% 50%;background-repeat:no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.discovery-item:is(:hover,:focus-within) .discovery-visit-tag :is(.visit-tag-full,.visit-tag-short){animation:discovery-pill-text 1.8s cubic-bezier(.4,0,.2,1) 1 forwards}
-@media(prefers-reduced-motion:reduce){.discovery-item:is(:hover,:focus-within) .discovery-visit-tag :is(.visit-tag-full,.visit-tag-short){animation:none}}
 .discovery-item.has-visit .discovery-card{position:relative;padding-bottom:56px}
 .discovery-visit{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;align-items:center;justify-content:center;gap:12px;box-sizing:border-box;padding:8px 24px;border:1px solid #ff925c;border-radius:33px;background:linear-gradient(180deg,#f50,#ffad85);color:#fff;font:inherit;font-size:14px;line-height:22px;font-weight:600;letter-spacing:-.31px;cursor:pointer;opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity 180ms ease,transform 180ms ease}
 .discovery-card:is(:hover,:focus-within) .discovery-visit,.discovery-visit:focus-visible{opacity:1;transform:none;pointer-events:auto}
@@ -50,13 +43,10 @@
 .discovery-visit svg{flex:none}
 @media(hover:none){.discovery-visit{opacity:1;transform:none;pointer-events:auto}}
 @media(prefers-reduced-motion:reduce){.discovery-visit{transition:none;transform:none}}
-@media(forced-colors:active){.discovery-visit{border-color:ButtonText;background:ButtonFace;color:ButtonText}.discovery-visit-tag{border-color:CanvasText}}
+@media(forced-colors:active){.discovery-visit{border-color:ButtonText;background:ButtonFace;color:ButtonText}}
 
 /* Small cards (similar listings, map, narrow grids): the visit tag shrinks to just "Agenda tu visita". */
-.visit-tag-full{display:inline-flex;align-items:center;gap:6px}
-.visit-tag-short{display:none}
 .discovery-item.has-visit .discovery-card{container-type:inline-size}
-@container (max-width:289px){.visit-tag-full{display:none}.visit-tag-short{display:inline}}
 
 /* Marketplace highlight (guide): the same outline as the guide's own ring (orange 2px stroke with a soft glow, drawn in
    420 ms, then fading out) around each card with visit scheduling. Nothing else on the page is dimmed. */

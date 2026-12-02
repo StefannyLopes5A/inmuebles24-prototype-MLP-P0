@@ -143,8 +143,11 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
   const pageItems=pageable.slice((safePage - 1) * pageSize, safePage * pageSize);
   const blockSize=resultsBlockSize(columns);
   const firstBlock=pageItems.slice(0, blockSize), secondBlock=pageItems.slice(blockSize);
-  // The rail sits between the two blocks of four rows; a page with only one block has nothing to separate.
-  const showNeighborhoods=secondBlock.length > 0;
+  // The neighborhood price rail closes the results block. A carousel of listings with visit scheduling sits between the
+  // two blocks of rows, without repeating the ones already on this page (the carousel layout keeps its own row above).
+  const showNeighborhoods=hasResults;
+  const onPage=new Set(pageItems.map(home=>home.id));
+  const scheduled=carouselMode?[]:base.filter(home=>allowsVisitScheduling(home)&&!onPage.has(home.id)).slice(0,12);
   const pagerSlots=width < 640 ? 3 : 5;
   const nearby=nearbyListings(search, [...ordered, ...visitItems]);
   useEffect(()=>{
@@ -202,12 +205,13 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
       <div className={'flow-results-workspace'}><section className="flow-listings" aria-label={t('Todos los resultados')}>
         {carouselMode&&<VisitCarousel homes={visitItems} saved={saved} onLike={onSave} onOpen={onOpen} receipts={receipts} search={search} pref={assistantProps.pref}/>}
         {renderGrid(firstBlock,'a')}
-        {showNeighborhoods&&<NeighborhoodRail
-          onSelect={(area,mode)=>onChange({...search,mode,area,areas:[area],address:'',...(mode==='rent'?{budget:28000}:mode!==search.mode?{budget:7500000}:{})})}
-        />}
+        {scheduled.length>1&&<VisitCarousel homes={scheduled} saved={saved} onLike={onSave} onOpen={onOpen} receipts={receipts} search={search} pref={assistantProps.pref}/>}
         {renderGrid(secondBlock,'b')}
         <div className="flow-crumbs-bottom"><nav className="flow-results-crumbs is-bottom" aria-label={say('Caminho da busca','Ruta de la búsqueda')}>{heading.crumbs.map((crumb, index) => <span key={`${crumb}-${index}`}>{crumb}{index < heading.crumbs.length - 1 && <span className="flow-results-crumb-sep" aria-hidden="true">&gt;</span>}</span>)}</nav></div>
         <ResultsPager page={safePage} pages={pageCount} slots={pagerSlots} onPage={goToPage} say={say}/>
+        {showNeighborhoods&&<NeighborhoodRail
+          onSelect={(area,mode)=>onChange({...search,mode,area,areas:[area],address:'',...(mode==='rent'?{budget:28000}:mode!==search.mode?{budget:7500000}:{})})}
+        />}
         <NearbyResults homes={nearby} saved={saved} onLike={onSave} onOpen={onOpen} receipts={receipts} search={search} pref={assistantProps.pref}/>
         {hasResults&&<RegionInsights search={search} onChange={onChange} onOpen={onOpen} saved={saved} onLike={onSave}/>}
         {hasResults&&<PriceInsights search={search} onChange={onChange}/>}

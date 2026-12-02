@@ -27,8 +27,9 @@ import {useHoverIntent} from './listingPreload';
 import {listingCardTags} from './listingCardTags';
 import {HighlightPill, HighlightTip, ListingAgencyLogo, ListingTagList} from './ListingCardChrome';
 import {highlightCopy, listingAge, listingHighlights, listingSeo} from './listingHighlights.js';
-import {allowsVisitScheduling, cardKicker} from './listingServices.js';
-import {CrownIcon, ListingAgeTag, VisitScheduleTag} from './ListingCardChrome';
+import {allowsVisitScheduling, propertyTypeLabel} from './listingServices.js';
+import {isReturningVisitor} from './seekerVisit.js';
+import {markViewed, wasViewed} from './viewedListings.js';
 
 const asset = name => `/assets/figma-home/${name}`;
 
@@ -254,18 +255,14 @@ export function RailListingCopy({home:h, videoRef, detailed=false, pills=true}) 
   const {t,language,money,currency}=useLanguage();
   const say=(br,es)=>language==='pt-BR'?br:es;
   const advertiser=advertiserFor(h);
-  const kicker=cardKicker(h,say);
-  const visitOnline=detailed&&allowsVisitScheduling(h);
-  const age=detailed?listingAge(h):null;
+  const propertyType=propertyTypeLabel(h,say);
   const facts=[t(areaLabel(h)),roomCount(h.beds,language),bathCount(h.baths,language)];
   const copy=detailed&&pills?highlightCopy(listingHighlights(h),{say,money}):{};
   const dotted=items=>items.flatMap((item,index)=>index?[<span key={`dot-${index}`} className="discovery-separator" aria-hidden="true">•</span>,<span key={item}>{item}</span>]:[<span key={item}>{item}</span>]);
   return <>
-    <span className={"discovery-media"+(h.video?" has-video":"")}><ListingPhotos home={h}/>{h.video&&<video ref={videoRef} className="discovery-video" src={h.video} muted loop playsInline preload="none" aria-hidden="true" onPlaying={e=>e.currentTarget.parentElement.classList.add('is-playing')} onPause={e=>e.currentTarget.parentElement.classList.remove('is-playing')}/>}<span className="discovery-copy"><span className={'discovery-kind is-'+kicker.kind}>{kicker.label}{kicker.crown&&<CrownIcon/>}</span><span className="discovery-price-row"><strong>{money(listingPrice(h))} <small>{currency}{h.mode==='rent'?' / '+t('mes'):''}</small></strong>{copy.drop&&<HighlightPill kind="drop" copy={copy.drop}/>}</span></span></span>
+    <span className={"discovery-media"+(h.video?" has-video":"")}><ListingPhotos home={h}/>{h.video&&<video ref={videoRef} className="discovery-video" src={h.video} muted loop playsInline preload="none" aria-hidden="true" onPlaying={e=>e.currentTarget.parentElement.classList.add('is-playing')} onPause={e=>e.currentTarget.parentElement.classList.remove('is-playing')}/>}<span className="discovery-copy"><span className="discovery-kind">{propertyType}</span><span className="discovery-price-row"><strong>{money(listingPrice(h))} <small>{currency}{h.mode==='rent'?' / '+t('mes'):''}</small></strong>{copy.drop&&<HighlightPill kind="drop" copy={copy.drop}/>}</span></span></span>
     {detailed&&<span className="discovery-seo">{listingSeo(h,language)}</span>}
     <span className="discovery-meta"><span className="discovery-meta-copy"><b title={`${h.street} · ${h.area}`}>{h.street} · {h.area}</b><span className="discovery-facts">{dotted(facts)}</span></span><ListingAgencyLogo home={h} say={say} alt={h.brokerLogo?h.broker:(advertiser.logo?advertiser.name:'')}/></span>
-    {visitOnline&&<VisitScheduleTag say={say}/>}
-    {detailed&&!visitOnline&&age&&<ListingAgeTag age={age} say={say}/>}
     {copy.demand&&<HighlightPill kind="demand" copy={copy.demand}/>}
   </>;
 }
@@ -273,7 +270,9 @@ export function RailListingCopy({home:h, videoRef, detailed=false, pills=true}) 
 export function HouseCard({home, saved, onLike, onOpen, contacted=false, search, pref='none', signal=null, pills=true}) {
   const {t,language,money}=useLanguage();
   const videoRef=useRef(null);
-  const tags=useMemo(()=>listingCardTags(home,{search,pref,language,contacted,signal}),[home,search,pref,language,contacted,signal]);
+  const [viewed,setViewed]=useState(()=>wasViewed(home.id));
+  const tags=useMemo(()=>listingCardTags(home,{search,pref,language,contacted,signal,viewed,returning:isReturningVisitor()}),[home,search,pref,language,contacted,signal,viewed]);
+  const openListing=event=>{markViewed(home.id);setTimeout(()=>setViewed(true),900);onOpen(home,event);};
   const highlights=useMemo(()=>pills?highlightCopy(listingHighlights(home),{say:(br,es)=>language==='pt-BR'?br:es,money}):{},[home,language,money,pills]);
   const intent=useHoverIntent(home);
   const videoDelay=useRef(null);
@@ -292,7 +291,7 @@ export function HouseCard({home, saved, onLike, onOpen, contacted=false, search,
   }
   return <article className={'discovery-item'+(allowsVisitScheduling(home)?' has-visit':'')} data-listing-id={home.listingId} data-home-id={home.id}>
     <div className="discovery-card" onPointerEnter={event=>{playVideo(event);intent.onPointerEnter(event);}} onPointerLeave={event=>{intent.onPointerLeave();if (event.pointerType!=='touch') stopVideo();}} onFocus={()=>{playVideo();intent.onFocus();}} onBlur={event=>{if (!event.currentTarget.contains(event.relatedTarget)) stopVideo();}}>
-      <button className="discovery-open" onClick={e=>onOpen(home,e)} aria-label={t('Explorar ')+home.street}><RailListingCopy home={home} videoRef={videoRef} detailed pills={pills}/></button>
+      <button className="discovery-open" onClick={openListing} aria-label={t('Explorar ')+home.street}><RailListingCopy home={home} videoRef={videoRef} detailed pills={pills}/></button>
       {(highlights.drop||highlights.demand)&&<>
         {highlights.drop&&<span className="discovery-tips" aria-hidden="true"><HighlightTip kind="drop" copy={highlights.drop}/></span>}
         {highlights.demand&&<HighlightTip kind="demand" copy={highlights.demand}/>}
@@ -301,8 +300,8 @@ export function HouseCard({home, saved, onLike, onOpen, contacted=false, search,
         {contacted&&<span className="discovery-tag is-contacted"><Icon name="check" size={12}/>{language==='pt-BR'?'Contato enviado':'Contacto enviado'}</span>}
         <ListingTagList tags={tags}/>
       </span>}
-      {allowsVisitScheduling(home)&&<button type="button" className="discovery-visit" onClick={e=>onOpen(home,e)}>{language==='pt-BR'?'Agendar visita':'Agendar visita'}<Icon name="arrow" size={20}/></button>}
-      {!allowsVisitScheduling(home)&&<button type="button" className="discovery-chat" onClick={e=>onOpen(home,e)}><img src="/assets/mora-entry/whatsapp.svg" alt="" width="20" height="20"/>{language==='pt-BR'?'Falar com a imobiliária':'Hablar con inmobiliaria'}</button>}
+      {allowsVisitScheduling(home)&&<button type="button" className="discovery-visit" onClick={openListing}>{language==='pt-BR'?'Agendar visita':'Agendar visita'}<Icon name="arrow" size={20}/></button>}
+      {!allowsVisitScheduling(home)&&<button type="button" className="discovery-chat" onClick={openListing}><img src="/assets/mora-entry/whatsapp.svg" alt="" width="20" height="20"/>{language==='pt-BR'?'Falar com a imobiliária':'Hablar con inmobiliaria'}</button>}
       <button className={'discovery-like '+(saved?'is-liked':'')} aria-label={t(saved?'Quitar de favoritos ':'Me gusta ')+home.street} aria-pressed={saved} onClick={()=>onLike(home)}>
         <FavoriteHeart/>
       </button>

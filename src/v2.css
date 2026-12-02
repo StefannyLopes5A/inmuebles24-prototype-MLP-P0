@@ -34,5 +34,13 @@
 .flow-primary,.guide-panel .choice,.property-questions button,.results-guide-chips button,.modal .primary,.sentence-input-row .sentence-submit,.figma-header-links a.figma-login{background:var(--v2-action-orange);border-color:var(--v2-action-orange);color:#fff}
 @media(hover:hover){.flow-primary:hover,.guide-panel .choice:hover,.property-questions button:hover,.results-guide-chips button:hover,.modal .primary:hover,.sentence-input-row .sentence-submit:hover,.figma-header-links a.figma-login:hover{background:var(--v2-action-orange-hover)}}
 
-/* Price-drop tag (Figma 13117-21323): gradient pill, white 11px/600 label. */
-.discovery-tag[data-tag="price"]{background:linear-gradient(210.54deg,#07358f 34.3%,#804566 73.2%,#ff553b 108.1%);border-color:transparent;color:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+/* "Visita online" (Figma 13285:19746): gradient pill with the 3D calendar, white 11px/600 label. */
+.discovery-tag[data-tag="visit"]{background:linear-gradient(207.8deg,#07358f 34.3%,#804566 73.2%,#ff553b 108.1%);border-color:transparent;color:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+/* Placement tags keep the glass pill; the Premiere tiers add the 3D crown. */
+.discovery-tag[data-tag="tier"]{gap:4px}
+.discovery-tag[data-tag="visit"]{gap:4px;padding-left:8px;padding-right:8px;letter-spacing:-.4px}
+.discovery-tag-icon{position:relative;display:inline-block;flex:none;width:16px;height:16px;overflow:hidden}
+.discovery-tag-icon img{display:block;width:100%;height:100%;object-fit:contain;object-position:bottom}
+.discovery-tags{gap:8px}
+.discovery-tags{max-width:calc(100% - 64px)}
+.discovery-tags .discovery-tag{box-sizing:border-box;height:24px;padding-block:0;line-height:1;align-items:center}

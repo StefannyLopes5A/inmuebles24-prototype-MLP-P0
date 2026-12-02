@@ -203,6 +203,7 @@ body[data-home-motion=holofote] .search-flow-page.home-evolution .neighborhood-i
 .commute-poi-clear:focus-visible{outline:2px solid #111;outline-offset:1px}
 .commute-options{display:grid;gap:20px;margin-top:20px}
 
-/* The city price rail closes the results; the next carousel sits close under it. */
+/* The city price rail closes the results; the next carousel follows at the standard section distance (56px). */
 html body[data-home-motion] .search-flow-page .flow-listings .neighborhood-section{padding-bottom:0}
-html body[data-home-motion] .search-flow-page .flow-listings .neighborhood-section+.nearby-results{padding-top:24px}
+html body[data-home-motion] .search-flow-page .flow-listings .neighborhood-section .neighborhood-rail{padding-bottom:0}
+html body[data-home-motion] .search-flow-page .flow-listings .neighborhood-section+.nearby-results{padding-top:56px}

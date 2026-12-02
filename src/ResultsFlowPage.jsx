@@ -112,17 +112,15 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
   const base=sort==='recommended'
     ?sortByTier(visible)
     :sortResults(visible, sort, new Set(matchingHomes(search).map(home=>home.id)));
-  const carouselMode=market.layout==='carousel'&&search.visit!=='only';
-  const visitItems=carouselMode?base.filter(allowsVisitScheduling):[];
-  const listed=carouselMode?base.filter(home=>!allowsVisitScheduling(home)):base;
+  const listed=base;
   const topMode=market.layout==='top'&&search.visit!=='only';
-  const mixing=sort==='recommended'&&!carouselMode&&!topMode&&search.visit!=='only';
+  const mixing=sort==='recommended'&&!topMode&&search.visit!=='only';
   const withExtras=()=>{const pool=withMarketExtras(listed,{mode:search.mode,visit:search.visit});return sort==='recommended'?sortByTier(pool):pool;};
   const ordered=topMode?marketplaceOnTop(withExtras(), columns):mixing?orderPagesByTier(mixVisitListings(withExtras(), pageSize, market.share), pageSize):listed;
-  const hasResults=ordered.length>0||visitItems.length>0;
+  const hasResults=ordered.length>0;
   const firstPage=ordered.slice(0,pageSize);
   const topSlots=Math.min(ordered.length,columns*TOP_MARKET_ROWS);
-  const marketCount=carouselMode?visitItems.length:topMode?ordered.slice(0,topSlots).filter(allowsVisitScheduling).length:firstPage.filter(allowsVisitScheduling).length;
+  const marketCount=topMode?ordered.slice(0,topSlots).filter(allowsVisitScheduling).length:firstPage.filter(allowsVisitScheduling).length;
   const [spot,setSpot]=useState(false);
   // A change made from the guide outlines the marketplace cards and fades the rest for a few seconds.
   useEffect(()=>{
@@ -144,12 +142,12 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
   const blockSize=resultsBlockSize(columns);
   const firstBlock=pageItems.slice(0, blockSize), secondBlock=pageItems.slice(blockSize);
   // The neighborhood price rail closes the results block. A carousel of listings with visit scheduling sits between the
-  // two blocks of rows, without repeating the ones already on this page (the carousel layout keeps its own row above).
+  // two blocks of rows, without repeating the ones already on this page. Marketplace on top keeps the rows alone, with no carousel.
   const showNeighborhoods=hasResults;
   const onPage=new Set(pageItems.map(home=>home.id));
-  const scheduled=carouselMode?[]:base.filter(home=>allowsVisitScheduling(home)&&!onPage.has(home.id)).slice(0,12);
+  const scheduled=topMode||search.visit==='only'?[]:base.filter(home=>allowsVisitScheduling(home)&&!onPage.has(home.id)).slice(0,12);
   const pagerSlots=width < 640 ? 3 : 5;
-  const nearby=nearbyListings(search, [...ordered, ...visitItems]);
+  const nearby=nearbyListings(search, ordered);
   useEffect(()=>{
     const onResize=()=>setWidth(viewportWidth());
     window.addEventListener('resize',onResize);
@@ -193,7 +191,7 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
     {hasResults&&moraState!=='gone'&&<div className={'mora-entry-search'+(moraState==='closing'?' is-closing':'')} onAnimationEnd={event=>{if(event.currentTarget===event.target&&moraState==='closing'){setMoraState('gone');setMoraSearchDismissed(true);}}}>
       <div className="mora-entry-search-inner"><MoraEntry id="mora-entry-search-title" title={say('Ficou com dúvidas sobre a sua busca?','¿Te quedaron dudas sobre tu búsqueda?')} say={say} onClose={()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches){setMoraState('gone');setMoraSearchDismissed(true);}else{setMoraState('closing');setMoraSearchDismissed(true);}}}/></div>
     </div>}
-    <div className={'flow-results-content'+(carouselMode?' has-visit-carousel':'')}>
+    <div className="flow-results-content">
       <div className="flow-results-heading">
         <div className="flow-results-title">
           <nav className="flow-results-crumbs is-top" aria-label={say('Caminho da busca','Ruta de la búsqueda')}>{heading.crumbs.map((crumb, index) => <span key={`${crumb}-${index}`}>{crumb}{index < heading.crumbs.length - 1 && <span className="flow-results-crumb-sep" aria-hidden="true">&gt;</span>}</span>)}</nav>
@@ -203,7 +201,6 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
         <SortControl sort={sort} onSort={onSort} language={language} say={say}/>
       </div>
       <div className={'flow-results-workspace'}><section className="flow-listings" aria-label={t('Todos los resultados')}>
-        {carouselMode&&<VisitCarousel homes={visitItems} saved={saved} onLike={onSave} onOpen={onOpen} receipts={receipts} search={search} pref={assistantProps.pref}/>}
         {renderGrid(firstBlock,'a')}
         {scheduled.length>1&&<VisitCarousel homes={scheduled} saved={saved} onLike={onSave} onOpen={onOpen} receipts={receipts} search={search} pref={assistantProps.pref}/>}
         {renderGrid(secondBlock,'b')}
@@ -221,8 +218,6 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
     </div>
     {spot&&<div className="market-meter" role="status">{topMode
       ?say(`Marketplace no topo · ${marketCount} de ${topSlots} imóveis das duas primeiras linhas têm agendamento`,`Marketplace arriba · ${marketCount} de ${topSlots} inmuebles de las dos primeras filas tienen agendamiento`)
-      :carouselMode
-      ?say(`Carrossel · ${marketCount} imóveis com agendamento fora do bloco de resultados`,`Carrusel · ${marketCount} inmuebles con agendamiento fuera del bloque de resultados`)
       :say(`Marketplace ${Math.round(market.share*100)}% · ${marketCount} de ${firstPage.length} imóveis com agendamento na primeira página`,`Marketplace ${Math.round(market.share*100)}% · ${marketCount} de ${firstPage.length} inmuebles con agendamiento en la primera página`)}</div>}
     <Suspense fallback={null}><MapFloat homes={visible} search={search} label={mapAreaLabel(search,say)} onOpen={onOpenMap} alert={alert}/></Suspense>
       </>}

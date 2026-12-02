@@ -2,12 +2,12 @@ import {useSyncExternalStore} from 'react';
 
 /**
  * Prototype control for the marketplace (listings with online visit scheduling) in the results. The presenter guide
- * sets it: a share of the first results page (20, 40 or 60%) or a separate carousel above the results. It is a local
+ * sets it: a share of the first results page (20, 40 or 60%) or the first two rows. The percentage variations also show a carousel of them between the result rows. It is a local
  * demo switch, kept for the session; it is not a filter and never reaches the URL.
  */
 export const MARKET_SHARES = [0.2, 0.4, 0.6];
-/** mixed: a share of the first page; carousel: a row above the results; top: the first two rows of the results. */
-export const LAYOUTS = ['mixed', 'carousel', 'top'];
+/** mixed: a share of the first page, plus the scheduling carousel; top: the first two rows of the results. */
+export const LAYOUTS = ['mixed', 'top'];
 export const DEFAULT_MARKET = {share:0.4, layout:'mixed', pulse:0};
 const KEY = 'inmuebles24-v2-marketplace';
 

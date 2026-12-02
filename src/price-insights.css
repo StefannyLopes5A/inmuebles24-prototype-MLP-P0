@@ -284,8 +284,6 @@ body .search-flow-page .flow-listings .discovery-section.nearby-results.no-visit
 /* The visit carousel sits above the results: breathing room before the grid instead of the nearby-results tightness. */
 body .search-flow-page .flow-listings .discovery-section.visit-carousel{padding-block:24px 32px}
 /* Carousel variation: 24px from the h1 to the carousel, and 48px between the rows of the results block. */
-body .search-flow-page .flow-results-content.has-visit-carousel .flow-results-heading{margin-bottom:0}
-body .search-flow-page .flow-results-content.has-visit-carousel .flow-grid{row-gap:48px}
 body .search-flow-page .flow-listings .nearby-results+.region-insights{padding-top:var(--results-section-pad)}
 
 /* The featured picture is the region itself: a map of the colonia, framed like the fan photos, linking to the search at this price. */

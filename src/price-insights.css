@@ -413,3 +413,7 @@ body .search-flow-page .flow-listings .discovery-section.visit-carousel.is-top .
 .region-score strong{letter-spacing:-.48px;line-height:24px;color:#111}
 .region-score span{margin-left:2px}
 .region-info-text{margin-top:auto;font-size:14px;line-height:22px;color:#333}
+/* Spacing: 24px from the photos to the title, 16px from the title to the description. */
+.region-about-body{gap:0}
+.region-about .region-fan{height:calc(var(--photo) * 1.24);margin-bottom:24px}
+.region-title{padding-top:0;margin-bottom:4px}

@@ -215,7 +215,7 @@
 .pp-offer-level:active{transform:scale(.96)}
 .pp-offer-grid{display:grid;grid-template-columns:minmax(0,1.25fr) repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:16px;min-height:393px;margin:0;padding:0;list-style:none}
 .pp-offer-main,.pp-offer-card{display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-width:0;border-radius:24px;background:#fff}
-.pp-offer-main{grid-row:span 2;padding:24px;border:2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,var(--mora-gradient) border-box;container-type:inline-size}
+.pp-offer-main{grid-row:span 2;padding:24px;border:1px solid transparent;background:linear-gradient(#fff,#fff) padding-box,var(--mora-gradient) border-box;container-type:inline-size}
 .pp-offer-card{padding:24px;border:1px solid #ededed}
 /* The four fact cards live in their own list so a phone can swipe them; on wider screens the wrappers vanish and the cards join the grid. */
 .pp-offer-facts,.pp-offer-facts>ul{display:contents;list-style:none;margin:0;padding:0}
@@ -548,7 +548,7 @@
 .pp-place-times img{flex:none}
 .pp-hood-card-slot{display:flex;min-width:0}
 .pp-hood-card-slot>.pp-hood-card{flex:1}
-.pp-hood-card{display:flex;flex-direction:column;gap:24px;min-width:0;padding:24px;border:2px solid transparent;border-radius:24px;background:linear-gradient(#fff,#fff) padding-box,var(--mora-gradient) border-box}
+.pp-hood-card{display:flex;flex-direction:column;gap:24px;min-width:0;padding:24px;border:1px solid transparent;border-radius:24px;background:linear-gradient(#fff,#fff) padding-box,var(--mora-gradient) border-box}
 .pp-hood-card-head{display:grid;gap:8px}
 .pp-hood-mora{display:flex;align-items:center;gap:6px;margin:0;color:#e45244;font-size:12px;line-height:16px;font-weight:600}
 .pp-hood-mora img{flex:none}
@@ -580,7 +580,7 @@
 .pp-rating-by.mora-signature,.pp-rating-by.mora-signature strong{justify-content:center;color:#e45244}
 .pp-rating-by img{width:16px;height:16px}
 .pp-rating-row{display:flex;align-items:center;gap:32px;margin:0 0 48px}
-.pp-rating-overall{display:flex;flex:0 1 415px;flex-direction:column;gap:24px;width:415px;max-width:100%;min-width:0;padding:24px;border:2px solid transparent;border-radius:24px;background:linear-gradient(#fff,#fff) padding-box,var(--mora-gradient) border-box}
+.pp-rating-overall{display:flex;flex:0 1 415px;flex-direction:column;gap:24px;width:415px;max-width:100%;min-width:0;padding:24px;border:1px solid transparent;border-radius:24px;background:linear-gradient(#fff,#fff) padding-box,var(--mora-gradient) border-box}
 .pp-rating-tags{display:flex;flex:1;flex-direction:column;gap:24px;min-width:0}
 .pp-rating-row h3{margin:0;color:#222;font-size:16px;line-height:20px;font-weight:600;letter-spacing:-.31px}
 .pp-rating-tags h3{font-size:14px;line-height:18px;letter-spacing:-.57px}

@@ -37,7 +37,7 @@
 @media(forced-colors:active){.mora-thinking>span{background:none;-webkit-text-fill-color:currentColor;animation:none}}
 
 /* Mora entry point (Figma: Rediseño del listado 2025). */
-.me{display:flex;align-items:flex-start;gap:24px;padding:32px;border:2px solid transparent;border-radius:24px;background:linear-gradient(174.8deg,#f4f5fc 0%,#f0f0fb 60%,#fbefee 100%) padding-box,linear-gradient(270deg,#ff553b 0%,#07358f 100%) border-box;font-family:var(--app-font,inherit)}
+.me{display:flex;align-items:flex-start;gap:24px;padding:32px;border:1px solid transparent;border-radius:24px;background:linear-gradient(174.8deg,#f4f5fc 0%,#f0f0fb 60%,#fbefee 100%) padding-box,linear-gradient(270deg,#ff553b 0%,#07358f 100%) border-box;font-family:var(--app-font,inherit)}
 .me-mark{flex:none}
 .me-mark img{display:block;width:54px;height:54px}
 .me-body{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px}
@@ -86,7 +86,7 @@
 @media(max-width:700px){.me-mark img{width:40px;height:40px}.me-whatsapp{min-width:0}}
 
 /* "What did you think?" box before the similar listings: the Mora entry's gradient surface, with a row of chips. */
-.lfeed{display:flex;align-items:flex-start;gap:16px;padding:24px 32px;border:2px solid transparent;border-radius:16px;background:linear-gradient(174.8deg,#f4f5fc 0%,#f0f0fb 60%,#fbefee 100%) padding-box,linear-gradient(270deg,#ff553b 0%,#a9b4f5 100%) border-box;font-family:var(--app-font,inherit)}
+.lfeed{display:flex;align-items:flex-start;gap:16px;padding:24px 32px;border:1px solid transparent;border-radius:16px;background:linear-gradient(174.8deg,#f4f5fc 0%,#f0f0fb 60%,#fbefee 100%) padding-box,linear-gradient(270deg,#ff553b 0%,#a9b4f5 100%) border-box;font-family:var(--app-font,inherit)}
 .lfeed-mark{flex:none;display:block;margin-top:2px}
 .lfeed-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:24px}
 .lfeed-title{margin:0;color:#111;font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.4px}
@@ -108,7 +108,7 @@
 @media(prefers-reduced-transparency:reduce){.lfeed-chip{background:#fff}}
 
 /* Listing page entry (Figma 13239:742055): mark and column, chips, a rule, then the line and the two shortcuts. */
-.me.me-card{gap:24px;border-width:2px;background:linear-gradient(164.7deg,#f4f5fc 0%,#f0f0fb 60%,#fbefee 100%) padding-box,linear-gradient(270deg,#ff553b 0%,#07358f 100%) border-box}
+.me.me-card{gap:24px;border-width:1px;background:linear-gradient(164.7deg,#f4f5fc 0%,#f0f0fb 60%,#fbefee 100%) padding-box,linear-gradient(270deg,#ff553b 0%,#a9b4f5 100%) border-box}
 .me-card .me-mark{padding-top:6px}
 .me-card .me-mark img{width:40px;height:40px}
 .me-card .me-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:32px}

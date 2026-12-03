@@ -63,14 +63,16 @@ export function propertyTaxAnswer(say) {
 }
 
 /** `question` is the pair [pt, es] the chips use; `answer` is already in the active language. */
+/** Four questions at most, in this order: predial, mortgage (sales only), size, metro, then the rest. */
+const FIRST = ['tax', 'mortgage', 'size', 'metro'];
 export function listingQuestions(home, say) {
-  return [
-    {id:'price', question:['O preço está bom?', '¿El precio está bien?'], answer:priceAnswer(home, say)},
-    {id:'schools', question:['Tem escolas perto?', '¿Hay escuelas cerca?'], answer:schoolsAnswer(home, say)},
+  const all = [
     {id:'metro', question:['Quanto tempo até o metrô?', '¿Cuánto tardo al metro?'], answer:metroAnswer(home, say)},
-    {id:'size', question:['Quantos m² tem?', '¿Cuántos m² tiene?'], answer:sizeAnswer(home, say)},
+    {id:'size', question:['Quantos m²?', '¿Cuántos m²?'], answer:sizeAnswer(home, say)},
     {id:'parking', question:['Tem vaga?', '¿Tiene estacionamiento?'], answer:parkingAnswer(home, say)},
-    ...(home?.mode === 'rent' ? [] : [{id:'mortgage', question:['Aceita financiamento?', '¿Acepta crédito hipotecario?'], answer:mortgageAnswer(say)}]),
+    ...(home?.mode === 'rent' ? [] : [{id:'mortgage', question:['Aceita crédito?', '¿Acepta crédito?'], answer:mortgageAnswer(say)}]),
     {id:'tax', question:['Quanto é o predial?', '¿Cuánto es el predial?'], answer:propertyTaxAnswer(say)},
   ];
+  const rank = item => FIRST.includes(item.id) ? FIRST.indexOf(item.id) : FIRST.length;
+  return all.map((item, index) => ({item, index})).sort((a, b) => rank(a.item) - rank(b.item) || a.index - b.index).slice(0, 4).map(({item}) => item);
 }

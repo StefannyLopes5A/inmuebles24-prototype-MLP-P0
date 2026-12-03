@@ -72,6 +72,5 @@ export function listingQuestions(home, say) {
     {id:'parking', question:['Tem vaga?', '¿Tiene estacionamiento?'], answer:parkingAnswer(home, say)},
     ...(home?.mode === 'rent' ? [] : [{id:'mortgage', question:['Aceita financiamento?', '¿Acepta crédito hipotecario?'], answer:mortgageAnswer(say)}]),
     {id:'tax', question:['Quanto é o predial?', '¿Cuánto es el predial?'], answer:propertyTaxAnswer(say)},
-    {id:'pets', question:['Aceitam pets?', '¿Aceptan mascotas?'], answer:petsAnswer(home, say)},
   ];
 }

@@ -12,8 +12,8 @@ test('every listing gets its suggested questions (the mortgage one only for sale
     for (const say of [es, pt]) {
       const items = listingQuestions(home, say);
       assert.deepEqual(items.map(item => item.id), home.mode === 'rent'
-        ? ['price', 'schools', 'metro', 'size', 'parking', 'tax', 'pets']
-        : ['price', 'schools', 'metro', 'size', 'parking', 'mortgage', 'tax', 'pets']);
+        ? ['price', 'schools', 'metro', 'size', 'parking', 'tax']
+        : ['price', 'schools', 'metro', 'size', 'parking', 'mortgage', 'tax']);
       for (const item of items) {
         assert.equal(item.question.length, 2);
         assert.ok(item.answer.length > 20, `${home.id} ${item.id}`);

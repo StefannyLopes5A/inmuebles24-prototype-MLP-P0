@@ -63,9 +63,9 @@
 .me-chip{min-height:44px;padding:10px 20px;border:1px solid #0000000f;border-radius:999px;background:#ffffffb3;color:#222;font:600 15px/22px var(--app-font,inherit);letter-spacing:-.31px;cursor:pointer}
 .me-chip:hover{background:#fffffff2}
 .me-chip[aria-pressed=true]{border-color:#222}
-.me-answer{flex:1 0 100%;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;padding:16px 20px;border:1px solid #0000000f;border-radius:16px;background:#ffffffb3}
+.me-answer{flex:1 0 100%;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;padding:0}
 .me-answer .mora-words,.me-answer .mora-thinking{font-size:16px;line-height:24px;letter-spacing:-.2px;color:#222;text-wrap:pretty}
-@media(max-width:700px){.me-answer{padding:14px 16px}.me-answer .mora-words,.me-answer .mora-thinking{font-size:15px;line-height:22px}}
+@media(max-width:700px){.me-answer .mora-words,.me-answer .mora-thinking{font-size:15px;line-height:22px}}
 .me-note{flex:1 0 100%;margin:0;color:#6a6a6a;font-size:14px;line-height:20px}
 .me-note:empty{display:none}
 .mora-entry-search{display:grid;grid-template-rows:1fr;padding:24px var(--home-page-gutter) 0;animation:mes-in 560ms cubic-bezier(.22,1,.36,1) 200ms both}

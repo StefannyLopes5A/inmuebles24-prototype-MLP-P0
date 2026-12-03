@@ -30,7 +30,7 @@ test('nearby areas start with the searched area and stay in the operation', () =
   const rows = nearbyAreaPrices(narvarte);
   assert.equal(rows[0].area, 'Narvarte Poniente');
   assert.equal(rows[0].current, true);
-  assert.equal(rows.length, 7);
+  assert.equal(rows.length, 6);
   assert.equal(new Set(rows.map(row => row.area)).size, rows.length);
   const buyAreas = new Set(homes.filter(home => home.mode === 'buy').map(home => home.area));
   assert.ok(rows.every(row => buyAreas.has(row.area) && row.value > 0 && row.count > 0));

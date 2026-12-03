@@ -10,7 +10,9 @@ import {nearbyPois, poisFor} from './pois.js';
 import {PropertyPreview, previewPhotoProps, usePropertyPreview} from './ideaPreview.jsx';
 
 const RegionMap = lazy(() => import('./RegionMap.jsx'));
-const FAN_SIZES = [87, 77, 87, 77, 87];
+const FAN_SIZES = [86, 80, 98, 80, 86];
+/** Same colored dots as the map's points of interest, one per neighbourhood topic. */
+const DOT = {mobility: ['#2F6BFF', 'mobility'], safety: ['#16A34A', 'safety'], infrastructure: ['#9B4DFF', 'infra']};
 const asset = name => `/assets/price-insights/${name}`;
 
 /** Results section from Figma 12900:13949 ("about the region"): the colonia's reading and its median, highest and lowest prices. */
@@ -91,7 +93,7 @@ export function RegionInsights({search, onChange, onOpen, saved = [], onLike}) {
   const cardClick = action => event => { if (!event.target.closest('button, a, .region-map-bg')) action(); };
 
   return <section className="region-insights" aria-label={`Sobre ${area}`}><PropertyPreview api={previewApi} saved={saved} onLike={onLike} onOpen={onOpen}/><div className="region-grid">
-    <article className="region-card region-about" aria-labelledby={`${id}-about`} onClick={cardClick(() => setGuideNote(true))}>
+    <article className="region-card region-about" style={{'--tone': '#F5641E'}} aria-labelledby={`${id}-about`} onClick={cardClick(() => setGuideNote(true))}>
       <div className="region-about-body">
         <div className="region-fan">
           {photos.map((home, index) => <button type="button" key={home.id} className="region-fan-photo" data-index={index} style={{'--size':FAN_SIZES[index], '--i':index}}
@@ -128,9 +130,12 @@ export function RegionInsights({search, onChange, onOpen, saved = [], onLike}) {
       </div>
     </article>
 
-    {infoCards.map(card => <article key={card.id} className={`region-card region-info region-${card.id}`} aria-labelledby={`${id}-${card.id}`}>
+    {infoCards.map(card => <article key={card.id} className={`region-card region-info region-${card.id}`} style={{'--tone': '#F5641E'}} aria-labelledby={`${id}-${card.id}`}>
       <div className="region-tile-panel">
-        <h3 id={`${id}-${card.id}`} className="region-info-title">{card.title}</h3>
+        <div className="region-desc-head">
+          <h3 id={`${id}-${card.id}`} className="region-info-title">{card.title}</h3>
+          <span className="region-dot" aria-hidden="true" style={{'--poi-color': DOT[card.id][0], '--poi-icon': `url("/assets/region/${DOT[card.id][1]}.svg")`}}><span className="region-dot-glyph"/></span>
+        </div>
         <p className="region-info-text">{card.text}</p>
       </div>
     </article>)}

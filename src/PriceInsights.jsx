@@ -62,7 +62,6 @@ export function PriceInsights({search, onChange}) {
   const noun = propertyNoun(current, pt);
   const place = placeLabel(current.areas, say);
   const count = simulatedCount(countInRange(listings, range.min, range.max), listings.length, current.areas[0] || place);
-  const operation = mode === 'rent' ? say('para alugar', 'en renta') : say('à venda', 'en venta');
   const formatValue = value => metric === 'm2' ? `${money(value)}/m²` : money(value);
   function applySearch(changes) {
     onChange({...search, ...changes});
@@ -79,14 +78,16 @@ export function PriceInsights({search, onChange}) {
     ? <>entre {shown(range.min)} {say('e', 'y')} {shown(range.max)}</>
     : <>{say('até', 'hasta')} {shown(range.max)}</>;
   const summary = <>{lead} {bounds} {say('em', 'en')} {place}</>;
-  const actionNoun = noun.many.charAt(0).toUpperCase() + noun.many.slice(1);
-  const action = `${actionNoun} ${operation} ${say('até', 'hasta')} ${digits(range.max)}\u00A0${currency} ${say('em', 'en')} ${place}`;
+  // The button only shows once the range was moved away from the searched one.
+  const dirty = range.min !== (current.minBudget || 0) || range.max !== current.budget;
+  const showLabel = count === 0
+    ? say('Nenhum imóvel nesta faixa', 'Ningún inmueble en este rango')
+    : `${say('Mostrar', 'Mostrar')} ${many ? new Intl.NumberFormat(language).format(count) : count} ${many ? say('imóveis', 'inmuebles') : say('imóvel', 'inmueble')}`;
 
   return <section className="price-insights" tabIndex={-1} aria-label={say('Preços da sua busca', 'Precios de tu búsqueda')}><div className="price-insights-layout">
     <article className="price-insights-range" aria-labelledby={titleId}>
       <header className="price-insights-lead">
         <h2 id={titleId} className="price-insights-summary" aria-live="polite">{summary}</h2>
-        <p>{say('Ajuste o gráfico para ver outras faixas de preço', 'Ajusta el gráfico para ver otros rangos de precios')}</p>
       </header>
       <div className="price-insights-chart">
         {bins.length > 0 && <PriceHistogram bins={bins} heights={BUDGET_BAR_HEIGHTS} min={range.min} max={range.max} money={money} say={say}
@@ -100,10 +101,7 @@ export function PriceInsights({search, onChange}) {
         </div>
         {error && <p className="price-insights-error" id={errorId} role="alert">{error}</p>}
       </div>
-      <button type="button" className="price-insights-apply" onClick={() => applySearch({minBudget:range.min, budget:range.max})}>
-        <span>{action}</span>
-        <img src={asset('arrow-forward.svg')} width="16" height="16" alt=""/>
-      </button>
+      {dirty && <button type="button" className="btn-secondary price-insights-show" disabled={count === 0} onClick={() => applySearch({minBudget:range.min, budget:range.max})}>{showLabel}</button>}
     </article>
     <article className="price-insights-nearby" aria-labelledby={nearbyId}>
       <header className="price-insights-nearby-top">

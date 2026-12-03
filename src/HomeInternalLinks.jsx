@@ -4,6 +4,7 @@ import {useLanguage} from './i18n.jsx';
 import {normalizeSearch} from './journey.js';
 import {relatedLinkChanges, relatedSearches} from './relatedSearches.js';
 import {criterionLabel} from './searchCriteria.js';
+import {homes, propertyPhoto} from './data';
 
 const TITLE = 'Búsquedas en alza';
 const SUBTITLE = 'Diferentes distribuciones para una nueva rutina.';
@@ -59,23 +60,24 @@ export function HomeInternalLinks({search, onSearch, onIntroDone, onChoose, onOp
     });
   }
 
-  if (variant === 'results') return <ResultsLinks related={related} search={search} onSearch={onSearch} onOpen={onOpen} say={say} pt={pt}/>;
-  if (related) return <ResultsLinks related={related} search={search} onSearch={onSearch} say={say} pt={pt} id="home-links-title" className="" title={t(TITLE)}
+  if (variant === 'results') return <ResultsLinks related={related} search={search} onSearch={onSearch} onOpen={onOpen} say={say} pt={pt} thumbs/>;
+  if (related) return <ResultsLinks related={related} search={search} onSearch={onSearch} say={say} pt={pt} id="home-links-title" className="" thumbs title={t(TITLE)}
     subtitle={t(SUBTITLE)} onBefore={() => {onIntroDone?.(); onChoose?.('template');}}/>;
 
-  return <LinkTabs id="home-links-title" title={t(TITLE)} subtitle={t(SUBTITLE)} groups={evenColumns(GROUPS, LINKS_PER_GROUP).map(group => ({
+  return <LinkTabs id="home-links-title" thumbs title={t(TITLE)} subtitle={t(SUBTITLE)} groups={evenColumns(GROUPS, LINKS_PER_GROUP).map(group => ({
     id: group.id,
     title: t(group.title),
     items: group.links.map(link => ({
       id: link.label + link.city,
       label: t(link.label.replace(' en {city}', '')),
       sub: t(link.city),
+      mode: link.mode,
       onClick: () => open(link),
     })),
   }))}/>;
 }
 
-function ResultsLinks({related, search, onSearch, onOpen, say, pt, id = 'results-links-title', className = 'is-results', title, subtitle, onBefore}) {
+function ResultsLinks({related, search, onSearch, onOpen, say, pt, id = 'results-links-title', className = 'is-results', title, subtitle, onBefore, thumbs}) {
   if (!related) return null;
   const {area, mode, house, count, card, traits, amenities, nearby} = related;
   const rent = mode === 'rent';
@@ -97,6 +99,7 @@ function ResultsLinks({related, search, onSearch, onOpen, say, pt, id = 'results
         ? say(`${cap(linkNoun)} de ${item.count} ${item.count > 1 ? 'banheiros' : 'banheiro'}`, `${cap(linkNoun)} de ${item.count} ${item.count > 1 ? 'baños' : 'baño'}`)
         : say(`${cap(linkNoun)} de ${item.count} ${item.count > 1 ? 'quartos' : 'quarto'}`, `${cap(linkNoun)} de ${item.count} ${item.count > 1 ? 'recámaras' : 'recámara'}`),
       sub: item.area,
+      mode,
       changes: item.changes,
     }))},
     {id: 'amenities', title: say('Por comodidades', 'Por amenidades'), items: amenities.map(item => {
@@ -107,6 +110,7 @@ function ResultsLinks({related, search, onSearch, onOpen, say, pt, id = 'results
           ? say(`${cap(linkNoun)} com ${item.count} vaga${item.count > 1 ? 's' : ''}`, `${cap(linkNoun)} con ${item.count} estacionamiento${item.count > 1 ? 's' : ''}`)
           : say(`${cap(linkNoun)} com ${amenity}`, `${cap(linkNoun)} con ${amenity}`),
         sub: item.area,
+        mode,
         changes: item.changes,
       };
     })},
@@ -114,24 +118,29 @@ function ResultsLinks({related, search, onSearch, onOpen, say, pt, id = 'results
       id: name,
       label: say(`${cap(linkNoun)} ${operation}`, `${cap(linkNoun)} ${operation}`),
       sub: name,
+      mode,
       changes: {area: name, areas: [name]},
     }))},
   ].filter(group => group.items.length);
   const columns = evenColumns(groups);
 
-  return <LinkTabs id={id} className={className} title={title ?? say('Buscas relacionadas', 'Búsquedas relacionadas')}
+  return <LinkTabs id={id} className={className} thumbs={thumbs} title={title ?? say('Buscas relacionadas', 'Búsquedas relacionadas')}
     subtitle={subtitle ?? say(`Encontre ${noun} ${operation} por categorias`, `Encuentra ${noun} ${operation} por categorías`)}
     groups={columns.map(group => ({...group, image: PILL_IMAGE[group.id], items: group.items.map(item => ({...item, onClick: () => apply(item.changes)}))}))}/>;
 }
 
 /** Section from Figma 13043:12944: heading with arrows, one pill per group, and the selected group's links in a grid. */
-const VISIBLE_LINKS = 9;
-function LinkTabs({id, className = '', title, subtitle, groups}) {
+/** The photo grid is eight columns wide and shows one row per pill. */
+const THUMB_ROW = 8;
+
+function LinkTabs({id, className = '', title, subtitle, groups: allGroups, thumbs = false}) {
   const {t} = useLanguage();
-  const [index, setIndex] = useState(0);
-  const [expanded, setExpanded] = useState(false);
+  const groups = thumbs ? allGroups.map(group => ({...group, items: group.items.slice(0, THUMB_ROW)})) : allGroups;
+  const [index, setIndex] = useState(0), [expanded, setExpanded] = useState(false);
   const signature = groups.map(group => group.id).join('|');
-  useEffect(() => {setIndex(0); setExpanded(false);}, [signature]);
+  useEffect(() => setIndex(0), [signature]);
+  useEffect(() => setExpanded(false), [index, signature]);
+  const photos = useMemo(() => thumbs && groups.length ? linkPhotos(groups[Math.min(index, groups.length - 1)].items) : [], [thumbs, groups, index]);
   if (!groups.length) return null;
   const at = Math.min(index, groups.length - 1);
   const group = groups[at];
@@ -142,17 +151,37 @@ function LinkTabs({id, className = '', title, subtitle, groups}) {
       onMove={direction => setIndex(Math.max(0, Math.min(groups.length - 1, at + direction)))}/>
     <div className="home-links-tabs" role="group" aria-label={title}>
       {groups.map((item, position) => <button key={item.id} type="button" className="home-pill home-city-tab"
-        aria-pressed={position === at} onClick={() => {setIndex(position); setExpanded(false);}}>{item.image && <img className="home-city-tab-image" src={item.image} alt="" width="40" height="40" loading="lazy"/>}{item.title}</button>)}
+        aria-pressed={position === at} onClick={() => setIndex(position)}>{item.image && <img className="home-city-tab-image" src={item.image} alt="" width="40" height="40" loading="lazy"/>}{item.title}</button>)}
     </div>
-    <ul className={'home-links-grid' + (expanded ? ' is-expanded' : '')} key={group.id}>
-      {group.items.map((item, position) => <li key={item.id} data-extra={position >= VISIBLE_LINKS ? '' : undefined}>
-        <button type="button" onClick={item.onClick}><strong>{item.label}</strong><span>{item.sub}</span></button>
+    <ul className={`home-links-grid${thumbs ? ' is-thumbs' : ''}${expanded ? ' is-expanded' : ''}`} key={group.id}>
+      {group.items.map((item, position) => <li key={item.id} data-extra={position >= MOBILE_LINKS || undefined}>
+        {thumbs
+          ? <button type="button" className="home-city-link" onClick={item.onClick}>
+            <span className="home-city-media"><img src={photos[position]} alt="" loading="lazy"/></span>
+            <span className="home-city-copy"><strong>{item.label}</strong><span>{item.sub}</span></span>
+          </button>
+          : <button type="button" onClick={item.onClick}><strong>{item.label}</strong><span>{item.sub}</span></button>}
       </li>)}
-      {group.items.length > VISIBLE_LINKS && <li className="home-links-more">
-        <button type="button" aria-expanded={expanded} onClick={() => setExpanded(open => !open)}><strong>{expanded ? t('Ver menos') : t('Ver más')}</strong></button>
-      </li>}
+      {group.items.length > MOBILE_LINKS && <li className="home-links-more"><button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}><strong>{expanded ? t('Ver menos') : t('Ver más')}</strong></button></li>}
     </ul>
   </section>;
+}
+
+/** A phone shows five rows of two per pill; "Ver más" takes the last cell and opens the rest. */
+const MOBILE_LINKS = 9;
+
+/** One photo per link: a home in the link's own colonia when there is one, otherwise any home for the same operation; photos repeat only when the catalog runs out. */
+function linkPhotos(items) {
+  const used = new Set();
+  return items.map((item, position) => {
+    const pool = homes.filter(home => home.image && (!item.mode || home.mode === item.mode));
+    const local = pool.filter(home => home.area === item.sub);
+    const options = local.length ? local : pool;
+    const home = options.find(candidate => !used.has(candidate.id)) || pool.find(candidate => !used.has(candidate.id)) || options[position % Math.max(1, options.length)];
+    if (!home) return '';
+    used.add(home.id);
+    return propertyPhoto(home);
+  });
 }
 
 const cap = text => text ? text[0].toLocaleUpperCase('es-MX') + text.slice(1) : text;

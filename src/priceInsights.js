@@ -41,7 +41,7 @@ const distance = ([lngA, latA], [lngB, latB]) => Math.hypot((lngA - lngB) * Math
  * Median price per catalog area nearest to the search's first area (the searched areas lead).
  * `metric` is `total` (median listing price) or `m2` (median price per m², falling back to the prototype zone figure).
  */
-export function nearbyAreaPrices(search, {metric = 'total', limit = 7, inventory = catalog} = {}) {
+export function nearbyAreaPrices(search, {metric = 'total', limit = 6, inventory = catalog} = {}) {
   const {areas} = normalizeSearch(search);
   const mode = insightMode(search);
   const byArea = new Map();

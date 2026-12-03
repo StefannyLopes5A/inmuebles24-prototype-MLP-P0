@@ -235,10 +235,6 @@
   html body .home-popular-cities .home-pill,html body .home-city-tab{font-size:16px}
 
   /* Brokers: rating follows the logo touched, always at the height of the middle logo */
-  html body .home-brokers h2{margin-bottom:28px}
-  html body .home-broker .home-broker-review{opacity:0;visibility:hidden;pointer-events:none}
-  html body .home-brokers[data-dealt=true] .home-broker[data-active] .home-broker-review{opacity:1;visibility:visible;pointer-events:auto;bottom:calc(100% + 24px + var(--drop) * var(--card))}
-  html body .home-brokers[data-dealt=true] .home-broker:hover:not([data-active]) .home-broker-review{opacity:0;visibility:hidden}
 }
 @media(max-width:360px){html body .home-popular-cities .home-pill,html body .home-city-tab{font-size:14px}}
 @media(max-width:320px){html body .home-composer{--home-composer-copy-size:18px}}

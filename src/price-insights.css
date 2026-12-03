@@ -4,21 +4,22 @@
 .price-insights{container-type:inline-size;align-self:stretch;width:100%;max-width:100%;min-width:0;box-sizing:border-box;padding:var(--results-section-pad) var(--home-page-gutter)}
 .price-insights-layout{display:flex;align-items:stretch;gap:40px;width:100%;min-width:0}
 
-.price-insights-range{flex:0 1 480px;width:min(480px,100%);display:flex;flex-direction:column;align-items:flex-start;gap:32px;padding:24px;border:1px solid #0000000f;border-radius:24px;background:#fff;box-sizing:border-box}
-.price-insights-lead{display:flex;flex-direction:column;gap:16px;width:100%}
-.price-insights-lead p{margin:0;font-size:16px;line-height:22.4px;letter-spacing:-.3125px;color:#666}
-.price-insights-chart{display:flex;flex-direction:column;gap:36px;width:100%}
+.price-insights-range{flex:0 1 calc((100cqi - 72px) * 1.7 / 4.7);width:calc((100cqi - 72px) * 1.7 / 4.7);min-width:min(480px,100%);display:flex;flex-direction:column;align-items:flex-start;gap:24px;padding:24px;border:1px solid #0000000f;border-radius:24px;background:#fff;box-sizing:border-box}
+.price-insights-lead{display:flex;flex-direction:column;gap:8px;width:100%}
+.price-insights-lead p{margin:0;font-size:14px;line-height:20px;letter-spacing:-.3125px;color:#666}
+.price-insights-chart{display:flex;flex-direction:column;gap:24px;width:100%;margin-block:auto}
 .price-insights .price-histogram{flex:none;width:100%;height:114px;padding-inline:22px;box-sizing:border-box}
 .price-insights .price-histogram-bars{gap:3px}
 .price-insights .price-histogram-bar{border-radius:2px;background-image:linear-gradient(color-mix(in srgb,#919191 calc(var(--h,.5) * 100%),#d1d1d1),#ebebeb);background-size:100% 100%;background-position:bottom}
 .price-insights .price-histogram-bar.in-range{background-image:linear-gradient(color-mix(in srgb,#ff5000 calc(var(--h,.5) * 100%),#ffdbce),#ffe3d9)}
+.price-insights-show{align-self:center;margin-top:auto;min-width:min(260px,100%);min-height:48px}
 .price-insights-fields{display:flex;justify-content:space-between;gap:16px}
-.price-insights-fields label{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:16px;font-size:13px;line-height:normal;font-weight:600;color:#5a5a66}
-.price-insights-fields input{width:min(144px,100%);height:56px;box-sizing:border-box;padding:0 12px;border:1px solid #e5e5e5;border-radius:20px;background:#fff;font:inherit;font-size:20px;font-weight:600;color:#121212;text-align:center}
+.price-insights-fields label{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;line-height:normal;font-weight:600;color:#5a5a66}
+.price-insights-fields input{width:min(144px,100%);height:48px;box-sizing:border-box;padding:0 12px;border:1px solid #e5e5e5;border-radius:20px;background:#fff;font:inherit;font-size:16px;font-weight:600;color:#121212;text-align:center}
 .price-insights-fields input:focus-visible{outline:2px solid #222;outline-offset:0;border-color:#222}
 .price-insights-fields input[aria-invalid=true]{border-color:#b12b1e;background:#fff8f6}
-.price-insights-error{margin:-20px 0 0;font-size:13px;color:#b12b1e;text-align:center}
-.price-insights-summary{margin:0;font-size:24px;line-height:normal;font-weight:600;letter-spacing:.0703px;color:#111;text-wrap:balance}
+.price-insights-error{margin:-12px 0 0;font-size:13px;color:#b12b1e;text-align:center}
+.price-insights-summary{margin:0;font-size:20px;line-height:1.3;font-weight:600;letter-spacing:.0703px;color:#111;text-wrap:balance}
 .price-insights-summary em{font-style:normal;color:#f50}
 .price-insights-amount{white-space:nowrap}
 .price-insights-apply{align-self:flex-start;max-width:100%;min-height:56px;padding:14px 0;border:0;background:none;font:inherit;font-size:15px;line-height:1.6;font-weight:600;color:#000;text-align:left;text-wrap:balance;cursor:pointer}
@@ -37,24 +38,24 @@ button.price-insights-area-name{cursor:pointer}
 button.price-insights-area-name:hover{color:#f50}
 .price-insights-area-name:focus-visible{outline:2px solid #222;outline-offset:2px;border-radius:4px}
 .price-insights-bar{position:relative;display:block;height:8px;overflow:hidden;border-radius:4px;background:#ebebeb}
-.price-insights-bar>span{display:block;height:8px;width:0;border-radius:4px;background:#1f1f1f;transition:width 600ms linear(0,.1472,.4201,.672,.8519,.9585,1.0099,1.0271,1.0268,1.0199,1.0122,1.0062,1.0023,1.0002,.9994,.9992,.9993)}
+.price-insights-bar>span{display:block;height:8px;width:0;border-radius:4px;background:var(--i24-bar,#ff553b);transition:width 600ms linear(0,.1472,.4201,.672,.8519,.9585,1.0099,1.0271,1.0268,1.0199,1.0122,1.0062,1.0023,1.0002,.9994,.9992,.9993)}
 .price-insights-areas[data-revealed] .price-insights-bar>span{width:calc(var(--fill,0)*100%)}
 .price-insights-area-price{min-width:92px;padding:2px 0;box-sizing:border-box;font-size:16px;line-height:normal;font-weight:600;color:#000;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 
-@container (max-width:900px){
+@container (max-width:1000px){
   .price-insights-layout{flex-direction:column;align-items:stretch;gap:24px}
   .price-insights-range,.price-insights-nearby{flex:none;width:100%}
   .price-insights-nearby{padding:24px 0}
 }
 @container (max-width:420px){
   .price-insights-range{padding:24px}
-  .price-insights-chart{gap:28px}
+  .price-insights-chart{gap:20px}
   .price-insights .price-histogram{padding-inline:0}
   .price-insights .price-histogram-bars{gap:1.5px}
   .price-insights-fields{gap:12px}
   .price-insights-fields input{padding:0 4px;font-size:16px}
   .price-insights-nearby h2{font-size:22px}
-  .price-insights-summary{font-size:18px;line-height:26px}
+  .price-insights-summary{font-size:17px;line-height:24px}
   .price-insights-areas{display:flex;flex-direction:column;gap:24px}
   .price-insights-area{grid-template-columns:minmax(0,1fr) auto;row-gap:8px;column-gap:16px}
   .price-insights-area-price{min-width:0;padding:0}
@@ -80,6 +81,12 @@ button.price-insights-area-name:hover{color:#f50}
 .region-infrastructure{grid-column:4;grid-row:2}
 .region-tile,.region-info{display:flex;flex-direction:column;background:#f5f5f5;box-shadow:inset 0 0 0 1px #0000000f}
 .region-info{cursor:default}
+/* Glass cards: translucent white, blur, thin white edge and a soft shadow that only falls downward, in the card's own colour; stronger on hover. */
+.region-about,.region-info{background:linear-gradient(135deg,#ffffffd9,#ffffffa6);border:1px solid #ffffffb3;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 #fffc,0 0 0 1px #0000000a,0 8px 24px -12px color-mix(in srgb,var(--tone) 14%,transparent);transition:transform 240ms var(--flow-motion,ease),box-shadow 240ms var(--flow-motion,ease)}
+.region-about:hover,.region-info:hover{box-shadow:inset 0 1px 0 #fffc,0 0 0 1px #0000000a,0 18px 36px -10px color-mix(in srgb,var(--tone) 34%,transparent)}
+.region-desc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.region-dot{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:-4px -4px 0 0;border:3px solid #fff;border-radius:50%;background:var(--poi-color);color:#fff;box-shadow:0 2px 4px #00000029;box-sizing:border-box}
+.region-dot-glyph{display:block;width:24px;height:24px;background:currentColor;-webkit-mask:var(--poi-icon) center/contain no-repeat;mask:var(--poi-icon) center/contain no-repeat}
 .region-info .region-tile-panel{justify-content:space-between;gap:16px}
 .region-info-title{margin:0;font-size:20px;line-height:1.25;font-weight:600;color:#000}
 .region-info-text{margin:0;font-size:14px;line-height:1.55;color:#333;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;overflow:hidden}
@@ -105,13 +112,14 @@ button.price-insights-area-name:hover{color:#f50}
 .region-title{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-bottom:12px}
 .region-tag{display:inline-flex;align-items:center;padding:6px 14px;border-radius:99px;background:#ebebeb;font-size:13px;line-height:18px;font-weight:600;color:#222;white-space:nowrap}
 .region-about h2{font-size:20px;line-height:1.25;font-weight:600;text-wrap:balance}
-.region-fan{--step:62px;position:relative;width:min(335px,100%);height:92px}
-.region-fan-photo{--s:calc(var(--size)*1px);position:absolute;top:2px;width:var(--s);height:var(--s);padding:0;border:4px solid #fff;border-radius:16px;background:#fff;box-shadow:0 4px 14px #00000021;overflow:hidden;cursor:pointer;transition:transform 240ms var(--flow-motion,ease)}
-.region-fan-photo img{display:block;width:100%;height:100%;object-fit:cover;border-radius:12px}
-.region-fan-photo{left:calc(var(--step)*var(--i));transform:rotate(-2deg)}
-.region-fan-photo:nth-child(even){top:8px;border-radius:14px;transform:rotate(2deg)}
-.region-fan-photo:nth-child(even) img{border-radius:10px}
-.region-fan-photo:nth-child(3n){transform:rotate(-3deg)}
+.region-fan{--photo:clamp(56px,calc((100cqi - 2 * var(--home-page-gutter) - 56px) / 4.3),88px);--step:calc(var(--photo) * .82);position:relative;align-self:center;width:calc(var(--step) * 4 + var(--photo));max-width:100%;height:calc(var(--photo) * 1.45);margin-top:8px}
+.region-fan-photo{position:absolute;top:calc(var(--photo) * .09);left:calc(var(--i) * var(--step));width:var(--photo);height:var(--photo);padding:0;border:3px solid #fff;border-radius:12px;background:#fff;box-shadow:0 2px 8px #0002;overflow:hidden;cursor:pointer;transition:transform 240ms var(--flow-motion,ease)}
+.region-fan-photo img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.region-fan-photo[data-index="0"]{transform:rotate(-6deg)}
+.region-fan-photo[data-index="1"]{top:calc(var(--photo) * .24);transform:rotate(4deg)}
+.region-fan-photo[data-index="2"]{transform:rotate(3deg)}
+.region-fan-photo[data-index="3"]{top:calc(var(--photo) * .24);transform:rotate(-5deg)}
+.region-fan-photo[data-index="4"]{transform:rotate(5deg)}
 .region-fan-photo:hover,.region-fan-photo:focus-visible{z-index:1;transform:rotate(0) translateY(-4px)}
 .region-fan-photo:focus-visible{outline:2px solid #222;outline-offset:2px}
 .region-reading{font-size:15px;line-height:1.55;color:#222;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
@@ -150,8 +158,6 @@ button.price-insights-area-name:hover{color:#f50}
 @container (max-width:640px){
   .region-grid{grid-template-columns:minmax(0,1fr)}
   .region-about{min-height:0;padding:24px}
-    .region-fan{--step:calc(62px*min(100cqw - 48px,335px)/335);height:calc(min(100cqw - 48px,335px)*92/335)}
-  .region-fan-photo{--s:calc(var(--size)*min(100cqw - 48px,335px)/335);border-width:3px}
   .region-median{min-height:0;flex-direction:column;justify-content:flex-end;padding-top:200px}
   .region-map-bg{inset:0 0 auto 0;width:100%;height:200px}
   .region-median-panel{width:calc(100% - 48px)}
@@ -162,8 +168,8 @@ button.price-insights-area-name:hover{color:#f50}
 /* Every card is clickable. The value cards grow a little on hover, like the listing cards; on the map card only the glass panel grows, not the whole map. */
 .region-card{cursor:pointer}
 @media(hover:hover) and (pointer:fine){
-  .region-tile,.region-info,.region-median-panel{transition:transform 300ms var(--home-motion,cubic-bezier(.22,1,.36,1)),box-shadow 300ms ease}
-  .region-tile:hover,.region-info:hover,.region-tile:focus-within{z-index:1;transform:scale(1.03);box-shadow:0 2px 4px #0000000d,0 18px 40px #00000024}
+  .region-tile,.region-median-panel{transition:transform 300ms var(--home-motion,cubic-bezier(.22,1,.36,1)),box-shadow 300ms ease}
+  .region-tile:hover,.region-info:hover,.region-tile:focus-within{z-index:1;transform:scale(1.03)}
   .region-median-panel{transform-origin:left center}
   .region-median:hover .region-median-panel,.region-median:focus-within .region-median-panel{transform:scale(1.04);box-shadow:inset 0 1px 0 #ffffffd9,0 2px 4px #0000000d,0 18px 40px #00000033}
 }
@@ -288,7 +294,7 @@ button.price-insights-area-name:hover{color:#f50}
 .search-faq-card:focus-visible{outline:2px solid #222;outline-offset:4px;border-radius:28px}
 .search-faq-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 680ms cubic-bezier(.45,.05,.2,1)}
 .search-faq-card.is-flipped .search-faq-inner{transform:rotateY(180deg)}
-.search-faq-face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:24px;border:2px solid transparent;border-radius:24px;background:linear-gradient(135deg,#f4f5fc 0%,#f0f0fb 60%,#fbefee 100%) padding-box,var(--mora-gradient) border-box;box-shadow:0 4px 16px #334d991f;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.search-faq-face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:24px;border:1px solid transparent;border-radius:24px;background:linear-gradient(100deg,#f7f8ff 0%,#fbfafc 50%,#fff8f3 100%) padding-box,var(--mora-gradient) border-box;box-shadow:inset 0 1px 0 #ffffffe6,0 4px 16px #334d9914;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .search-faq-back{transform:rotateY(180deg)}
 .search-faq-copy{display:flex;flex-direction:column;gap:16px;min-height:0;overflow:auto}
 .search-faq-question{font-size:20px;line-height:normal;font-weight:600;color:#000;text-wrap:balance}

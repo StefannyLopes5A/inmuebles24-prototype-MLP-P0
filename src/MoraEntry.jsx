@@ -57,7 +57,7 @@ export function MoraEntry({id, title, questions = [], qa = [], say, className = 
       <div className="me-foot">
         <p className="me-more">{say('Quer saber mais? Continue a conversa com a Mora.', '¿Quieres saber más? Sigue la conversación con Mora.')}</p>
         <div className="me-actions">
-          <button type="button" className="me-button me-whatsapp" onClick={() => setChannel('whatsapp')}><img src="/assets/mora-entry/whatsapp.svg" alt="" width="20" height="20"/><span className="me-lead">{say('No ', 'En ')}</span>WhatsApp</button>
+          <button type="button" className="me-button me-whatsapp" onClick={() => setChannel('whatsapp')}><img src="/assets/mora-entry/whatsapp.svg" alt="" width="20" height="20"/>WhatsApp</button>
         </div>
       </div>
       {note}
@@ -68,7 +68,7 @@ export function MoraEntry({id, title, questions = [], qa = [], say, className = 
     <div className="me-body">
       <h2 className="me-title" id={id} style={{'--me-n': `${title} ${subtitle}`.split(/\s+/).filter(Boolean).length}}>{[title, subtitle].map((line, row, lines) => <span key={row}>{words(line, lines.slice(0, row).join(' ').split(/\s+/).filter(Boolean).length)}</span>)}</h2>
       <div className="me-actions">
-        <button type="button" className="me-button me-whatsapp" onClick={() => setChannel('whatsapp')}><img src="/assets/mora-entry/whatsapp.svg" alt="" width="20" height="20"/>{say('No WhatsApp', 'En WhatsApp')}</button>
+        <button type="button" className="me-button me-whatsapp" onClick={() => setChannel('whatsapp')}><img src="/assets/mora-entry/whatsapp.svg" alt="" width="20" height="20"/>WhatsApp</button>
       </div>
       {chips.length > 0 && <div className="me-chips" role="group" aria-labelledby={id}>
         {chips.map(item => <button key={item[1]} type="button" className="me-chip" aria-pressed={asked === item} onClick={() => pick(item)}>{say(...item)}</button>)}

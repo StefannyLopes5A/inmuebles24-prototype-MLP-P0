@@ -408,8 +408,8 @@ export function Home({search,setSearch,onSearch,saved,onLike,onOpen,receipts=[],
         </>}
       <HomeBlog/>
       <HomeCityGuide search={search} onSearch={onSearch}/>
-      <HomeBrokers search={search} onSearch={onSearch}/>
       <InspirationRail {...closingRail} compact search={search} {...common}/>
+      <HomeBrokers search={search} onSearch={onSearch}/>
       <HomeInternalLinks search={search} onSearch={onSearch}/>
     </div>
   </div>;

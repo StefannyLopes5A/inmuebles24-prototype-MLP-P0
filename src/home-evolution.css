@@ -357,7 +357,7 @@ body[data-home-motion=holofote] .home-evolution .home-city-guide .discovery-item
 .home-brokers{container-type:inline-size;padding:8px var(--home-page-gutter) 0;text-align:left}
 .home-brokers-head{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .home-brokers h2{margin:0;font-size:24px;font-weight:600;line-height:1.2;letter-spacing:-.02em;color:#111}
-.home-brokers-carousel{--card:120px;--gap:20px;--pill:72px;position:relative;z-index:3;margin:8px calc(var(--home-page-gutter) * -1) calc(var(--pill) * -1);padding:16px 0 var(--pill);pointer-events:none;overflow-x:clip}
+.home-brokers-carousel{--card:120px;--gap:20px;--pill:72px;position:relative;z-index:3;margin:8px calc(var(--home-page-gutter) * -1) calc(var(--pill) * -1);padding:40px 0 var(--pill);pointer-events:none;overflow-x:clip}
 .home-brokers-track{display:flex;width:max-content;animation:home-brokers-scroll 45s linear infinite;will-change:transform}
 .home-brokers-carousel:hover .home-brokers-track,.home-brokers-carousel:focus-within .home-brokers-track,.home-brokers-carousel[data-paused=true] .home-brokers-track{animation-play-state:paused}
 @keyframes home-brokers-scroll{from{transform:translateX(0)}to{transform:translateX(-25%)}}
@@ -382,6 +382,8 @@ body[data-home-motion=holofote] .home-evolution .home-city-guide .discovery-item
 .home-brokers-all{display:inline-flex;align-items:center;gap:12px;flex:none;min-height:56px;padding:14px 0;border:0;background:none;font:inherit;font-size:15px;font-weight:600;line-height:1.6;color:#000;cursor:pointer}
 .home-brokers-all:focus-visible{outline:2px solid #f50;outline-offset:3px}
 .home-brokers-all:hover{color:#f50}
+/* Same tile size as the photo cards of "Búsquedas en alza": eight columns with a 16px gap. */
+@container (min-width:960px){.home-brokers-carousel{--card:calc((100cqi - 7 * 16px) / 8);--gap:16px}}
 @media(max-width:760px){.home-brokers-carousel{--card:96px;--gap:16px;--pill:68px}.home-brokers-all{font-size:14px}}
 @media(max-width:480px){.home-brokers-head{flex-direction:column;align-items:flex-start;gap:0}.home-brokers h2{font-size:20px}}
 @media(max-width:420px){.home-broker-review{max-width:200px;padding:5px 12px 5px 5px;gap:8px}.home-broker-star{width:24px;height:24px}.home-broker-review-name{font-size:11px}.home-broker-review-score,.home-broker-review-score strong{font-size:11px}}
@@ -500,5 +502,5 @@ body[data-home-motion=holofote] .home-evolution .home-city-guide .discovery-item
 
 /* Pills with a 3D illustration (Figma 13053:13292): 40 px round image, 10 px gap, white capsule; the open one gets a thin black outline. */
 .home-city-tab:has(.home-city-tab-image){display:inline-flex;align-items:center;gap:10px;padding:0 16px;border:0;background:#fff;box-shadow:0 2px 4px #0000000f}
-.home-city-tab:has(.home-city-tab-image)[aria-pressed=true]{box-shadow:inset 0 0 0 1px #111,0 2px 4px #0000000f}
+.home-city-tab:has(.home-city-tab-image)[aria-pressed=true]{box-shadow:inset 0 0 0 2px #111,0 2px 4px #0000000f}
 .home-city-tab-image{display:block;flex:none;width:40px;height:40px;border-radius:80px;object-fit:contain;background:#fff}

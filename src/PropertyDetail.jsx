@@ -280,7 +280,7 @@ export function PropertyDetail({home, search, pref = 'none', sort = 'recommended
           price={<><p className="pp-card-price">{money(price)} {currency}{home.mode === 'rent' && <small> / {say('mês', 'mes')}</small>}</p>{signal && <p className="pp-card-signal">{signal}</p>}</>}
           fee={<p className="pp-card-fee">{home.mode === 'rent'
             ? say(`+ ${money(facts.fee)} de condomínio · ${money(price + facts.fee)} ${currency} por mês no total`, `+ ${money(facts.fee)} de mantenimiento · ${money(price + facts.fee)} ${currency} al mes en total`)
-            : say(`Condomínio de ${money(facts.fee)} ${currency} / mês`, `Mantenimiento de ${money(facts.fee)} ${currency} / mes`)}</p>}/>
+            : say(`Condomínio: ${money(facts.fee)} / mês`, `Mantenimiento: ${money(facts.fee)} / mes`)}</p>}/>
       </aside>
 
       <section className="pp-section" aria-labelledby="pp-about-title">

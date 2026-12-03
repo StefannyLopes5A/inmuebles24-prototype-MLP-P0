@@ -115,11 +115,11 @@
 .me-card .me-top{display:flex;flex-direction:column;gap:24px;min-width:0}
 .me-card .me-title{width:100%;padding-top:6px}
 .me.me-card{container-type:inline-size}
-.me-card .me-chips{flex:none;flex-wrap:nowrap;gap:16px;min-width:0}
-.me-card .me-chip{flex:0 1 auto;min-width:0;white-space:nowrap}
+.me-card .me-chips{flex:none;flex-wrap:wrap;gap:16px;min-width:0}
+.me-card .me-chip{flex:none;max-width:100%;white-space:nowrap}
 .me-card .me-chip{min-height:50px;padding:12px 24px;font-size:16px;line-height:24px;color:#222;box-shadow:0 2px 12px #0000000a,inset 0 1px 0 #fffc}
 .me-card .me-answer{flex:none}
-/* The three questions share one line; the chips tighten as the card narrows and become a swipeable carousel on phones. */
+/* The questions wrap onto as many lines as they need; on phones they become a swipeable carousel. */
 @container (max-width:820px){.me-card .me-chips{gap:12px}.me-card .me-chip{padding:10px 14px;font-size:14px;line-height:20px}}
 .me-card .me-foot{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;padding-top:24px;border-top:1px solid #c8c8c8;flex-wrap:wrap}
 .me-card .me-more{flex:1 1 260px;margin:0;color:#6a6a6a;font-size:16px;line-height:24px;letter-spacing:-.31px}
@@ -127,5 +127,5 @@
 .me-card .me-whatsapp{min-width:0}
 .me-app{border:1px solid #222;background:transparent;color:#222}
 .me-card .me-note{flex:none}
-@media(max-width:700px){.me-card .me-chips{gap:8px;padding:2px 2px 10px;margin:-2px -2px -10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}.me-card .me-chips::-webkit-scrollbar{display:none}.me-card .me-chip{flex:none;scroll-snap-align:start}.me.me-card{gap:16px;padding:24px 20px}.me-card .me-main{gap:24px}.me-card .me-top{gap:16px}.me-card .me-chip{min-height:44px;padding:10px 20px;font-size:15px}.me-card .me-foot{flex-direction:column;align-items:stretch;padding-top:16px}.me-card .me-actions{gap:16px}.me-card .me-actions .me-button{flex:1}.me-card .me-mark img{width:32px;height:32px}}
+@media(max-width:700px){.me-card .me-chips{flex-wrap:nowrap;gap:8px;padding:2px 2px 10px;margin:-2px -2px -10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}.me-card .me-chips::-webkit-scrollbar{display:none}.me-card .me-chip{flex:none;scroll-snap-align:start}.me.me-card{gap:16px;padding:24px 20px}.me-card .me-main{gap:24px}.me-card .me-top{gap:16px}.me-card .me-chip{min-height:44px;padding:10px 20px;font-size:15px}.me-card .me-foot{flex-direction:column;align-items:stretch;padding-top:16px}.me-card .me-actions{gap:16px}.me-card .me-actions .me-button{flex:1}.me-card .me-mark img{width:32px;height:32px}}
 @media(forced-colors:active){.me-app{border-color:ButtonText}}

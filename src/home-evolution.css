@@ -357,13 +357,13 @@ body[data-home-motion=holofote] .home-evolution .home-city-guide .discovery-item
 .home-brokers{container-type:inline-size;padding:8px var(--home-page-gutter) 0;text-align:left}
 .home-brokers-head{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .home-brokers h2{margin:0;font-size:24px;font-weight:600;line-height:1.2;letter-spacing:-.02em;color:#111}
-.home-brokers-carousel{--card:120px;--gap:20px;--pill:72px;position:relative;z-index:3;margin:8px calc(var(--home-page-gutter) * -1) calc(var(--pill) * -1);padding:40px 0 var(--pill);pointer-events:none;overflow-x:clip}
+.home-brokers-carousel{--card:120px;--gap:20px;--pill:72px;position:relative;z-index:3;margin:0 calc(var(--home-page-gutter) * -1) calc(var(--pill) * -1);padding:40px 0 var(--pill);pointer-events:none;overflow-x:clip}
 .home-brokers-track{display:flex;width:max-content;animation:home-brokers-scroll 45s linear infinite;will-change:transform}
 .home-brokers-carousel:hover .home-brokers-track,.home-brokers-carousel:focus-within .home-brokers-track,.home-brokers-carousel[data-paused=true] .home-brokers-track{animation-play-state:paused}
 @keyframes home-brokers-scroll{from{transform:translateX(0)}to{transform:translateX(-25%)}}
 .home-broker{position:relative;pointer-events:auto;flex:none;width:var(--card);height:var(--card);margin-right:var(--gap);padding:0;z-index:1}
 .home-broker:hover,.home-broker:focus-within,.home-broker[data-active]{z-index:50}
-.home-broker-face{display:block;width:100%;height:100%;padding:0;margin:0;overflow:hidden;border:3px solid #fff;border-radius:calc(var(--card) * .187);background:#fff;box-shadow:0 4px 10px #00000022;cursor:pointer;transition:transform 200ms cubic-bezier(.22,1,.36,1)}
+.home-broker-face{display:block;width:100%;height:100%;padding:0;margin:0;overflow:hidden;border:1.5px solid #fff;border-radius:calc(var(--card) * .187);background:#fff;box-shadow:0 4px 10px #00000022;cursor:pointer;transition:transform 200ms cubic-bezier(.22,1,.36,1)}
 .home-broker-face img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .home-broker-review{position:absolute;left:50%;top:calc(100% + 14px);z-index:2;display:flex;align-items:center;gap:10px;width:max-content;max-width:260px;padding:6px 16px 6px 6px;border:0;border-radius:999px;background:#fff;color:#111;font:inherit;text-align:left;box-shadow:0 8px 24px #0000001f,0 0 0 1px #0000000f;opacity:0;visibility:hidden;transform:translateX(-50%);pointer-events:none;cursor:pointer;transition:opacity 200ms ease,visibility 200ms ease,box-shadow 200ms ease}
 .home-broker-review::after{content:'';position:absolute;bottom:100%;left:-16px;right:-16px;height:24px;pointer-events:auto}
@@ -383,8 +383,9 @@ body[data-home-motion=holofote] .home-evolution .home-city-guide .discovery-item
 .home-brokers-all:focus-visible{outline:2px solid #f50;outline-offset:3px}
 .home-brokers-all:hover{color:#f50}
 /* Same tile size as the photo cards of "Búsquedas en alza": eight columns with a 16px gap. */
-@container (min-width:960px){.home-brokers-carousel{--card:calc((100cqi - 7 * 16px) / 8);--gap:16px}}
-@media(max-width:760px){.home-brokers-carousel{--card:96px;--gap:16px;--pill:68px}.home-brokers-all{font-size:14px}}
+/* Tiles are 1/10 of the screen width on desktop. */
+@container (min-width:960px){.home-brokers-carousel{--card:calc((100cqi + 2 * var(--home-page-gutter)) / 10 - var(--gap));--gap:16px}}
+@media(max-width:760px){.home-brokers-carousel{--card:calc((100cqi + 2 * var(--home-page-gutter)) / 3 - var(--gap));--gap:12px;--pill:68px}.home-brokers-all{font-size:14px}}
 @media(max-width:480px){.home-brokers-head{flex-direction:column;align-items:flex-start;gap:0}.home-brokers h2{font-size:20px}}
 @media(max-width:420px){.home-broker-review{max-width:200px;padding:5px 12px 5px 5px;gap:8px}.home-broker-star{width:24px;height:24px}.home-broker-review-name{font-size:11px}.home-broker-review-score,.home-broker-review-score strong{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.home-brokers-track{animation:none;width:auto;overflow-x:auto;padding-inline:var(--home-page-gutter)}.home-broker[data-clone]{display:none}}
@@ -504,3 +505,16 @@ body[data-home-motion=holofote] .home-evolution .home-city-guide .discovery-item
 .home-city-tab:has(.home-city-tab-image){display:inline-flex;align-items:center;gap:10px;padding:0 16px;border:0;background:#fff;box-shadow:0 2px 4px #0000000f}
 .home-city-tab:has(.home-city-tab-image)[aria-pressed=true]{box-shadow:inset 0 0 0 2px #111,0 2px 4px #0000000f}
 .home-city-tab-image{display:block;flex:none;width:40px;height:40px;border-radius:80px;object-fit:contain;background:#fff}
+
+/* Guest banner: a glow runs once around the border on hover, and the perk photos float gently until the pointer arrives. */
+.home-guest-promo-join{position:relative;isolation:isolate}
+.home-guest-promo-join::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;padding:2px;background:conic-gradient(from var(--glow,0deg),#fff0 0 70%,#ff5000cc 85%,#fff0 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;pointer-events:none}
+@property --glow{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes guest-glow{0%{--glow:0deg;opacity:1}85%{opacity:1}100%{--glow:360deg;opacity:0}}
+@keyframes guest-float{0%,100%{translate:0 0}50%{translate:0 -6px}}
+.home-guest-feature-photo{animation:guest-float 5s ease-in-out infinite}
+.home-guest-feature:nth-child(2n) .home-guest-feature-photo{animation-delay:-1.8s}
+.home-guest-feature:nth-child(3n) .home-guest-feature-photo{animation-delay:-3.2s}
+.home-guest-promo:hover .home-guest-feature-photo,.home-guest-promo:focus-within .home-guest-feature-photo{animation-play-state:paused}
+@media(hover:hover) and (pointer:fine){.home-guest-promo-join:hover::before{animation:guest-glow 1.2s ease-out 1 forwards}}
+@media(prefers-reduced-motion:reduce){.home-guest-feature-photo{animation:none}.home-guest-promo-join:hover::before{animation:none}}

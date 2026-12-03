@@ -538,12 +538,12 @@
 @container (max-width:1100px){.pp-hood-grid{grid-template-columns:minmax(0,1fr);gap:32px}}
 .pp-places{display:flex;flex-direction:column;min-width:0;margin:0;padding:0;list-style:none}
 .pp-places li{cursor:pointer;position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;min-width:0;padding:16px 0;border-bottom:1px solid #ededed}
-.pp-places li::before{content:"";position:absolute;z-index:-1;inset:4px -12px;border-radius:12px;background:#f2f2f2;opacity:0;transition:opacity 160ms ease;pointer-events:none}
+.pp-places li::before{content:"";position:absolute;z-index:-1;inset:4px -12px;border-radius:12px;border:1px solid #fff;background:#ffffff8c;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 6px 20px #00000014;opacity:0;transition:opacity 160ms ease;pointer-events:none}
 .pp-places li>img{width:20px;height:20px;flex:none}
 .pp-place-copy{display:grid;flex:1;gap:2px;min-width:0;padding-right:24px}
 .pp-place-copy b{overflow:hidden;color:#222;font-size:14px;line-height:20px;font-weight:600;letter-spacing:-.15px;text-decoration:underline;text-underline-offset:2px;text-overflow:ellipsis;white-space:nowrap}
 .pp-place-copy small{overflow:hidden;color:#6a6a6a;font-size:13px;line-height:16px;letter-spacing:-.08px;text-overflow:ellipsis;white-space:nowrap}
-.pp-place-times{display:flex;flex:none;gap:24px}
+.pp-place-times{display:grid;grid-template-columns:72px 72px;flex:none;gap:24px}
 .pp-place-times>span{display:inline-flex;align-items:center;gap:4px;color:#727272;font-size:14px;line-height:24px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pp-place-times img{flex:none}
 .pp-hood-card-slot{display:flex;min-width:0}

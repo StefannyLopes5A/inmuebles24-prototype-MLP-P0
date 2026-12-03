@@ -62,22 +62,28 @@ export function RegionInsights({search, onChange, onOpen, saved = [], onLike}) {
     [sentences.slice(1).join(' '), say('Explore o guia do bairro para conhecer suas ruas.', 'Explora la guía del barrio para conocer sus calles.')],
   ].map(parts => parts.filter(Boolean).join(' ')).filter(Boolean);
   const landmark = regionLandmark(area, language);
-  const band = {high:say('alta', 'alta'), mid:say('média', 'media'), low:say('baixa', 'baja')};
-  const nearby = vision?.nearby, neighbors = vision?.neighbors;
+    const nearby = vision?.nearby, neighbors = vision?.neighbors;
   const destination = vision?.commute ? textOf(vision.commute.destination, language) : '';
   const alcaldia = vision?.alcaldia || area;
-  const commute = vision?.commute ? say(` e a ${vision.commute.minutes} min de ${destination}`, ` y a ${vision.commute.minutes} min de ${destination}`) : '';
+  // Simulated resident rating (0-5) derived from the colonia's own figures, not from real reviews.
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const grade = value => (Math.round(value * 10) / 10).toFixed(1).replace('.', pt ? ',' : '.');
+  const scores = vision ? {
+    mobility: clamp(5 - nearby.metroMin * .1 - Math.max(0, (vision.commute?.minutes || 0) - 20) * .01, 2.5, 5),
+    safety: clamp(1 + vision.feelSafe / 25, 1, 5),
+    infrastructure: clamp(3 + Math.min(2, nearby.schools * .15 + nearby.parks * .2 + nearby.cafes * .02), 3, 5),
+  } : {};
   const infoCards = vision ? [
     {id:'mobility', title:say('Mobilidade', 'Movilidad'), text:say(
-      `A ${nearby.metroMin} min a pé do metrô mais próximo${commute}. As avenidas conectam com a cidade.`,
-      `A ${nearby.metroMin} min a pie del metro más cercano${commute}. Las avenidas conectan con la ciudad.`)},
+      `Quem mora aqui valoriza a mobilidade. O metrô fica a ${nearby.metroMin} min a pé${vision.commute ? ` e ${destination} a ${vision.commute.minutes} min` : ''}.`,
+      `Quienes viven aquí valoran la movilidad. El metro está a ${nearby.metroMin} min a pie${vision.commute ? ` y ${destination} a ${vision.commute.minutes} min` : ''}.`)},
     {id:'safety', title:say('Segurança', 'Seguridad'), text:say(
-      `Em ${alcaldia}, a percepção de segurança é ${band[vision.safetyBand]}: ${vision.feelSafe}% dos moradores se sente seguro.`,
-      `En ${alcaldia}, la percepción de seguridad es ${band[vision.safetyBand]}: ${vision.feelSafe}% de los vecinos se siente seguro.`)},
+      `Quem mora aqui valoriza a segurança. Em ${alcaldia}, ${vision.feelSafe}% dos moradores se sente seguro.`,
+      `Quienes viven aquí valoran la seguridad. En ${alcaldia}, el ${vision.feelSafe}% de los vecinos se siente seguro.`)},
     {id:'infrastructure', title:say('Infraestrutura', 'Infraestructura'), text:say(
-      `Perto de casa há ${nearby.schools} escolas, ${nearby.parks} parques e ${nearby.cafes} cafés a poucos minutos a pé.`,
-      `Cerca de casa hay ${nearby.schools} escuelas, ${nearby.parks} parques y ${nearby.cafes} cafés a pocos minutos a pie.`)},
-  ] : [];
+      `Quem mora aqui valoriza a infraestrutura, com ${nearby.schools} escolas, ${nearby.parks} parques e ${nearby.cafes} cafés por perto.`,
+      `Quienes viven aquí valoran la infraestructura, con ${nearby.schools} escuelas, ${nearby.parks} parques y ${nearby.cafes} cafés cerca.`)},
+  ].map(card => ({...card, score: grade(scores[card.id])})) : [];
   const house = ['house', 'condominium'].includes(current.propertyType);
   const noun = house ? 'casas' : say('apartamentos', 'departamentos');
   const scope = beds ? say(`${noun} de ${beds}+ quartos em ${area}`, `${noun} de ${beds}+ recámaras en ${area}`) : say(`${noun} em ${area}`, `${noun} en ${area}`);
@@ -89,7 +95,6 @@ export function RegionInsights({search, onChange, onOpen, saved = [], onLike}) {
   }
 
   const actionNoun = noun.charAt(0).toUpperCase() + noun.slice(1);
-  const action = `${actionNoun} ${operation} ${say('até', 'hasta')} ${money(median)} ${say('em', 'en')} ${area}`;
   const cardClick = action => event => { if (!event.target.closest('button, a, .region-map-bg')) action(); };
 
   return <section className="region-insights" aria-label={`Sobre ${area}`}><PropertyPreview api={previewApi} saved={saved} onLike={onLike} onOpen={onOpen}/><div className="region-grid">
@@ -124,18 +129,19 @@ export function RegionInsights({search, onChange, onOpen, saved = [], onLike}) {
         <strong className="region-figure">{money(median)}</strong>
         <span className="region-muted" id={`${id}-median`}>{say(`Valor médio de ${scope}`, `Valor medio de ${scope}`)}</span>
         <button type="button" className="region-link" onClick={() => applySearch({budget:median, minBudget:0})}>
-          {action}
-          <img src={asset('chevron-down.svg')} width="16" height="16" alt=""/>
+          <span className="region-link-label">{actionNoun} {operation} {say('até', 'hasta')}</span>
+          <span className="region-link-value">{money(median)} {say('em', 'en')} {area}<img src={asset('chevron-down.svg')} width="16" height="16" alt=""/></span>
         </button>
       </div>
     </article>
 
-    {infoCards.map(card => <article key={card.id} className={`region-card region-info region-${card.id}`} style={{'--tone': '#F5641E'}} aria-labelledby={`${id}-${card.id}`}>
+    {infoCards.map(card => <article key={card.id} className={`region-card region-info region-${card.id}`} style={{'--tone': DOT[card.id][0]}} aria-labelledby={`${id}-${card.id}`}>
       <div className="region-tile-panel">
         <div className="region-desc-head">
           <h3 id={`${id}-${card.id}`} className="region-info-title">{card.title}</h3>
           <span className="region-dot" aria-hidden="true" style={{'--poi-color': DOT[card.id][0], '--poi-icon': `url("/assets/region/${DOT[card.id][1]}.svg")`}}><span className="region-dot-glyph"/></span>
         </div>
+        <p className="region-score"><strong>{card.score}</strong><span> /5</span></p>
         <p className="region-info-text">{card.text}</p>
       </div>
     </article>)}

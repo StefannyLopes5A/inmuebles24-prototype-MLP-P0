@@ -72,7 +72,7 @@ button.price-insights-area-name:hover{color:#f50}
 
 /* About the region: a dashboard of glass cards over catalog photos and the colonia's map. Photos are catalog listings, never stock images. */
 .region-insights{container-type:inline-size;align-self:stretch;width:100%;max-width:100%;min-width:0;box-sizing:border-box;padding:var(--results-section-pad) var(--home-page-gutter)}
-.region-grid{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr));grid-template-rows:minmax(260px,auto) minmax(220px,auto);gap:24px;width:100%;min-width:0}
+.region-grid{display:grid;grid-template-columns:calc((100cqi - 72px) * 1.7 / 4.7 + 40px) repeat(3,minmax(0,1fr));grid-template-rows:minmax(260px,auto) minmax(220px,auto);gap:24px;width:100%;min-width:0}
 .region-card{position:relative;isolation:isolate;overflow:hidden;border-radius:28px;background:linear-gradient(160deg,#eef0f3,#dfe3e8);color:#111;box-shadow:0 1px 2px #0000000d,0 12px 32px #0000001a}
 .region-about{grid-column:1;grid-row:1 / span 2;display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:32px;background:#f5f5f5;box-shadow:inset 0 0 0 1px #0000000f;overflow:visible;min-height:500px}
 .region-median{grid-column:2 / span 3;grid-row:1}
@@ -367,3 +367,49 @@ body .search-flow-page .flow-listings .discovery-section.visit-carousel.is-top .
 .visit-all-seo{-webkit-line-clamp:4;min-height:0}
 @media(prefers-reduced-motion:reduce){.visit-all-card,.visit-all-glass,.visit-all-glass::after{transition:none}.visit-all-card:hover{transform:none}}
 .visit-all-card{background-position:center 30%}
+
+/* "Así se vive": first box without surface, left aligned; the map lines up with the "Precios medios" title; glass rating cards. */
+.region-about{padding:0 48px 0 0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;transform:none}
+.region-about:hover{box-shadow:none}
+.region-about-body{align-items:flex-start}
+.region-about .region-fan{align-self:flex-start}
+.region-guide{align-items:flex-start}
+.region-guide .btn-secondary{width:auto;padding-inline:32px}
+.region-info{box-shadow:inset 0 1px 0 #fffc,0 0 0 1px #0000000a,0 14px 24px -12px color-mix(in srgb,var(--tone) 32%,transparent)}
+.region-info:hover{box-shadow:inset 0 1px 0 #fffc,0 0 0 1px #0000000a,0 18px 28px -12px color-mix(in srgb,var(--tone) 45%,transparent)}
+.region-info-title{font-size:14px;line-height:1.3;font-weight:500;color:#333}
+.region-score{margin:0;display:flex;align-items:baseline;gap:2px;line-height:1}
+.region-score strong{font-size:24px;font-weight:600;color:#000}
+.region-score span{font-size:14px;color:#737373}
+.region-info-text{-webkit-line-clamp:3;line-clamp:3}
+@container (max-width:1000px){.region-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.region-about{padding-right:0}}
+@container (max-width:640px){.region-grid{grid-template-columns:minmax(0,1fr)}.region-about{padding:0}}
+
+/* Figma 13324:30301 */
+.region-about{padding-top:32px}
+.region-fan-photo{box-shadow:0 2px 8px #00000021}
+.region-title{gap:8px;margin-bottom:0;padding-top:28px}
+.region-about h2{font-size:20px;line-height:26px;letter-spacing:-.6px}
+.region-tag{min-height:32px;padding:0 12px;font-size:14px;line-height:20px}
+.region-about .region-copy{gap:12px}
+.region-reading{font-size:15px;line-height:24px}
+.region-guide .btn-secondary{min-height:48px;border-width:1px;font-size:16px;line-height:20px;letter-spacing:-.3125px}
+.region-median{background:#e9ece6;border:1px solid #0000000f;border-radius:24px;box-shadow:none}
+.region-median-panel{width:min(320px,calc(100% - 48px));margin:24px;padding:20px;gap:12px;border:1px solid #fff9;border-radius:20px;background:linear-gradient(148deg,#ffffffa6,#ffffff73);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 #fffc,0 8px 24px #00000014}
+.region-median .region-figure{font-size:32px;line-height:40px;font-weight:600;letter-spacing:-.96px}
+.region-median-panel .region-muted{font-size:15px;line-height:22px;color:#000}
+.region-median-panel .region-link{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:0;padding:8px 0 0;font-size:15px;line-height:22px;font-weight:600}
+.region-link-value{display:inline-flex;align-items:center;gap:4px;line-height:24px}
+.region-link-value img{margin:0}
+.region-median-panel .region-link:hover{text-decoration:none}
+.region-median-panel .region-link:hover .region-link-value{text-decoration:underline}
+.region-quality{right:24px;bottom:26px;padding:10px 16px;border:1px solid #0000000f;background:#ffffffe6;box-shadow:0 6px 16px #00000012;font-size:14px;line-height:18px}
+.region-map-bg .maplibregl-ctrl-top-right{top:16px;right:16px}
+.region-map-bg .maplibregl-ctrl-group{border-radius:12px;box-shadow:0 2px 8px #00000033}
+.region-info{border-color:#ffffffb3;background:linear-gradient(139deg,#ffffffd9,#ffffffa6);box-shadow:0 0 0 1px #0000000a,inset 0 1px 0 #fffc,0 8px 24px -12px color-mix(in srgb,var(--tone) 30%,transparent)}
+.region-info:hover{box-shadow:0 0 0 1px #0000000a,inset 0 1px 0 #fffc,0 12px 28px -12px color-mix(in srgb,var(--tone) 42%,transparent)}
+.region-info .region-tile-panel{gap:16px;padding:32px}
+.region-info-title{font-size:14px;line-height:22px;font-weight:600;color:#555;letter-spacing:-.42px}
+.region-score strong{letter-spacing:-.48px;line-height:24px;color:#111}
+.region-score span{margin-left:2px}
+.region-info-text{margin-top:auto;font-size:14px;line-height:22px;color:#333}

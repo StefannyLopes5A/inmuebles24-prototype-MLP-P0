@@ -121,6 +121,13 @@ export function PropertyDetail({home, search, pref = 'none', sort = 'recommended
   const toggleInsight = section => setOpenInsights(current => { const next = new Set(current); if (!next.delete(section)) next.add(section); return next; });
   useEffect(() => { setOpenInsights(new Set()); }, [home.id]);
   const price = listingPrice(home);
+  // Simulated property tax: annual in Mexico (predial), monthly in Brazil (IPTU, in reais at a demo rate); 0 when it does not apply.
+  const taxBase = home.mode === 'rent' ? facts.size * 60000 : price;
+  const tax = facts.condo ? Math.round(taxBase * (pt ? .00035 : .0004) / 10) * 10 : 0;
+  const BRL_PER_MXN = .3;
+  const local = amount => pt
+    ? new Intl.NumberFormat('pt-BR', {style:'currency', currency:'BRL', maximumFractionDigits:0}).format(amount * BRL_PER_MXN)
+    : money(amount);
   const priceRow = useRef(null), pillWidth = useRef(0);
   const [pillBelow, setPillBelow] = useState(false);
   const [floatCta, setFloatCta] = useState(false);
@@ -259,7 +266,7 @@ export function PropertyDetail({home, search, pref = 'none', sort = 'recommended
             {!pillBelow && <button type="button" className="pp-mora-pill" aria-expanded={openInsights.has('price')} onClick={event => toggleInsight('price')}><img src={MORA_MARK} alt="" width="16" height="16"/><span>{priceQuestion}</span></button>}
           </div>
           {openInsights.has('price') && <FairPriceScore home={home} money={money} currency={currency} say={say}/>}
-          <p className="pp-intro-fees"><span>{say('Condomínio', 'Mantenimiento')} {money(facts.fee)}</span><span className="pp-intro-fee-dot" aria-hidden="true">·</span><span>{say('IPTU', 'Predial')} {say('a confirmar', 'por confirmar')}</span></p>
+          <p className="pp-intro-fees"><span>{say('Condomínio', 'Mantenimiento')} {local(facts.fee)}</span><span className="pp-intro-fee-dot" aria-hidden="true">·</span><span>{say('IPTU', 'Predial')} {local(tax)}</span></p>
           {pillBelow && <button type="button" className="pp-mora-pill" aria-expanded={openInsights.has('price')} onClick={event => toggleInsight('price')}><img src={MORA_MARK} alt="" width="16" height="16"/><span>{priceQuestion}</span></button>}
         </div>
         <Host advertiser={advertiser} onReviews={toReviews} say={say}/>
@@ -281,9 +288,7 @@ export function PropertyDetail({home, search, pref = 'none', sort = 'recommended
         <ListingContactCard home={home} advertiser={advertiser} search={search} language={language} contact={contact} stuck={stuck}
           onContact={openContact} onClose={() => setContact(null)} onReviews={reviewsFromContact} onMessages={onMessages} profile={profile} onProfile={onProfile} onReceipt={onReceipt} receipt={receipt} say={say}
           price={<><p className="pp-card-price">{money(price)} {currency}{home.mode === 'rent' && <small> / {say('mês', 'mes')}</small>}</p>{signal && <p className="pp-card-signal">{signal}</p>}</>}
-          fee={<p className="pp-card-fee">{home.mode === 'rent'
-            ? say(`+ ${money(facts.fee)} de condomínio · ${money(price + facts.fee)} ${currency} por mês no total`, `+ ${money(facts.fee)} de mantenimiento · ${money(price + facts.fee)} ${currency} al mes en total`)
-            : say(`Condomínio: ${money(facts.fee)} / mês`, `Mantenimiento: ${money(facts.fee)} / mes`)}</p>}/>
+          fee={<p className="pp-card-fee">{say('Condomínio', 'Mantenimiento')} {local(facts.fee)} · {say('IPTU', 'Predial')} {local(tax)}{home.mode === 'rent' && <><br/>{say(`${local(price + facts.fee)} por mês no total`, `${local(price + facts.fee)} al mes en total`)}</>}</p>}/>
       </aside>
 
       <section className="pp-section" aria-labelledby="pp-about-title">

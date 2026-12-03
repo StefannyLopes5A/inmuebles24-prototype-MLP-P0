@@ -92,16 +92,19 @@ export function listingFacts(home, type) {
   const parking = extra.parking ?? 1 + (n >>> 3) % 2;
   const floor = extra.floor ?? 2 + (n >>> 6) % 12;
   const pets = extra.pets ?? (n >>> 9) % 3 !== 0;
-  const fee = home.fee ?? Math.round((size * (home.mode === 'rent' ? 24 : 38) + (n >>> 11) % 900) / 100) * 100;
+  const baseFee = home.fee ?? Math.round((size * (home.mode === 'rent' ? 24 : 38) + (n >>> 11) % 900) / 100) * 100;
   const years = 3 + (n >>> 14) % 22;
   // Simulated like parking and floor: confirmed details win, otherwise a stable guess from 0 to 2 that never exceeds the bedrooms.
   const suites = Math.min(beds, extra.suites ?? (n >>> 17) % 3);
   // Houses have levels instead of a floor: 1 (ground floor), 2 (duplex) or 3 (triplex), simulated and stable.
   const house = isHouse(home) || isHouseType(type);
+  // Maintenance and property tax only apply to apartments and to houses inside a condominium; otherwise they are 0.
+  const condo = !house || type === 'condominium' || /condomini|privada|fraccionamiento|cluster/i.test(home.title || '');
+  const fee = condo ? baseFee : 0;
   const levels = house ? 1 + (n >>> 23) % 3 : 0;
   // An apartment's usable area is its published area; a house's is simulated at 84-91% of it, stable per listing.
   const usable = house ? Math.round(size * (84 + (n >>> 20) % 8) / 100) : size;
-  return {beds, baths, size, usable, parking, floor, pets, fee, years, suites, house, levels};
+  return {beds, baths, size, usable, parking, floor, pets, fee, years, suites, house, levels, condo};
 }
 
 const PLACE_KIND = {

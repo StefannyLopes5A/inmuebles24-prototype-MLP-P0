@@ -115,6 +115,12 @@ const [saved,setSaved]=useState(()=>normalizeSaved(stored().saved,KNOWN_HOMES));
  function changeSort(next){navigate({...routeRef.current,sort:next},{replace:true})}
 
  /** The guide's stops: each one lands on a page of this version and the guide outlines what it points to. */
+ /** Switching the marketplace view starts from every listing: the "Visita en línea" filter would make all of them look the same. */
+ function withoutVisitOnly(current){
+   if(current.search?.visit!=='only')return {};
+   const {visit,...search}=current.search;
+   return {search};
+ }
  function guideResults(extra={}){
    const current=routeRef.current;
    const there=current.page==='results'&&!current.propertyId&&current.map!=='full';
@@ -150,9 +156,9 @@ const [saved,setSaved]=useState(()=>normalizeSaved(stored().saved,KNOWN_HOMES));
      case 'mora-price':guideListing();return;
      case 'map-float':guideResults();return;
      case 'map-full':if(current.page==='results'&&current.map==='full')return;navigate({...current,page:'results',propertyId:null,map:'full'},{layer:'map',scroll:0});return;
-     case 'market-20':case 'market-40':case 'market-60':setMarketplace({share:Number(action.slice(7))/100,layout:'mixed'},{pulse:true});guideResults();return;
-    case 'market-carousel':setMarketplace({layout:'carousel'},{pulse:true});guideResults();return;
-    case 'market-top':setMarketplace({layout:'top'},{pulse:true});guideResults();return;
+     case 'market-20':case 'market-40':case 'market-60':setMarketplace({share:Number(action.slice(7))/100,layout:'mixed'},{pulse:true});guideResults(withoutVisitOnly(current));return;
+    case 'market-carousel':setMarketplace({layout:'carousel'},{pulse:true});guideResults(withoutVisitOnly(current));return;
+    case 'market-top':setMarketplace({layout:'top'},{pulse:true});guideResults(withoutVisitOnly(current));return;
      case 'listing':guideListing();return;
      case 'seo-home':navigate({...current,page:'home',propertyId:null},{scroll:0});return;
      case 'seo-results':guideResults();return;

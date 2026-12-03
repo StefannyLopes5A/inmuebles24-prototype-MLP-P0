@@ -223,7 +223,9 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
         {hasResults&&<HomeInternalLinks variant="results" search={search} onSearch={onChange} onOpen={onOpen}/>}
       </section></div>
     </div>
-    {spot&&<div className="market-meter" role="status">{carouselMode
+    {(spot||(search.visit==='only'&&market.pulse>0))&&<div className="market-meter" role="status">{search.visit==='only'
+      ?say(`Filtro Visita online ativo · os ${ordered.length} imóveis têm agendamento, por isso o Marketplace não muda a lista`,`Filtro Visita en línea activo · los ${ordered.length} inmuebles tienen agendamiento, por eso el Marketplace no cambia la lista`)
+      :carouselMode
       ?say('Marketplace em carrossel · os imóveis com agendamento aparecem só no carrossel','Marketplace en carrusel · los inmuebles con agendamiento aparecen solo en el carrusel')
       :topMode
       ?say(`Marketplace no topo · ${marketCount} de ${topSlots} imóveis das duas primeiras linhas têm agendamento`,`Marketplace arriba · ${marketCount} de ${topSlots} inmuebles de las dos primeras filas tienen agendamiento`)

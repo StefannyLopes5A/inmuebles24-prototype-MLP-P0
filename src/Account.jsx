@@ -141,7 +141,6 @@ export function AccountToast({text, onHold, onRelease}) {
   return <div className="folder-toast-layer">
     <motion.div className="folder-toast is-account" role="status" initial={hidden} animate={{opacity:1, transform:'translateY(0px)'}} exit={hidden}
       transition={{duration:reduce ? 0.2 : 0.4, ease:EASE}} onPointerEnter={onHold} onPointerLeave={onRelease}>
-      <img className="folder-toast-photo account-toast-avatar" src={AVATAR_SRC} alt=""/>
       <p className="folder-toast-text">{text}</p>
     </motion.div>
   </div>;

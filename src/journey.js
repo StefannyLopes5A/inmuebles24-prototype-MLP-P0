@@ -2,7 +2,7 @@ import {homes, listingPrice} from './data.js';
 import {normalizeCriteria, matchesCriteria, criteriaFromText} from './searchCriteria.js';
 import {PROPERTY_TYPES, OPERATIONS} from './homeSearchModel.js';
 import {commuteFits, normalizeCommute} from './commute.js';
-import {allowsVisitScheduling} from './listingServices.js';
+import {allowsVisitScheduling, isHouse} from './listingServices.js';
 import {addressFromPlaces, areasFromPlaces, MAX_PLACES, placeCovers, resolvePlace} from './locationSearch.js';
 
 const ALL_AREAS = 'Ambas zonas';
@@ -111,6 +111,15 @@ const developments = homes.filter(home => home.development);
 /** The primary market is its own operation: developments show only in Desarrollos, never in a buy or rent search. */
 const inOperation = (home, mode) => mode === 'development' ? home.development === true : home.mode === mode && !home.development;
 
+/** House and condominium searches match listings titled as houses first; the grid is then completed with the closest others, as for any search. */
+function typeFits(home, type) {
+  if (!type || type === 'any') return true;
+  if (type === 'apartment') return true;
+  if (type === 'house' || type === 'condominium') return isHouse(home);
+  return false;
+}
+const houseSearch = type => type === 'house' || type === 'condominium';
+
 export function matchingHomes(search) {
   const current = normalizeSearch(search);
   const address = fold(current.address);
@@ -119,7 +128,7 @@ export function matchingHomes(search) {
   return homes.filter(home => inOperation(home, current.mode)
     && (placed || !current.areas.length || current.areas.includes(home.area))
     && inPlaces(home)
-    && (!current.propertyType || current.propertyType === 'apartment' || current.propertyType === 'any')
+    && typeFits(home, current.propertyType)
     && (Number.isFinite(listingPrice(home)) && listingPrice(home) <= current.budget && listingPrice(home) >= (current.minBudget || 0)
     && (home.development || (home.beds >= current.beds
     && home.baths >= current.baths
@@ -157,6 +166,7 @@ export function prototypeResults(search) {
       ? current.places.length && !current.places.some(place => placeCovers(home, place)) ? 60 : 0
       : (current.areas.length && !current.areas.includes(home.area) ? 60 : 0) + (address && !fold(`${home.street} ${home.area} ${home.location || ''}`).includes(address) ? 80 : 0);
     return outside
+      + (houseSearch(current.propertyType) && !isHouse(home) ? 40 : 0)
       + Math.max(0, current.beds - (home.beds ?? 0)) * 8
       + Math.max(0, current.baths - (home.baths ?? 0)) * 6
       + Math.max(0, (current.parking || 0) - parkingSpots(home)) * 6

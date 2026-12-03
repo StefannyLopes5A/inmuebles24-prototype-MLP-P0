@@ -6,6 +6,7 @@ import {homeCoordinates, NEIGHBORHOOD_CENTROIDS} from './mapLocations.js';
 import {coloniaVision, textOf} from './mapWidgetContent.js';
 import {POI_CATEGORIES} from './poiCategories.js';
 import {nearbyCounts, placesAround} from './pois.js';
+import {isHouse, isHouseType} from './listingServices.js';
 
 // Only the full listing page reads this module. What the catalog lacks is invented here, stable per `home.id`;
 // the mini-listing keeps showing those same gaps as "a confirmar".
@@ -82,7 +83,7 @@ export function listingGallery(home) {
 }
 
 /** Facts for the spec row and the contact card: the catalog wins, invented values fill the rest. */
-export function listingFacts(home) {
+export function listingFacts(home, type) {
   const extra = details[home.id] || {};
   const n = seed(`${home.id}:facts`);
   const beds = home.beds ?? 1 + n % 3;
@@ -93,7 +94,14 @@ export function listingFacts(home) {
   const pets = extra.pets ?? (n >>> 9) % 3 !== 0;
   const fee = home.fee ?? Math.round((size * (home.mode === 'rent' ? 24 : 38) + (n >>> 11) % 900) / 100) * 100;
   const years = 3 + (n >>> 14) % 22;
-  return {beds, baths, size, parking, floor, pets, fee, years};
+  // Simulated like parking and floor: confirmed details win, otherwise a stable guess from 0 to 2 that never exceeds the bedrooms.
+  const suites = Math.min(beds, extra.suites ?? (n >>> 17) % 3);
+  // Houses have levels instead of a floor: 1 (ground floor), 2 (duplex) or 3 (triplex), simulated and stable.
+  const house = isHouse(home) || isHouseType(type);
+  const levels = house ? 1 + (n >>> 23) % 3 : 0;
+  // An apartment's usable area is its published area; a house's is simulated at 84-91% of it, stable per listing.
+  const usable = house ? Math.round(size * (84 + (n >>> 20) % 8) / 100) : size;
+  return {beds, baths, size, usable, parking, floor, pets, fee, years, suites, house, levels};
 }
 
 const PLACE_KIND = {
@@ -239,7 +247,7 @@ export function listingDescription(home, facts = listingFacts(home), places = li
   const park = places.find(place => place.categoria === 'parque' && !place.invented);
   return language => {
     const p = pt(language), i = p ? 1 : 0;
-    const kind = home.mode === 'rent' ? (p ? 'Apartamento para alugar' : 'Departamento en renta') : (p ? 'Apartamento à venda' : 'Departamento en venta');
+    const kind = facts.house ? (home.mode === 'rent' ? (p ? 'Casa para alugar' : 'Casa en renta') : (p ? 'Casa à venda' : 'Casa en venta')) : home.mode === 'rent' ? (p ? 'Apartamento para alugar' : 'Departamento en renta') : (p ? 'Apartamento à venda' : 'Departamento en venta');
     const rooms = p ? `${facts.beds} ${facts.beds === 1 ? 'quarto' : 'quartos'} e ${facts.baths} ${facts.baths === 1 ? 'banheiro' : 'banheiros'}` : `${facts.beds} ${facts.beds === 1 ? 'recámara' : 'recámaras'} y ${facts.baths} ${facts.baths === 1 ? 'baño' : 'baños'}`;
     const place = p ? ` no ${facts.floor}º andar de ${home.street}, em ${home.area}. São ` : ` en el piso ${facts.floor} de ${home.street}, en ${home.area}. Tiene `;
     const opening = pick(OPENINGS, n)[i];
@@ -271,8 +279,8 @@ export function similarListings(home, pool = homes, limit = 10) {
   return seededShuffle(near, `${home.id}:similar`).slice(0, limit);
 }
 
-export function listingStory(home) {
-  const facts = listingFacts(home);
+export function listingStory(home, type) {
+  const facts = listingFacts(home, type);
   const location = listingPlaces(home);
   return {
     facts,

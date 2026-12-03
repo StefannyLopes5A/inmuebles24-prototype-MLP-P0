@@ -1,6 +1,7 @@
 import {seed} from './listingAdvertiser.js';
 import {homes} from './data.js';
 import {listingText} from './listingText.js';
+import {PROPERTY_TYPES} from './homeSearchModel.js';
 
 /**
  * Simulated listing services. Nothing here comes from the catalog snapshot: each flag is a stable
@@ -74,7 +75,20 @@ export function tierTag(home, say) {
 }
 
 /** Line above the price: the property type, taken from the announcement title (never the tier or the operation). */
-export function propertyTypeLabel(home, say) {
+/** The catalog has no property-type field: a house is a listing whose title says so (and does not say apartment). */
+export function isHouse(home) {
+  const title = home?.title || '';
+  return /\b(casa|residencia)\b/i.test(title) && !/\b(departamento|depto|dpto)\b/i.test(title);
+}
+
+/** A type chosen in the filters (house, condominium, office...) names the listing; "apartment" and "any" leave it to its own title. */
+export const chosenType = type => type && type !== 'apartment' && type !== 'any' ? PROPERTY_TYPES.find(([key]) => key === type) || null : null;
+export const isHouseType = type => type === 'house' || type === 'condominium';
+
+export function propertyTypeLabel(home, say, type) {
+  const chosen = chosenType(type);
+  if (chosen) return say(chosen[1], chosen[2]);
+  if (isHouse(home)) return say('Casa', 'Casa');
   const ids = new Set(listingText(home).attributes.map(item => item.id));
   if (ids.has('penthouse')) return 'Penthouse';
   if (ids.has('loft')) return 'Loft';

@@ -1,5 +1,6 @@
 import {marketFacts} from './moraAnalysis.js';
 import {seed} from './listingAdvertiser.js';
+import {chosenType, isHouse} from './listingServices.js';
 
 const none = Object.freeze({drop:null, demand:null});
 
@@ -38,10 +39,11 @@ export function highlightCopy(highlights, {say, money}) {
 }
 
 /** What the card says under the photo, built only from fields the listing publishes. */
-export function listingSeo(home, language = 'es-MX') {
+export function listingSeo(home, language = 'es-MX', type) {
   const pt = language === 'pt-BR';
-  const house = /\bcasa\b/i.test(home.title || '');
-  const kind = pt ? (house ? 'Casa' : 'Apartamento') : (house ? 'Casa' : 'Departamento');
+  const chosen = chosenType(type);
+  const house = isHouse(home);
+  const kind = chosen ? chosen[pt ? 1 : 2] : pt ? (house ? 'Casa' : 'Apartamento') : (house ? 'Casa' : 'Departamento');
   const rent = home.mode === 'rent';
   const operation = pt ? (rent ? 'para alugar' : 'à venda') : (rent ? 'en renta' : 'en venta');
   const size = home.size >= 20 ? ` ${pt ? 'de' : 'de'} ${home.size} m²` : '';

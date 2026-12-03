@@ -58,17 +58,37 @@ export function Host({advertiser, onReviews, say}) {
 
 const FeeIcon = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M12 9.5v5M13.6 10.3c-.3-.5-.9-.8-1.6-.8-.9 0-1.6.5-1.6 1.2s.7 1 1.6 1.2c.9.2 1.6.6 1.6 1.3s-.7 1.2-1.6 1.2c-.7 0-1.3-.3-1.6-.8"/></svg>;
 
+const YearsIcon = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>;
+
+const RulerIcon = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6.5 8v3M10 8v4M13.5 8v3M17 8v4"/></svg>;
+
+/** A house with one, two or three levels: the roof sits higher and gets a floor line per extra level. */
+const LevelsIcon = ({levels}) => {
+  const top = 13 - levels * 3.5;
+  return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={`M3 ${top + 2.5}L12 ${top - 1.5}l9 4`}/>
+    <path d={`M5 ${top + 1.6}V21h14V${top + 1.6}`}/>
+    {[1, 2].slice(0, levels - 1).map(line => <path key={line} d={`M5 ${21 - line * 4.5}h14`}/>)}
+    <path d="M10.5 21v-3.2h3V21"/>
+  </svg>;
+};
+
 export function Specs({facts, money, currency, say}) {
   const items = [
-    ['area', `${facts.size} m²`, say('Área construída', 'Superficie')],
+    ['area', `${facts.size} m²`, say('Área total', 'Superficie total')],
+    ['usable', `${facts.usable} m²`, say('Área útil', 'Superficie útil')],
     ['bed', facts.beds, say(facts.beds === 1 ? 'Quarto' : 'Quartos', facts.beds === 1 ? 'Recámara' : 'Recámaras')],
+    ['suite', facts.suites, say(facts.suites === 1 ? 'Suíte' : 'Suítes', facts.suites === 1 ? 'Suite' : 'Suites')],
     ['bath', facts.baths, say(facts.baths === 1 ? 'Banheiro' : 'Banheiros', facts.baths === 1 ? 'Baño' : 'Baños')],
     ['car', facts.parking, say(facts.parking === 1 ? 'Vaga' : 'Vagas', facts.parking === 1 ? 'Estacionamiento' : 'Estacionamientos')],
-    ['floor', say(`${facts.floor}º`, `${facts.floor}`), say('Andar', 'Piso')],
+    facts.house
+      ? ['levels', [say('Térrea', 'Planta baja'), say('Duplex', 'Dúplex'), say('Triplex', 'Tríplex')][facts.levels - 1], say('Tipo de casa', 'Tipo de casa')]
+      : ['floor', say(`${facts.floor}º`, `${facts.floor}`), say('Andar', 'Piso')],
+    ['years', say(`${facts.years} anos`, `${facts.years} años`), say('Tempo de construção', 'Antigüedad')],
     ['fee', `${money(facts.fee)} ${currency}`, say('Condomínio por mês', 'Mantenimiento al mes')],
   ];
   return <ul className="pp-specs">{items.map(([icon, value, label]) => <li key={icon}>
-    {icon === 'fee' ? <FeeIcon/> : <img src={asset(icon)} alt=""/>}
+    {icon === 'fee' ? <FeeIcon/> : icon === 'levels' ? <LevelsIcon levels={facts.levels}/> : icon === 'years' ? <YearsIcon/> : icon === 'usable' ? <RulerIcon/> : <img src={asset(icon === 'suite' ? 'bed' : icon === 'levels' ? 'floor' : icon)} alt=""/>}
     <span><strong>{value}</strong><small>{label}</small></span>
   </li>)}</ul>;
 }

@@ -1,7 +1,7 @@
 import React, {lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {useReducedMotion} from 'motion/react';
-import {allowsVisitScheduling} from './listingServices.js';
+import {allowsVisitScheduling, chosenType, isHouse} from './listingServices.js';
 import {FairPriceScore} from './FairPriceScore.jsx';
 import {Icon} from './App';
 import {homes, listingPrice} from './data';
@@ -99,7 +99,7 @@ export function PropertyDetail({home, search, pref = 'none', sort = 'recommended
   const [sharing, setSharing] = useState(false);
   const [stuck, setStuck] = useState(false);
   const [arrival] = useState(() => document.documentElement.dataset.heroMorph === 'forward' ? 'morph' : 'plain');
-  const story = useMemo(() => listingStory(home), [home]);
+  const story = useMemo(() => listingStory(home, search?.propertyType), [home, search?.propertyType]);
   const advertiser = useMemo(() => advertiserFor(home, agencies.logos), [home]);
   const qa = useMemo(() => listingQuestions(home, say), [home, language]);
   const similar = useMemo(() => similarListings(home, homes), [home]);
@@ -114,6 +114,9 @@ export function PropertyDetail({home, search, pref = 'none', sort = 'recommended
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [home, search, story, language, currency]);
   const {facts} = story;
+  // The type the person filtered by names the listing; otherwise its own title does.
+  const chosen = chosenType(search?.propertyType);
+  const kindName = chosen ? say(chosen[1], chosen[2]) : isHouse(home) ? 'Casa' : say('Apartamento', 'Departamento');
   const [openInsights, setOpenInsights] = useState(() => new Set());
   const toggleInsight = section => setOpenInsights(current => { const next = new Set(current); if (!next.delete(section)) next.add(section); return next; });
   useEffect(() => { setOpenInsights(new Set()); }, [home.id]);
@@ -240,8 +243,8 @@ export function PropertyDetail({home, search, pref = 'none', sort = 'recommended
         <div className="pp-intro-top">
           <div className="pp-intro-copy">
             <div className="pp-intro-heading">
-              <h1 ref={title} tabIndex={-1} className="pp-intro-title">{say(home.mode === 'rent' ? `Apartamento para alugar em ${home.area}` : `Apartamento à venda em ${home.area}`, home.mode === 'rent' ? `Departamento en renta en ${home.area}` : `Departamento en venta en ${home.area}`)}</h1>
-              <p className="pp-intro-facts">{facts.size} m² · {facts.beds} {say(facts.beds === 1 ? 'quarto' : 'quartos', facts.beds === 1 ? 'recámara' : 'recámaras')} · {facts.baths} {say(facts.baths === 1 ? 'banheiro' : 'banheiros', facts.baths === 1 ? 'baño' : 'baños')} · {say(`${facts.floor}º andar`, `piso ${facts.floor}`)}</p>
+              <h1 ref={title} tabIndex={-1} className="pp-intro-title">{say(home.mode === 'rent' ? `${kindName} para alugar em ${home.area}` : `${kindName} à venda em ${home.area}`, home.mode === 'rent' ? `${kindName} en renta en ${home.area}` : `${kindName} en venta en ${home.area}`)}</h1>
+              <p className="pp-intro-facts">{facts.usable} m² {say('úteis', 'útiles')} · {facts.beds} {say(facts.beds === 1 ? 'quarto' : 'quartos', facts.beds === 1 ? 'recámara' : 'recámaras')} · {facts.baths} {say(facts.baths === 1 ? 'banheiro' : 'banheiros', facts.baths === 1 ? 'baño' : 'baños')} · {facts.parking} {say(facts.parking === 1 ? 'vaga' : 'vagas', facts.parking === 1 ? 'estacionamiento' : 'estacionamientos')}</p>
             </div>
           </div>
           <button type="button" className="pp-intro-map" onClick={toMap} aria-label={say(`Ver o mapa de ${home.area}`, `Ver el mapa de ${home.area}`)}>

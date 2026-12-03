@@ -40,7 +40,7 @@ test('placement tags: Superdestacado or Destacado, the crown for Premiere, none 
 test('the line above the price is the property type, never the tier or the operation', () => {
   for (const home of catalog) {
     const label = propertyTypeLabel(home, say);
-    assert.ok(['Departamento', 'Penthouse', 'Loft'].includes(label), home.id);
+    assert.ok(['Departamento', 'Penthouse', 'Loft', 'Casa'].includes(label), home.id);
   }
 });
 

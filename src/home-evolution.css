@@ -301,6 +301,8 @@ body[data-home-motion=holofote] .home-evolution .home-discovery-reveal{display:f
 body[data-home-motion=holofote] .home-evolution .discovery-section{padding:0}
 /* Every home section carries 48px above and below (96px between two sections). */
 body[data-home-motion=holofote] .home-evolution .home-discovery-reveal>:is(.discovery-section,.home-blog,.home-brokers,.home-links){padding-block:48px}
+/* The first row after the suggestions gets the same visual gap as every other pair of sections (the suggestions section has no bottom padding). */
+body[data-home-motion=holofote] .home-evolution .home-discovery-reveal>.home-popular-cities:first-child{padding-top:112px}
 /* Carousels with visit buttons: every card keeps the 56px button slot, and on pointer devices (where the button only shows on hover) the slot is pulled out of the gap, so the last line of any card sits 72px from the next section with or without the button. */
 .home-discovery-reveal>.discovery-section:has(.discovery-item.has-visit) .discovery-item:not(.has-visit) .discovery-card{position:relative;padding-bottom:56px}
 @media(hover:hover) and (pointer:fine){body[data-home-motion=holofote] .home-evolution .home-discovery-reveal>.discovery-section:has(.discovery-item.has-visit) .discovery-rail{margin-bottom:-108px}}
@@ -386,7 +388,7 @@ body[data-home-motion=holofote] .home-evolution .home-city-guide .discovery-item
 @media(prefers-reduced-motion:reduce){.home-brokers-track{animation:none;width:auto;overflow-x:auto;padding-inline:var(--home-page-gutter)}.home-broker[data-clone]{display:none}}
 .home-links h2{margin:0;font-size:24px;font-weight:600;line-height:1.25;letter-spacing:-.02em;color:#111}
 .v2-catalog-note{margin:16px var(--home-page-gutter);font-size:14px;line-height:1.5;color:#555}
-@media(max-width:700px){body[data-home-motion=holofote] .home-evolution .home-discovery-reveal{gap:0;padding-block:0}body[data-home-motion=holofote] .home-evolution .home-discovery-reveal>:is(.discovery-section,.home-blog,.home-brokers,.home-links){padding-block:32px}body[data-home-motion=holofote] .home-evolution .discovery-item,body[data-home-motion=holofote] .discovery-home.home-evolution .neighborhood-item{width:280px;flex-basis:280px}body[data-home-motion=holofote] .home-evolution .home-links .discovery-item{width:min(280px,100%);flex-basis:auto}.price-histogram-bars{gap:1px}}
+@media(max-width:700px){body[data-home-motion=holofote] .home-evolution .home-discovery-reveal{gap:0;padding-block:0}body[data-home-motion=holofote] .home-evolution .home-discovery-reveal>.home-popular-cities:first-child{padding-top:64px}body[data-home-motion=holofote] .home-evolution .home-discovery-reveal>:is(.discovery-section,.home-blog,.home-brokers,.home-links){padding-block:32px}body[data-home-motion=holofote] .home-evolution .discovery-item,body[data-home-motion=holofote] .discovery-home.home-evolution .neighborhood-item{width:280px;flex-basis:280px}body[data-home-motion=holofote] .home-evolution .home-links .discovery-item{width:min(280px,100%);flex-basis:auto}.price-histogram-bars{gap:1px}}
 @media(forced-colors:active){.price-histogram-bar{background:GrayText}.price-histogram-bar.in-range{background:Highlight}.price-range-handle[data-keyboard-focus=true]:focus-visible{outline-color:Highlight}}
 
 /* Guest promo: four feature cards (photo + copy) beside the login card, after the Figma "Call to login" */

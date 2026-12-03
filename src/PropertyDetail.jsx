@@ -265,9 +265,9 @@ export function PropertyDetail({home, search, pref = 'none', sort = 'recommended
             <p className="pp-intro-amount">{money(price)} {currency}{home.mode === 'rent' && <small> / {say('mês', 'mes')}</small>}</p>
             {!pillBelow && <button type="button" className="pp-mora-pill" aria-expanded={openInsights.has('price')} onClick={event => toggleInsight('price')}><img src={MORA_MARK} alt="" width="16" height="16"/><span>{priceQuestion}</span></button>}
           </div>
-          {openInsights.has('price') && <FairPriceScore home={home} money={money} currency={currency} say={say}/>}
           <p className="pp-intro-fees"><span>{say('Condomínio', 'Mantenimiento')} {local(facts.fee)}</span><span className="pp-intro-fee-dot" aria-hidden="true">·</span><span>{say('IPTU', 'Predial')} {local(tax)}</span></p>
           {pillBelow && <button type="button" className="pp-mora-pill" aria-expanded={openInsights.has('price')} onClick={event => toggleInsight('price')}><img src={MORA_MARK} alt="" width="16" height="16"/><span>{priceQuestion}</span></button>}
+          {openInsights.has('price') && <FairPriceScore home={home} money={money} currency={currency} say={say}/>}
         </div>
         <Host advertiser={advertiser} onReviews={toReviews} say={say}/>
       </section>

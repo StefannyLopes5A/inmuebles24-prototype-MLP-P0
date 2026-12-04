@@ -8,8 +8,8 @@ const BAND = {
   above:['Acima do mercado', 'Por encima del mercado'],
 };
 
-const RULER = [[0, [46, 157, 107]], [50, [47, 111, 223]], [100, [255, 85, 0]]];
-/** Color of the ruler at `position` (0-100): green below market, blue fair, orange above. */
+const RULER = [[0, [63, 154, 85]], [33, [159, 203, 165]], [66, [251, 183, 64]], [100, [192, 67, 42]]];
+/** Color of the ruler at `position` (0-100): green below market, through yellow, to red above. */
 export function rulerColor(position) {
   const at = Math.max(0, Math.min(100, position));
   const upper = RULER.findIndex(([stop]) => at <= stop);
@@ -28,12 +28,13 @@ export function FairPriceScore({home, money, currency, say}) {
   const detail = fair.band === 'fair'
     ? say(`O m² está em linha com ${fair.comparables} parecidos em ${fair.area}.`, `El m² está en línea con ${fair.comparables} parecidos en ${fair.area}.`)
     : say(`O m² está ${fair.pct}% ${side} da mediana de ${fair.comparables} parecidos em ${fair.area}.`, `El m² está ${fair.pct}% ${side} de la mediana de ${fair.comparables} parecidos en ${fair.area}.`);
+  const detailNode = fair.band === 'fair' ? detail : detail.split(`${fair.pct}%`).flatMap((part, index) => index ? [<strong key="pct" className="pp-fair-pct">{fair.pct}%</strong>, part] : [part]);
   const unit = value => `${money(value)} ${currency}/m²`;
   const summary = say(`Pontuação de preço justo ${fair.score} de 100: ${label}. ${detail}`, `Puntaje de precio justo ${fair.score} de 100: ${label}. ${detail}`);
   return <div className="pp-fair" data-band={fair.band} style={{'--fair-color':rulerColor(fair.position)}}>
     <div className="pp-fair-head">
       <strong className="pp-fair-score">{fair.score}<small>/100</small></strong>
-      <div className="pp-fair-copy"><b>{label}</b><span>{detail}</span></div>
+      <div className="pp-fair-copy"><b>{label}</b><span>{detailNode}</span></div>
     </div>
     <div className="pp-fair-rule" role="img" aria-label={summary}>
       <div className="pp-fair-track" aria-hidden="true"><i/><i/><i/></div>
@@ -45,6 +46,5 @@ export function FairPriceScore({home, money, currency, say}) {
       <span>{say('Mediana', 'Mediana')} {unit(fair.median)}</span>
       <span>{say('Acima', 'Por encima')}</span>
     </div>
-    <p className="pp-fair-note">{say('100 = em linha com a mediana dos parecidos; cai conforme o m² se afasta dela. Referência ilustrativa.', '100 = en línea con la mediana de parecidos; baja conforme el m² se aleja de ella. Referencia ilustrativa.')}</p>
   </div>;
 }

@@ -316,6 +316,12 @@
 .pp-fair-score{color:#000}
 
 /* Régua: azul → laranja Mora, marcador na cor do ponto da régua, textos pretos */
-.pp-fair-track{background:linear-gradient(90deg,#07358f 0%,#ff553b 100%)}
-.pp-fair .pp-fair-marker,.pp-fair[data-band] .pp-fair-marker{background:color-mix(in srgb,#ff553b var(--x),#07358f)!important}
+.pp-fair-track{background:linear-gradient(90deg,#3f9a55 0%,#9fcba5 33%,#fbb740 66%,#c0432a 100%)}
+.pp-fair .pp-fair-marker,.pp-fair[data-band] .pp-fair-marker{background:var(--fair-color)!important}
 .pp-fair-score,.pp-fair-score small,.pp-fair-copy b,.pp-fair-copy span,.pp-fair-marker em,.pp-fair-scale,.pp-fair-note{color:#000}
+
+/* % em negrito 600 na cor da régua; mais respiro antes e depois da régua */
+.pp-fair-copy .pp-fair-pct{font-weight:600;color:var(--fair-color)}
+.pp-fair-rule{margin-top:32px}
+.pp-fair-scale{margin-top:16px}
+.pp-fair{padding-bottom:24px}

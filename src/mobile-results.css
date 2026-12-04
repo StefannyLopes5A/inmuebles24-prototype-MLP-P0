@@ -310,3 +310,12 @@
   html body .lfeed-row,html body .lfeed-note{order:3;flex:0 0 100%;width:100%}
   html body .lfeed-note:empty{display:none}
 }
+
+/* Régua de preço justo: gradiente da Mora e nota em preto */
+.pp-fair-track{background:linear-gradient(270deg,#ff553b 0%,#a9b4f5 100%)}
+.pp-fair-score{color:#000}
+
+/* Régua: azul → laranja Mora, marcador na cor do ponto da régua, textos pretos */
+.pp-fair-track{background:linear-gradient(90deg,#07358f 0%,#ff553b 100%)}
+.pp-fair .pp-fair-marker,.pp-fair[data-band] .pp-fair-marker{background:color-mix(in srgb,#ff553b var(--x),#07358f)!important}
+.pp-fair-score,.pp-fair-score small,.pp-fair-copy b,.pp-fair-copy span,.pp-fair-marker em,.pp-fair-scale,.pp-fair-note{color:#000}

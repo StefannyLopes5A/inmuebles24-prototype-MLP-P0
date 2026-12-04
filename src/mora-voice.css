@@ -131,3 +131,10 @@
 @media(forced-colors:active){.me-app{border-color:ButtonText}}
 /* Question chips and "me gustó" chips: 14px vertical, 24px horizontal padding. */
 .me-card .me-chip,.lfeed-chip{padding:14px 24px}
+
+/* Card de dúvidas: caixa com 24px e as 4 perguntas na mesma linha */
+@media(min-width:701px){
+  .me.me-card{padding:24px}
+  .me-card .me-chips{flex-wrap:nowrap;gap:8px}
+  .me-card .me-chip{flex:0 1 auto;min-width:0;min-height:44px;padding:10px 14px;font-size:14px;line-height:20px;white-space:nowrap}
+}

@@ -35,7 +35,7 @@ export function VisitCarousel({homes, saved, onLike, onOpen, receipts = [], sear
   </section>;
 }
 
-/** Bianca's one-line read of these listings. It starts (a beat of "thinking", then the words arrive) only once the section is on screen, and only once. */
+/** Bianca's one-line read of these listings. Bianca and the typing start (a beat of "thinking", then the words arrive) only once the lead is in the focus area of the screen, and only once; before that nothing shows. */
 function VisitLead({say}) {
   const reduce = useReducedMotion();
   const box = useRef(null);
@@ -49,7 +49,7 @@ function VisitLead({say}) {
       if (!entry.isIntersecting) return;
       watcher.disconnect();
       setPhase('thinking');
-    }, {threshold:.6});
+    }, {threshold:1, rootMargin:'-15% 0px -25% 0px'});
     watcher.observe(node);
     return () => watcher.disconnect();
   }, [reduce, phase]);
@@ -60,7 +60,7 @@ function VisitLead({say}) {
   }, [phase]);
   const text = say('Imóveis que permitem agendar a visita online, com confirmação em até 24 horas.', 'Inmuebles que permiten agendar la visita en línea, con confirmación en hasta 24 horas.');
   return <div className="visit-lead" ref={box} role="status" aria-live="polite">
-    <MoraSignature working={phase === 'thinking'}/>
+    <span className="visit-lead-sign" style={phase === 'idle' ? {visibility:'hidden'} : undefined}><MoraSignature working={phase === 'thinking'}/></span>
     <div className="visit-lead-text">
       {phase === 'done' ? <MoraWords text={text} animate={!reduce}/> : null}
       {phase === 'thinking' ? <MoraThinking text={say('Revisando os imóveis…', 'Revisando los inmuebles…')}/> : null}

@@ -1,7 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {HomeChevron, HomePopover, LocationSearch} from './HomeSearch.jsx';
 import {LocationMenu} from './LocationMenu.jsx';
-import {locationMenuChoices, togglePlaceList} from './locationSearch.js';
+import {locationMenuChoices, MAX_PLACES, togglePlaceList} from './locationSearch.js';
 import {Icon} from './App';
 import {playSelection} from './homeMotion.js';
 
@@ -55,6 +55,8 @@ export function LocationField({places, onChange, say, variant = 'bar', placehold
   }, [open, active, term, places]);
 
   const empty = term.trim().length >= 2 && !choices.length ? say('Nenhum lugar encontrado. Tente outro nome.', 'No encontramos ese lugar. Prueba otro nombre.') : null;
+  // Three places (the maximum) collapse into one pill; opening it lists them, each removable.
+  const multi = places.length >= MAX_PLACES;
   const summary = places.length > 1 ? 'Multilocation' : places[0]?.label || '';
   // A chosen place sweeps the same light pass across its word as the operation and property type do on the home.
   useEffect(() => { if (variant === 'sentence' && summary) playSelection(null, anchor.current); }, [variant, summary]);
@@ -80,10 +82,15 @@ export function LocationField({places, onChange, say, variant = 'bar', placehold
         else if (event.key === 'Backspace' && places.length) remove(places[places.length - 1]);
       }}>
       <span className="lf-icon" aria-hidden="true"><Icon name="pin" size={20}/></span>
-      {places.map(place => <span className="lf-chip" key={place.key}>
-        <span>{place.label}</span>
-        <button type="button" className="lf-chip-remove" aria-label={`${say('Remover', 'Quitar')} ${place.label}`} onClick={event => { event.stopPropagation(); remove(place); }}><Icon name="close" size={14}/></button>
-      </span>)}
+      {multi
+        ? <span className="lf-chip lf-chip-multi">
+          <span>{say('Multilocalização', 'Multiubicación')}</span>
+          <button type="button" className="lf-chip-remove" aria-label={say('Limpar localizações', 'Borrar ubicaciones')} onClick={event => { event.stopPropagation(); onChange([]); }}><Icon name="close" size={14}/></button>
+        </span>
+        : places.map(place => <span className="lf-chip" key={place.key}>
+          <span>{place.label}</span>
+          <button type="button" className="lf-chip-remove" aria-label={`${say('Remover', 'Quitar')} ${place.label}`} onClick={event => { event.stopPropagation(); remove(place); }}><Icon name="close" size={14}/></button>
+        </span>)}
       {!places.length && <span className="lf-placeholder">{placeholder}</span>}
     </div>
     {panel}

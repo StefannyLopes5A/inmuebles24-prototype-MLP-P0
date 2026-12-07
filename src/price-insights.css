@@ -741,6 +741,7 @@ body .search-flow-page .flow-listings .discovery-section.visit-carousel .discove
 body .search-flow-page .flow-listings .discovery-section.visit-carousel .discovery-heading>div:first-child>p{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .visit-lead{display:flex;align-items:center;gap:12px;min-height:40px}
 .visit-lead .mora-signature{flex:none}
+.visit-lead-sign{flex:none;display:inline-flex}
 .visit-lead-text{min-width:0;flex:1}
 .visit-lead .mora-words,.visit-lead .mora-thinking{margin:0;font-size:16px;line-height:22px;letter-spacing:-.2px;color:#222;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:900px){.visit-lead .mora-words,.visit-lead .mora-thinking{white-space:normal;font-size:14px;line-height:20px}}

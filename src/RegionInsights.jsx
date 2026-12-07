@@ -1,31 +1,66 @@
 import React, {Suspense, lazy, useEffect, useId, useMemo, useRef, useState} from 'react';
+import {useReducedMotion} from 'motion/react';
+import {MoraWords, wordCount} from './MoraVoice.jsx';
+import {SOFT_MOTION} from './homeIntro.js';
 import {useLanguage} from './i18n';
-import {listingPrice} from './data';
 import {normalizeSearch} from './journey';
 import {coloniaVision, textOf} from './mapWidgetContent.js';
-import {regionLandmark} from './regionLandmark.js';
-import {insightMode, referenceTotal, regionPhotos, regionSnapshot} from './priceInsights.js';
-import {neighborhoodCentroid} from './mapLocations.js';
-import {nearbyPois, poisFor} from './pois.js';
-import {PropertyPreview, previewPhotoProps, usePropertyPreview} from './ideaPreview.jsx';
+import {regionLandmark, regionPois, regionReferenceCount} from './regionLandmark.js';
+import {insightMode, regionSnapshot} from './priceInsights.js';
+import {PropertyPreview, usePropertyPreview} from './ideaPreview.jsx';
+
+/** Descriptions already typed this visit: the next hover shows them written. */
+const TYPED = new Set();
+/** The paragraphs start inking in once the box has opened (about its 520 ms transition). */
+const TYPE_LEAD = Math.ceil(520 / SOFT_MOTION.wordStep);
 
 const RegionMap = lazy(() => import('./RegionMap.jsx'));
-const FAN_SIZES = [86, 80, 98, 80, 86];
-/** Same colored dots as the map's points of interest, one per neighbourhood topic. */
-const DOT = {mobility: ['#2F6BFF', 'mobility'], safety: ['#16A34A', 'safety'], infrastructure: ['#9B4DFF', 'infra']};
 const asset = name => `/assets/price-insights/${name}`;
+/** Same colored dots as the map's points of interest, one per neighbourhood topic. */
+const DOT = {mobility: ['#2F6BFF', 'mobility'], safety: ['#16A34A', 'safety'], infra: ['#9B4DFF', 'infra']};
+
+/** Resident thumbnails from the Figma redesign (file "Rediseño del listado 2025", node 13349:4612), in a different order on each card. */
+const RATER_PHOTOS = [1, 2, 3, 4].map(n => `/assets/region/raters/rater-${n}.png`);
+const RATERS = {
+  mobility: [0, 1, 2, 3],
+  safety: [2, 0, 3, 1],
+  infra: [1, 3, 0, 2],
+};
 
 /** Results section from Figma 12900:13949 ("about the region"): the colonia's reading and its median, highest and lowest prices. */
-export function RegionInsights({search, onChange, onOpen, saved = [], onLike}) {
+export function RegionInsights({search, onChange, onOpen, onGuide, saved = [], onLike}) {
   const {language, money} = useLanguage();
   const pt = language === 'pt-BR', say = (br, es) => pt ? br : es;
   const current = normalizeSearch(search);
   const key = JSON.stringify([current.mode, current.areas, current.beds]);
   const snapshot = useMemo(() => regionSnapshot(search), [key]);
-  const photos = useMemo(() => regionPhotos(search, {limit: FAN_SIZES.length}), [key]);
+  const area0 = snapshot?.area;
+  const pois = useMemo(() => area0 ? regionPois(area0) : [], [area0]);
+  const [mapPadding, setMapPadding] = useState({top:40, bottom:40, right:40, left:40});
   const id = useId();
-  const [guideNote, setGuideNote] = useState(false);
   const previewApi = usePropertyPreview('region-property-preview');
+  // Entrance: the section fades and rises in once, the first time it scrolls into view (children stagger in CSS).
+  const root = useRef(null);
+  const [revealed, setRevealed] = useState(false);
+  useEffect(() => {
+    const node = root.current;
+    if (!node || revealed) return;
+    if (typeof IntersectionObserver === 'undefined') { setRevealed(true); return; }
+    const watch = new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) { setRevealed(true); watch.disconnect(); } }, {threshold: 0.12});
+    watch.observe(node);
+    return () => watch.disconnect();
+  }, [revealed, snapshot]);
+  // Paragraphs two and three ink in word by word, like Mora's text, the first time the card is hovered or focused for each place; later hovers show them already written.
+  const reduce = useReducedMotion();
+  const typeKey = `${area0}|${language}`;
+  const [typeOn, setTypeOn] = useState(false);
+  useEffect(() => { setTypeOn(false); }, [typeKey]);
+  // On a phone the card starts short (first paragraph only) and opens on tap; the desktop hover opening is untouched.
+  const [more, setMore] = useState(false);
+  const [guideNote, setGuideNote] = useState(false);
+  useEffect(() => { setMore(false); }, [typeKey]);
+  const startTyping = () => { if (reduce || TYPED.has(typeKey)) return; TYPED.add(typeKey); setTypeOn(true); };
+  const stopTyping = event => { if (!event.currentTarget.contains(event.relatedTarget) && !event.currentTarget.matches(':focus-within')) setTypeOn(false); };
   // The map loads once the card is near the screen.
   const mapSlot = useRef(null);
   const [mapNear, setMapNear] = useState(false);
@@ -37,53 +72,37 @@ export function RegionInsights({search, onChange, onOpen, saved = [], onLike}) {
     watch.observe(slot);
     return () => watch.disconnect();
   }, [mapNear, snapshot]);
-  // The main points of interest around the colonia: the nearest few of each key category.
-  const pois = useMemo(() => {
-    const center = neighborhoodCentroid({area: snapshot?.area});
-    if (!center) return [];
-    return ['metro', 'parque', 'escola', 'hospital', 'supermercado'].flatMap(categoria => {
-      const all = poisFor(null, [categoria]);
-      const inArea = all.filter(feature => feature.properties.areas?.includes(snapshot.area));
-      const pool = inArea.length ? inArea : nearbyPois(center, all, {radius: 2000, limit: 3});
-      const names = new Set();
-      return nearbyPois(center, pool, {radius: Infinity}).filter(feature => !names.has(feature.properties.name) && names.add(feature.properties.name)).slice(0, 2)
-        .map(feature => ({categoria, name: categoria === 'metro' ? `${say('Metrô', 'Metro')} ${feature.properties.name}` : feature.properties.name, coordinates: feature.geometry.coordinates}));
-    });
-  }, [snapshot?.area, language]); // eslint-disable-line react-hooks/exhaustive-deps
+  // On a wide card the colonia sits in the right half, clear of the glass panel; stacked on a phone it is centred.
+  useEffect(() => {
+    const slot = mapSlot.current;
+    if (!slot || typeof ResizeObserver === 'undefined') return;
+    const measure = () => {
+      const {width, height} = slot.getBoundingClientRect();
+      if (!width) return;
+      // The colonia keeps clear of the glass panel: on a narrower card the panel covers more of the map, so the left padding follows its real edge.
+      const glass = slot.parentElement?.querySelector('.region-glass');
+      const clear = glass && getComputedStyle(glass).position === 'absolute' ? Math.round(glass.getBoundingClientRect().right - slot.getBoundingClientRect().left + 24) : 0;
+      // Only a stacked card (the panel above the map, not over it) centres the colonia. A short map beside the panel, as on a smaller laptop, still keeps it clear.
+      const over = glass && getComputedStyle(glass).position === 'absolute';
+      // Stacked on a phone the panel lies across the bottom of the map: the colonia is framed in the free area above it.
+      const panel = over ? glass.getBoundingClientRect() : null;
+      const bottomPanel = panel && panel.width >= width * 0.8;
+      const next = bottomPanel ? {top:56, bottom:Math.round(slot.getBoundingClientRect().bottom - panel.top + 16), left:24, right:24} : !over ? {top:20, bottom:20, left:20, right:20} : {top:height <= 260 ? 24 : 40, bottom:height <= 260 ? 24 : 40, right:40, left:Math.min(Math.round(width * 0.7), Math.max(Math.round(width * 0.45), clear))};
+      setMapPadding(prev => prev.top === next.top && prev.left === next.left && prev.right === next.right && prev.bottom === next.bottom ? prev : next);
+    };
+    const watch = new ResizeObserver(measure);
+    watch.observe(slot); measure();
+    const glassEl = slot.parentElement?.querySelector('.region-glass');
+    if (glassEl) watch.observe(glassEl);
+    return () => watch.disconnect();
+  }, [snapshot]);
   if (!snapshot) return null;
 
   const {area, beds, median} = snapshot;
+  const referenceCount = regionReferenceCount(area);
   const vision = coloniaVision(area);
   const reading = vision?.copy.closed.map(part => textOf(part.text, language)).join('');
-  // Two paragraphs of different length (about 3 and 4 lines): the colonia's reading, split after its first sentence, each with a closing line.
-  const sentences = reading ? reading.split(/(?<=[.!?])\s+/).filter(Boolean) : [];
-  const paragraphs = [
-    [sentences[0], say('É uma colônia com ritmo próprio, onde quase tudo fica por perto.', 'Es una colonia con ritmo propio, donde casi todo queda cerca.')],
-    [sentences.slice(1).join(' '), say('Explore o guia do bairro para conhecer suas ruas.', 'Explora la guía del barrio para conocer sus calles.')],
-  ].map(parts => parts.filter(Boolean).join(' ')).filter(Boolean);
   const landmark = regionLandmark(area, language);
-    const nearby = vision?.nearby, neighbors = vision?.neighbors;
-  const destination = vision?.commute ? textOf(vision.commute.destination, language) : '';
-  const alcaldia = vision?.alcaldia || area;
-  // Simulated resident rating (0-5) derived from the colonia's own figures, not from real reviews.
-  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-  const grade = value => (Math.round(value * 10) / 10).toFixed(1).replace('.', pt ? ',' : '.');
-  const scores = vision ? {
-    mobility: clamp(5 - nearby.metroMin * .1 - Math.max(0, (vision.commute?.minutes || 0) - 20) * .01, 2.5, 5),
-    safety: clamp(1 + vision.feelSafe / 25, 1, 5),
-    infrastructure: clamp(3 + Math.min(2, nearby.schools * .15 + nearby.parks * .2 + nearby.cafes * .02), 3, 5),
-  } : {};
-  const infoCards = vision ? [
-    {id:'mobility', title:say('Mobilidade', 'Movilidad'), text:say(
-      `Quem mora aqui valoriza a mobilidade. O metrô fica a ${nearby.metroMin} min a pé${vision.commute ? ` e ${destination} a ${vision.commute.minutes} min` : ''}.`,
-      `Quienes viven aquí valoran la movilidad. El metro está a ${nearby.metroMin} min a pie${vision.commute ? ` y ${destination} a ${vision.commute.minutes} min` : ''}.`)},
-    {id:'safety', title:say('Segurança', 'Seguridad'), text:say(
-      `Quem mora aqui valoriza a segurança. Em ${alcaldia}, ${vision.feelSafe}% dos moradores se sente seguro.`,
-      `Quienes viven aquí valoran la seguridad. En ${alcaldia}, el ${vision.feelSafe}% de los vecinos se siente seguro.`)},
-    {id:'infrastructure', title:say('Infraestrutura', 'Infraestructura'), text:say(
-      `Quem mora aqui valoriza a infraestrutura, com ${nearby.schools} escolas, ${nearby.parks} parques e ${nearby.cafes} cafés por perto.`,
-      `Quienes viven aquí valoran la infraestructura, con ${nearby.schools} escuelas, ${nearby.parks} parques y ${nearby.cafes} cafés cerca.`)},
-  ].map(card => ({...card, score: grade(scores[card.id])})) : [];
   const house = ['house', 'condominium'].includes(current.propertyType);
   const noun = house ? 'casas' : say('apartamentos', 'departamentos');
   const scope = beds ? say(`${noun} de ${beds}+ quartos em ${area}`, `${noun} de ${beds}+ recámaras en ${area}`) : say(`${noun} em ${area}`, `${noun} en ${area}`);
@@ -95,55 +114,81 @@ export function RegionInsights({search, onChange, onOpen, saved = [], onLike}) {
   }
 
   const actionNoun = noun.charAt(0).toUpperCase() + noun.slice(1);
-  const cardClick = action => event => { if (!event.target.closest('button, a, .region-map-bg')) action(); };
+  const action = `${actionNoun} ${operation} ${say('até', 'hasta')} ${money(median)} ${say('em', 'en')} ${area}`;
+  const [lead, ...rest] = (reading || '').split('. ');
+  const second = rest.join('. ');
+  const guideHint = say(' Explore o guia do bairro para conhecer as ruas.', ' Explora la guía del barrio para conocer sus calles.');
+  const nearby = vision?.nearby;
+  const band = vision?.safetyBand;
+  // Simulated resident scores (1-5), derived from the colonia's own figures; not real survey data.
+  const grade = value => Math.min(5, Math.max(1, Math.round(value * 10) / 10));
+  const score = vision ? {
+    mobility: grade(4.9 - nearby.metroMin * 0.08 - Math.max(0, vision.commute.minutes - 20) * 0.01),
+    safety: grade(1 + 4 * vision.feelSafe / 100),
+    infra: grade(3 + (nearby.schools + nearby.parks + nearby.cafes) / 20),
+  } : {};
+  const cards = vision ? [
+    {key:'mobility', title:say('Mobilidade', 'Movilidad'), text:say(
+      `Metrô a ${nearby.metroMin} min a pé e ${textOf(vision.commute.destination, language)} a ${vision.commute.minutes} min.`,
+      `Metro a ${nearby.metroMin} min a pie y ${textOf(vision.commute.destination, language)} a ${vision.commute.minutes} min.`)},
+    {key:'safety', title:say('Segurança', 'Seguridad'), text:say(
+      `${vision.feelSafe}% dos vizinhos se sentem seguros.`,
+      `El ${vision.feelSafe}% de los vecinos se siente seguro.`)},
+    {key:'infra', title:say('Infraestrutura', 'Infraestructura'), text:say(
+      `${nearby.schools} escolas, ${nearby.parks} parques e ${nearby.cafes} cafés por perto.`,
+      `${nearby.schools} escuelas, ${nearby.parks} parques y ${nearby.cafes} cafés cerca.`)},
+  ] : [];
 
-  return <section className="region-insights" aria-label={`Sobre ${area}`}><PropertyPreview api={previewApi} saved={saved} onLike={onLike} onOpen={onOpen}/><div className="region-grid">
-    <article className="region-card region-about" style={{'--tone': '#F5641E'}} aria-labelledby={`${id}-about`} onClick={cardClick(() => setGuideNote(true))}>
-      <div className="region-about-body">
-        <div className="region-fan">
-          {photos.map((home, index) => <button type="button" key={home.id} className="region-fan-photo" data-index={index} style={{'--size':FAN_SIZES[index], '--i':index}}
-            aria-label={say(`Prévia de ${home.title}`, `Vista previa de ${home.title}`)} {...previewPhotoProps(home, previewApi)}>
-            <img src={home.image} alt="" loading="lazy"/>
-          </button>)}
+  return <section ref={root} className="region-insights" data-revealed={revealed || undefined} aria-label={`Sobre ${area}`}><PropertyPreview api={previewApi} saved={saved} onLike={onLike} onOpen={onOpen}/><div className="region-layout">
+    <article tabIndex={0} data-more={more || undefined} onClick={event => { if (!event.target.closest('button')) setMore(value => !value); }} onMouseEnter={startTyping} onFocus={startTyping} onMouseLeave={stopTyping} onBlur={stopTyping} className="region-card region-about" style={{'--tone': '#F5641E'}} aria-labelledby={`${id}-about`}>
+      <div className="region-about-photo" aria-hidden="true"><img src="/assets/region/about-balcony.webp" alt="" loading="lazy" decoding="async"/></div>
+      <div className="region-about-glass">
+        <div className="region-about-head">
+          <h2 id={`${id}-about`}>{say(`Assim se vive em ${area}`, `Así se vive en ${area}`)}</h2>
+          <span className="region-tag">{referenceCount} {say('imóveis', 'inmuebles')}</span>
         </div>
-        <div className="region-copy">
-          <div className="region-title">
-            <h2 id={`${id}-about`}>{say(`Assim se vive em ${area}`, `Así se vive en ${area}`)}</h2>
-            <span className="region-tag">{referenceTotal(area)} {say('imóveis', 'inmuebles')}</span>
-          </div>
-          {paragraphs.map((text, index) => <p key={index} className="region-reading">{text}</p>)}
-        </div>
-      </div>
-      <div className="region-guide">
-        <button type="button" className="btn-secondary" onClick={() => setGuideNote(true)}>{say('Mostrar guia do bairro', 'Mostrar guía del barrio')}</button>
-        <p className="region-guide-note" role="status">{guideNote ? say('Disponível fora deste protótipo.', 'Disponible fuera de este prototipo.') : ''}</p>
-      </div>
-    </article>
-
-    <article className="region-card region-median" aria-labelledby={`${id}-median`} onClick={cardClick(() => applySearch({budget:median, minBudget:0}))}>
-      <div ref={mapSlot} className="region-map-bg">
-        {mapNear && <Suspense fallback={null}><RegionMap area={area} language={language} side="right" interactive pois={pois}/></Suspense>}
-        <span className="region-quality">{landmark}</span>
-      </div>
-      <div className="region-glass region-median-panel">
-        <strong className="region-figure">{money(median)}</strong>
-        <span className="region-muted" id={`${id}-median`}>{say(`Valor médio de ${scope}`, `Valor medio de ${scope}`)}</span>
-        <button type="button" className="region-link" onClick={() => applySearch({budget:median, minBudget:0})}>
-          <span className="region-link-label">{actionNoun} {operation} {say('até', 'hasta')}</span>
-          <span className="region-link-value">{money(median)} {say('em', 'en')} {area}<img src={asset('chevron-down.svg')} width="16" height="16" alt=""/></span>
+        <button type="button" className="icon-btn icon-btn--solid region-about-toggle" aria-expanded={more} aria-label={more ? say('Mostrar menos', 'Mostrar menos') : say('Mostrar mais', 'Mostrar más')} onClick={event => { event.stopPropagation(); setMore(value => !value); }}>
+          <img src="/assets/price-insights/arrow-up.svg" width="16" height="16" alt="" style={{rotate: more ? '135deg' : '-45deg'}}/>
         </button>
+        <div className="region-copy region-about-text">
+          <p className="region-about-p">{lead ? `${lead}.` : guideHint.trim()}</p>
+          {(second || lead) && <MoraWords key={`${typeKey}|2`} className="region-about-p" animate={typeOn} offset={TYPE_LEAD} text={second ? `${second}${second.endsWith('.') ? '' : '.'}` : guideHint.trim()}/>}
+          {second && <MoraWords key={`${typeKey}|3`} className="region-about-p" animate={typeOn} offset={TYPE_LEAD + wordCount(second)} text={guideHint.trim()}/>}
+        </div>
+        <div className="region-guide-slot"><div className="region-guide-slot-in">
+          <button type="button" className="btn-secondary region-guide" onClick={onGuide || (() => setGuideNote(true))}>{say('Mostrar guia do bairro', 'Mostrar guía del barrio')}</button>
+          <p className="region-guide-note" role="status">{guideNote ? say('Disponível fora deste protótipo.', 'Disponible fuera de este prototipo.') : ''}</p>
+        </div></div>
       </div>
     </article>
-
-    {infoCards.map(card => <article key={card.id} className={`region-card region-info region-${card.id}`} style={{'--tone': DOT[card.id][0]}} aria-labelledby={`${id}-${card.id}`}>
-      <div className="region-tile-panel">
-        <div className="region-desc-head">
-          <h3 id={`${id}-${card.id}`} className="region-info-title">{card.title}</h3>
-          <span className="region-dot" aria-hidden="true" style={{'--poi-color': DOT[card.id][0], '--poi-icon': `url("/assets/region/${DOT[card.id][1]}.svg")`}}><span className="region-dot-glyph"/></span>
-        </div>
-        <p className="region-score"><strong>{card.score}</strong><span> /5</span></p>
-        <p className="region-info-text">{card.text}</p>
+    <article className="region-card region-featured" aria-labelledby={`${id}-median`}>
+      <div ref={mapSlot} className="region-map-bg">
+        {mapNear && <Suspense fallback={null}><RegionMap area={area} language={language} interactive pois={pois} padding={mapPadding}/></Suspense>}
       </div>
+      <div className="region-glass">
+        <h3 className="region-featured-price">{money(median)}</h3>
+        <div className="region-copy">
+          <p id={`${id}-median`}>{say(`Valor médio de ${scope}`, `Valor medio de ${scope}`)}</p>
+        </div>
+        <div className="region-glass-link">
+          <p>{actionNoun} {operation} {say('até', 'hasta')}</p>
+          <button type="button" className="region-link" onClick={() => applySearch({budget:median, minBudget:0})}>
+            {money(median)} {say('em', 'en')} {area}
+            <img src={asset('chevron-down.svg')} width="16" height="16" alt=""/>
+          </button>
+        </div>
+      </div>
+      <span className="region-quality">{landmark}</span>
+    </article>
+    <div className="region-reads" role="group" tabIndex={0} aria-label={say('Notas da região', 'Calificaciones de la zona')}>
+    {cards.map(card => <article key={card.key} className="region-card region-desc" style={{'--tone': DOT[card.key][0]}}>
+      <div className="region-desc-head">
+        <h3>{card.title}</h3>
+        <span className="region-raters" aria-hidden="true">{RATERS[card.key].map(index => <img key={index} className="region-rater" src={RATER_PHOTOS[index]} alt="" width="28" height="28" loading="lazy" decoding="async"/>)}</span>
+      </div>
+      <p className="region-score" aria-label={say(`Nota ${score[card.key].toLocaleString('pt-BR')} de 5`, `Nota ${score[card.key].toLocaleString('es-MX')} de 5`)}><strong>{score[card.key].toLocaleString(pt ? 'pt-BR' : 'es-MX', {minimumFractionDigits:1})}</strong><span aria-hidden="true">/5</span></p>
+      <p>{card.text}</p>
     </article>)}
+    </div>
   </div></section>;
 }

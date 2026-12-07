@@ -3,8 +3,15 @@ import {useLanguage} from './i18n';
 import {normalizeSearch} from './journey';
 import {searchFaq} from './searchFaq.js';
 
-/** Wide screens fit a fifth card. */
+/** From 1200px a fifth card fits. */
 const WIDE = '(min-width:1200px)';
+
+/** Lifestyle photos supplied by the product team (public/assets/search-faq), cropped to 4:5 and compressed. */
+const PHOTOS = new Set(['notary', 'guarantee', 'credit', 'maintenance', 'living']);
+/** Cover tone per question: colour, photo cut-out shape and arc placement live in search-faq.css under [data-tone]. */
+const TONES = {notary: 'orange', guarantee: 'peach', credit: 'sky', maintenance: 'lilac', living: 'amber'};
+const tone = id => TONES[id] || 'orange';
+const photo = id => `/assets/search-faq/${PHOTOS.has(id) ? id : 'notary'}.jpg`;
 
 const FAN = {
   '0': {x: 0, rot: 0, s: 1, z: 5},
@@ -91,11 +98,11 @@ export function SearchFaq({search}) {
     <div className="search-faq-head">
       <div className="search-faq-heading">
         <h2 id={titleId}>{buying
-          ? say(`Perguntas frequentes sobre comprar em ${area}`, `Preguntas frecuentes sobre cómo es comprar en ${area}`)
-          : say(`Perguntas frequentes sobre alugar em ${area}`, `Preguntas frecuentes sobre cómo es rentar en ${area}`)}</h2>
-        <p>{say('Toque uma carta para ver a resposta completa. Os valores são referência e não mudam sua busca.', 'Toca una carta para ver la respuesta completa. Las cifras son referencia y no cambian tu búsqueda.')}</p>
+          ? say(`Perguntas frequentes sobre comprar em ${area}`, `Preguntas frecuentes sobre comprar en ${area}`)
+          : say(`Perguntas frequentes sobre alugar em ${area}`, `Preguntas frecuentes sobre rentar en ${area}`)}</h2>
+        <p>{say('Toque uma carta para ver a resposta. Valores de referência.', 'Toca una carta para ver la respuesta. Cifras de referencia.')}</p>
       </div>
-      <button type="button" className="search-faq-cta is-before" onClick={() => {const next = (active + 1) % cards.length; setActive(next); setFlipped(deck ? new Set() : new Set([cards[next].id]));}}>
+      <button type="button" className="search-faq-cta is-head" onClick={() => {const next = (active + 1) % cards.length; setActive(next); setFlipped(deck ? new Set() : new Set([cards[next].id]));}}>
         {say('Todas as perguntas', 'Todas las preguntas')}
         <img src="/assets/price-insights/arrow-forward.svg" width="16" height="16" alt=""/>
       </button>
@@ -110,17 +117,18 @@ export function SearchFaq({search}) {
             aria-label={open ? say(`Voltar: ${card.question}`, `Volver: ${card.question}`) : card.question}
             onClick={() => onCardClick(card.id, index)}>
             <span className="search-faq-inner">
-              <span className="search-faq-face" aria-hidden={open || undefined}>
+              <span className="search-faq-face has-photo" data-tone={tone(card.id)} aria-hidden={open || undefined}>
+                <img className="search-faq-photo" src={photo(card.id)} alt="" loading="lazy" draggable="false"/>
+                <svg className="search-faq-art" viewBox="0 0 240 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+                  <path className="is-a" d="M-20 250 C 40 170, 150 170, 200 250"/>
+                  <path className="is-b" d="M150 20 C 230 40, 260 120, 215 175"/>
+                </svg>
                 <span className="search-faq-copy">
                   <span className="search-faq-question">{card.question}</span>
-                  <span className="search-faq-teaser">{card.teaser}</span>
-                </span>
-                <span className="search-faq-actions">
-                  <span className="search-faq-link">{say('Ver detalhes', 'Ver detalles')}</span>
-                  <span className="search-faq-go"><img src="/assets/price-insights/arrow-up.svg" width="20" height="20" alt=""/></span>
+                  <span className="search-faq-go icon-btn icon-btn--solid"><img src="/assets/price-insights/arrow-up.svg" width="16" height="16" alt=""/></span>
                 </span>
               </span>
-              <span className="search-faq-face search-faq-back" aria-hidden={!open || undefined}>
+              <span className="search-faq-face search-faq-back" data-tone={tone(card.id)} aria-hidden={!open || undefined}>
                 <span className="search-faq-copy">
                   <span className="search-faq-question">{card.question}</span>
                   <span className="search-faq-answer">{card.answer}</span>
@@ -128,7 +136,7 @@ export function SearchFaq({search}) {
                 </span>
                 <span className="search-faq-actions">
                   <span className="search-faq-link">{say('Voltar', 'Volver')}</span>
-                  <span className="search-faq-go is-back"><img src="/assets/price-insights/arrow-up.svg" width="20" height="20" alt=""/></span>
+                  <span className="search-faq-go is-back icon-btn icon-btn--solid"><img src="/assets/price-insights/arrow-up.svg" width="16" height="16" alt=""/></span>
                 </span>
               </span>
             </span>
@@ -137,7 +145,7 @@ export function SearchFaq({search}) {
       })}
     </div>
     {deck && <p className="search-faq-count" aria-live="polite">{say(`Pergunta ${active + 1} de ${cards.length}. Deslize para trocar.`, `Pregunta ${active + 1} de ${cards.length}. Desliza para cambiar.`)}</p>}
-    <button type="button" className="search-faq-cta is-after" onClick={() => {const next = (active + 1) % cards.length; setActive(next); setFlipped(deck ? new Set() : new Set([cards[next].id]));}}>
+    <button type="button" className="search-faq-cta is-foot" onClick={() => {const next = (active + 1) % cards.length; setActive(next); setFlipped(deck ? new Set() : new Set([cards[next].id]));}}>
         {say('Todas as perguntas', 'Todas las preguntas')}
         <img src="/assets/price-insights/arrow-forward.svg" width="16" height="16" alt=""/>
       </button>

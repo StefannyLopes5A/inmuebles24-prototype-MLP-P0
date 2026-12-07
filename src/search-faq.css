@@ -1,0 +1,102 @@
+/* Results FAQ (SearchFaq.jsx). Loaded after mobile-results.css so the phone rules at the end keep winning. */
+/* Search FAQ, Figma 12908:21304. Cards grow on hover and flip to the answer; under 700px they fan into a swipeable deck. */
+.search-faq{container-type:inline-size;display:flex;flex-direction:column;gap:40px;padding:var(--results-section-pad) var(--home-page-gutter)}
+.search-faq-head{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:56px}
+.search-faq-heading{display:flex;flex-direction:column;gap:4px;min-width:0}
+.search-faq-heading h2{margin:0;font-size:24px;line-height:1.2;font-weight:600;letter-spacing:.07px;color:#111;text-wrap:balance}
+.search-faq-heading p{margin:0;font-size:16px;line-height:22.4px;letter-spacing:-.3125px;color:#727272}
+.search-faq-cta{flex:none;display:block;min-height:56px;padding:14px 0;border:0;background:none;font:inherit;font-size:15px;line-height:1.6;font-weight:600;color:#000;text-align:left;cursor:pointer}
+.search-faq-cta img{display:inline-block;margin-left:12px;vertical-align:-3px;transition:transform 200ms var(--flow-motion,ease)}
+.search-faq-cta:hover img{transform:translateX(3px)}
+.search-faq-stage{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+@media(min-width:1200px){.search-faq:not(.is-deck) .search-faq-stage{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.search-faq-slot{height:380px;min-width:0}
+.search-faq-card{position:relative;display:block;width:100%;height:100%;padding:0;border:0;background:none;perspective:1200px;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:margin 200ms var(--flow-motion,ease),width 200ms var(--flow-motion,ease),height 200ms var(--flow-motion,ease)}
+/* Cresce em tamanho real (não por scale), para o texto continuar nítido no hover. */
+.search-faq-card:hover{margin:-7px -6px;width:calc(100% + 12px);height:calc(100% + 14px)}
+.search-faq-card:focus-visible{outline:2px solid #222;outline-offset:4px;border-radius:28px}
+.search-faq-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 680ms cubic-bezier(.45,.05,.2,1)}
+.search-faq-card.is-flipped .search-faq-inner{transform:rotateY(180deg)}
+.search-faq-face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:24px;border:1px solid transparent;border-radius:24px;background:linear-gradient(100deg,#f7f8ff 0%,#fbfafc 50%,#fff8f3 100%) padding-box,var(--mora-gradient) border-box;box-shadow:inset 0 1px 0 #ffffffe6,0 4px 16px #334d9914;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.search-faq-back{transform:rotateY(180deg)}
+.search-faq-face.has-photo{position:absolute;isolation:isolate;overflow:hidden;justify-content:flex-end;gap:12px;padding:12px;border:0;background:var(--bg);color:var(--ink);--bg:radial-gradient(120% 70% at 15% 0%,#fffaf5 0%,#ffffff00 70%),linear-gradient(170deg,#fff8f3 0%,#fff3ec 55%,#feece1 100%);--a:#ffe3cf;--ink:#111;--cut:inset(16px 16px 22% 16px round 999px 999px 24px 24px)}
+.search-faq-back{--bg:radial-gradient(120% 70% at 15% 0%,#fffaf5 0%,#ffffff00 70%),linear-gradient(170deg,#fff8f3 0%,#fff3ec 55%,#feece1 100%);--ink:#111}
+.search-faq-back[data-tone]{border:0;background:var(--bg);color:var(--ink);box-shadow:none}
+.search-faq-back[data-tone] :is(.search-faq-question,.search-faq-answer,.search-faq-note,.search-faq-link){color:var(--ink)}
+.search-faq-back[data-tone] .search-faq-note{opacity:.8}
+/* Back: flat fill, the lightest stop of the front gradient */
+.search-faq-back[data-tone]{background:var(--solid,#ffeadb)}
+.search-faq-back[data-tone=peach]{--solid:#ffeeea}
+.search-faq-back[data-tone=sky]{--solid:#f1fafd}
+.search-faq-back[data-tone=lilac]{--solid:#f6efff}
+.search-faq-back[data-tone=amber]{--solid:#fff5e0}
+.search-faq-face[data-tone=peach],.search-faq-back[data-tone=peach]{--bg:radial-gradient(120% 70% at 15% 0%,#fffafa 0%,#ffffff00 70%),linear-gradient(170deg,#fffaf8 0%,#fff4f1 55%,#fdeae6 100%);--a:#bfe3ee;--ink:#111;--cut:inset(0 0 22% 0 round 0 0 0 130px)}
+.search-faq-face[data-tone=sky],.search-faq-back[data-tone=sky]{--bg:radial-gradient(120% 70% at 15% 0%,#ffffff 0%,#ffffff00 70%),linear-gradient(170deg,#fbfeff 0%,#f3fafc 55%,#e8f6fa 100%);--a:#fbe3d3;--ink:#111;--cut:inset(18px 18px 22% 18px round 999px)}
+.search-faq-face[data-tone=lilac],.search-faq-back[data-tone=lilac]{--bg:radial-gradient(120% 70% at 15% 0%,#ffffff 0%,#ffffff00 70%),linear-gradient(170deg,#fdfaff 0%,#f9f5fe 55%,#f1e8fb 100%);--a:#ffd9bd;--ink:#111;--cut:inset(0 0 22% 0 round 0 0 130px 0)}
+.search-faq-face[data-tone=amber],.search-faq-back[data-tone=amber]{--bg:radial-gradient(120% 70% at 15% 0%,#fffaf0 0%,#ffffff00 70%),linear-gradient(170deg,#fffcf6 0%,#fff8ea 55%,#fef1d9 100%);--a:#dcc4f5;--ink:#111;--pos:50% 0;--cut:inset(0 0 22% 0 round 0 0 130px 130px)}
+.search-faq-photo{position:absolute;inset:0;z-index:-2;display:block;width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%);-webkit-mask-image:linear-gradient(180deg,#000 60%,#0000 78%);mask-image:linear-gradient(180deg,#000 60%,#0000 78%);transition:transform 480ms var(--flow-motion,ease)}
+.search-faq-art{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none;fill:none;stroke-linecap:round;stroke-width:30}
+.search-faq-art path{filter:blur(6px)}
+.search-faq-art .is-a{stroke:var(--a);opacity:.45}
+.search-faq-art .is-b{stroke:#fff;opacity:.5}
+.search-faq-face.has-photo .search-faq-copy{flex:0 1 auto;gap:8px;overflow:hidden;padding:14px 16px;border:1px solid #ffffff99;border-radius:20px;background:linear-gradient(135deg,#ffffff8c,#ffffff59);box-shadow:inset 0 1px 0 #fffc,0 8px 24px #00000014;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.search-faq-face.has-photo .search-faq-copy{flex-direction:row;align-items:flex-start;justify-content:space-between;gap:12px;min-height:136px;overflow:visible}
+/* A seta fica no canto, fora do fluxo: a pergunta usa a largura toda do vidro e quebra em duas linhas. */
+.search-faq-face.has-photo .search-faq-copy{position:relative}
+.search-faq-face.has-photo .search-faq-copy .search-faq-go{position:absolute;right:16px;bottom:14px;margin:0}
+.search-faq-face.has-photo .search-faq-question{font-size:17px;line-height:22px;color:var(--ink);display:block;overflow:visible;text-wrap:balance}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active){.search-faq-face.has-photo .search-faq-copy{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
+.search-faq-face.has-photo .search-faq-teaser{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;line-height:20px;color:var(--ink);opacity:.8}
+.search-faq-face.has-photo .search-faq-actions{align-items:center}
+.search-faq-face.has-photo .search-faq-link{height:40px;color:var(--ink)}
+@media(hover:hover) and (pointer:fine){.search-faq-card:hover .search-faq-photo{transform:scale(1.04)}}
+
+.search-faq-copy{display:flex;flex-direction:column;gap:16px;min-height:0;overflow:auto}
+.search-faq-question{font-size:17px;line-height:normal;font-weight:600;color:#000;text-wrap:balance}
+.search-faq-teaser,.search-faq-answer{font-size:14px;line-height:24px;color:#000}
+.search-faq-note{font-size:13px;line-height:18px;color:#6a6a6a}
+.search-faq-actions{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;width:100%}
+.search-faq-link{display:inline-flex;align-items:center;gap:4px;height:48px;font-size:14px;line-height:24px;font-weight:600;color:#000;white-space:nowrap}
+.search-faq-link img{width:16px;height:16px}
+.search-faq-actions .search-faq-go{margin-left:auto}
+.search-faq-go.icon-btn.icon-btn--solid{background:#ffffffeb}
+@media(hover:hover) and (pointer:fine){.search-faq-card:hover .search-faq-go.icon-btn.icon-btn--solid{background:#fff}}
+.search-faq-go img{transform:rotate(-45deg)}
+.search-faq-go.is-back img{transform:rotate(135deg)}
+.search-faq-card:hover .search-faq-go{transform:scale(1.08)}
+.search-faq-count{margin:-16px 0 0;font-size:13px;line-height:18px;color:#727272;text-align:center}
+.search-faq.is-deck .search-faq-stage{position:relative;display:block;height:420px;touch-action:pan-y}
+.search-faq.is-deck .search-faq-slot{position:absolute;top:8px;left:50%;width:min(300px,78cqw);height:380px;transform:translateX(calc(-50% + var(--x))) rotate(var(--rot)) scale(var(--s));z-index:var(--z);transition:transform 520ms cubic-bezier(.2,.7,.2,1)}
+.search-faq.is-deck .search-faq-slot:not([data-front]){opacity:.96}
+.search-faq.is-deck .search-faq-card:hover{margin:0;width:100%;height:100%}
+.search-faq.is-deck .search-faq-slot[data-front] .search-faq-card:hover{margin:-7px -6px;width:calc(100% + 12px);height:calc(100% + 14px)}
+@container (max-width:1100px){
+  .search-faq:not(.is-deck) .search-faq-stage{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container (max-width:700px){.search-faq-head{flex-direction:column;align-items:flex-start;gap:8px}}
+@media(prefers-reduced-motion:reduce){.search-faq-card,.search-faq-inner,.search-faq-slot,.search-faq-cta img,.search-faq-photo{transition:none}.search-faq-card:hover{margin:0;width:100%;height:100%}}
+@media(forced-colors:active){.search-faq-face{border:2px solid CanvasText;background:Canvas}.search-faq-go{border-color:CanvasText;background:Canvas}}
+
+/* Perguntas frequentes: no desktop título e subtítulo ficam à esquerda e o botão "Todas las preguntas" à direita; no celular o cabeçalho é centralizado. */
+@container (max-width:700px){
+  .search-faq-head{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}.search-faq-heading{align-items:center}
+}
+
+/* Phone */
+/* FAQ: "Todas las preguntas" follows the cards on a phone instead of sitting in the heading. */
+.search-faq-cta.is-foot{display:none}
+@media(max-width:700px){
+  .search-faq-cta.is-head{display:none}
+  .search-faq-cta.is-foot{display:inline-flex;align-items:center;gap:8px;margin:20px var(--home-page-gutter,24px) 0}
+}
+
+/* FAQ link: centered and tucked under the question counter. */
+@media(max-width:700px){
+  html body .search-faq-cta.is-foot{align-self:center;justify-content:center;margin:-4px 0 0;min-height:48px;padding:12px 24px;border:0;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px #000;font-size:14px;line-height:1.3;text-align:center}
+  html body .search-faq-cta.is-foot:active{background:#f5f5f5}
+  html body .search-faq-cta.is-foot:focus-visible{outline:2px solid #111;outline-offset:3px}
+  html body .search-faq-count{margin:0;text-align:center}
+}
+
+/* Fotos ocupam a carta toda, sem recorte em forma; só o esmaecer da base para o degradê claro. */
+.search-faq-art{display:none}

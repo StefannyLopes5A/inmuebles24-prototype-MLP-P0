@@ -29,9 +29,9 @@ export function CatalogFooter() {
     <div className="catalog-footer-top">
       <div className="catalog-explore">
         <strong>{t('Para explorar más')}</strong>
-        <div className="catalog-pills">
-          {EXPLORE.map(([label, hint]) => <button type="button" key={label}><strong>{t(label)}</strong><span>{t(hint)}</span></button>)}
-        </div>
+        <ul className="catalog-explore-links">
+          {EXPLORE.map(([label, sub]) => <li key={label}><button type="button"><strong>{t(label)}</strong><span>{t(sub)}</span></button></li>)}
+        </ul>
       </div>
       <div className="catalog-social">
         {SOCIAL.map(([name, label]) => <button type="button" key={name} aria-label={label}><img src={`/assets/footer/social-${name}.svg`} alt="" width="40" height="40"/></button>)}

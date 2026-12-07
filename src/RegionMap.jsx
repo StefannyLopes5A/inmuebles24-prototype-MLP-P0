@@ -6,7 +6,7 @@ import {Protocol} from 'pmtiles';
 import {buildMapStyle} from './mapStyle';
 import {boundsCenter, featureBounds, placeFeature} from './coloniaPolygons.js';
 import {neighborhoodCentroid} from './mapLocations.js';
-import {POI_CATEGORY, poiIconUrl} from './poiCategories.js';
+import {POI_CATEGORY, poiIconUrl, poiLabel} from './poiCategories.js';
 
 let protocolReady = false;
 function ensureProtocol() {
@@ -16,50 +16,70 @@ function ensureProtocol() {
   protocolReady = true;
 }
 
-/** A still map of one colonia (`side="right"` keeps the outline in the right half of a wide map, clear of a panel on the left): its outline over the city, drawn like the results map's focus (soft grey fill, thin dark line). */
-export default function RegionMap({area, language, side, interactive = false, pois = []}) {
-  const host = useRef(null);
+/** A still map of one colonia: its outline over the city, drawn like the results map's focus (soft grey fill, thin dark line). */
+export default function RegionMap({area, language, interactive = false, pois = [], padding = 28}) {
+  const host = useRef(null), mapRef = useRef(null), areaRef = useRef(null);
   useEffect(() => {
     ensureProtocol();
     const feature = placeFeature(area);
     const bounds = featureBounds(feature);
     const center = boundsCenter(bounds) || neighborhoodCentroid({area}) || [-99.1332, 19.4326];
+    areaRef.current = center;
     const map = new maplibregl.Map({
       container: host.current, style: buildMapStyle({lang: language}), center, zoom: 13.4, minZoom: 10, maxZoom: 17,
-      interactive, cooperativeGestures: interactive, attributionControl: false, dragRotate: false, pitchWithRotate: false, renderWorldCopies: false,
+      interactive, cooperativeGestures: false, attributionControl: false, dragRotate: false, pitchWithRotate: false, renderWorldCopies: false,
     });
-    if (interactive) map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'top-right');
-    for (const poi of pois) {
-      const category = POI_CATEGORY[poi.categoria];
-      if (!category || !poi.coordinates) continue;
-      const pin = document.createElement('div');
-      pin.className = 'region-poi';
-      pin.setAttribute('role', 'img');
-      pin.setAttribute('aria-label', poi.name);
-      pin.dataset.name = poi.name;
-      pin.style.setProperty('--poi', category.color);
-      const icon = document.createElement('img');
-      icon.src = poiIconUrl(poi.categoria); icon.alt = ''; icon.width = 16; icon.height = 16;
-      if (category.ink === '#FFFFFF') icon.style.filter = 'brightness(0) invert(1)';
-      pin.append(icon);
-      new maplibregl.Marker({element: pin}).setLngLat(poi.coordinates).addTo(map);
-    }
+    mapRef.current = map;
+    // The pins wait for the first fully drawn frame (tiles included), so they never show before the map; a timeout covers slow tiles.
+    const hostEl = host.current;
+    delete hostEl.dataset.ready;
+    const ready = () => { hostEl.dataset.ready = 'true'; };
+    map.once('idle', ready);
+    const readyTimer = setTimeout(ready, 4000);
     map.on('load', () => {
       map.resize();
       if (feature) {
         map.addSource('region', {type: 'geojson', data: feature});
         map.addLayer({id: 'region-fill', type: 'fill', source: 'region', paint: {'fill-color': '#111', 'fill-opacity': 0.07}});
         map.addLayer({id: 'region-line', type: 'line', source: 'region', paint: {'line-color': '#111', 'line-width': 1.6, 'line-opacity': 0.85}});
-        if (bounds) {
-          const width = host.current?.clientWidth || 0;
-          const padding = side === 'right' && width >= 640 ? {top: 24, bottom: 24, right: 24, left: Math.round(Math.min(368, width * 0.55))} : 28;
-          map.fitBounds(bounds, {padding, duration: 0, maxZoom: 15.5});
-        }
+        if (bounds) map.fitBounds(bounds, {padding, duration: 0, maxZoom: 15.5});
       }
     });
-    return () => map.remove();
-  }, [area, language, side, interactive, pois]);
-  return interactive
-    ? <div ref={host} className="region-map" role="group" aria-label={area}/>
-    : <div ref={host} className="region-map" aria-hidden="true"/>;
+    const markers = [];
+    if (interactive) {
+      // Ctrl + wheel zooms; a plain wheel keeps scrolling the page.
+      map.scrollZoom.disable();
+      const wheel = event => { if (event.ctrlKey || event.metaKey) { event.preventDefault(); map.scrollZoom.enable(); } else map.scrollZoom.disable(); };
+      host.current.addEventListener('wheel', wheel, {passive: false});
+      for (const [index, poi] of pois.entries()) {
+        const category = POI_CATEGORY[poi.categoria];
+        const el = document.createElement('div');
+        el.className = 'region-poi';
+        el.style.setProperty('--poi', category.color);
+        el.style.setProperty('--i', index);
+        el.style.setProperty('--ink-filter', category.ink === '#FFFFFF' ? 'invert(1)' : 'none');
+        el.tabIndex = 0;
+        el.setAttribute('role', 'img');
+        el.setAttribute('aria-label', `${poiLabel(poi.categoria, language)}: ${poi.name}`);
+        el.innerHTML = `<span class="region-poi-pin"><img src="${poiIconUrl(poi.categoria)}" alt="" width="16" height="16"/></span><span class="region-poi-name"></span>`;
+        el.querySelector('.region-poi-name').textContent = poi.name;
+        markers.push(new maplibregl.Marker({element: el}).setLngLat(poi.coordinates).addTo(map));
+      }
+      return () => { clearTimeout(readyTimer); hostEl.removeEventListener('wheel', wheel); markers.forEach(marker => marker.remove()); map.remove(); };
+    }
+    return () => { clearTimeout(readyTimer); map.remove(); };
+  }, [area, language, interactive, pois, padding]);
+  // Zoom around the area itself, so the outline stays where it is (to the right of the price box) instead of drifting toward the map's centre.
+  const zoom = delta => {
+    const map = mapRef.current;
+    if (!map) return;
+    map.easeTo({zoom: Math.min(map.getMaxZoom(), Math.max(map.getMinZoom(), map.getZoom() + delta)), around: areaRef.current || undefined, duration: 350});
+  };
+  return <>
+    <div ref={host} className="region-map" aria-hidden={interactive ? undefined : 'true'}/>
+    {interactive && <div className="region-zoom">
+      <button type="button" aria-label={language === 'pt-BR' ? 'Aproximar' : 'Acercar'} onClick={() => zoom(1)}>+</button>
+      <button type="button" aria-label={language === 'pt-BR' ? 'Afastar' : 'Alejar'} onClick={() => zoom(-1)}>−</button>
+    </div>}
+  </>;
 }

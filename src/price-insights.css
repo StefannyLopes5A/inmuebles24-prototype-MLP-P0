@@ -15,7 +15,7 @@
 .price-insights-show{align-self:center;margin-top:auto;min-width:min(260px,100%);min-height:48px}
 .price-insights-fields{display:flex;justify-content:space-between;gap:16px}
 .price-insights-fields label{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;line-height:normal;font-weight:600;color:#5a5a66}
-.price-insights-fields input{width:min(144px,100%);height:48px;box-sizing:border-box;padding:0 12px;border:1px solid #e5e5e5;border-radius:20px;background:#fff;font:inherit;font-size:16px;font-weight:600;color:#121212;text-align:center}
+.price-insights-fields input{width:min(144px,100%);height:56px;box-sizing:border-box;padding:0 12px;border:1px solid #e5e5e5;border-radius:20px;background:#fff;font:inherit;font-size:16px;font-weight:600;color:#121212;text-align:center}
 .price-insights-fields input:focus-visible{outline:2px solid #222;outline-offset:0;border-color:#222}
 .price-insights-fields input[aria-invalid=true]{border-color:#b12b1e;background:#fff8f6}
 .price-insights-error{margin:-12px 0 0;font-size:13px;color:#b12b1e;text-align:center}
@@ -27,25 +27,32 @@
 .price-insights-apply:hover img{transform:translateX(3px)}
 .price-insights-apply:focus-visible{outline:2px solid #222;outline-offset:2px;border-radius:4px}
 
-.price-insights-nearby{container-type:inline-size;flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:36px;padding:24px;border-radius:32px;background:#fff;box-sizing:border-box}
-.price-insights-nearby-top{display:flex;align-items:center;justify-content:space-between;gap:32px;width:100%}
+.price-insights{--i24-pop:132px}
+.price-insights-nearby{container-type:inline-size;position:relative;isolation:isolate;flex:1 1 0;min-width:0;display:flex;flex-direction:column;margin-top:var(--i24-pop);padding:0 24px 24px;border:1px solid #0000000f;border-radius:32px;background:radial-gradient(46% 40% at 62% 14%,#ff9a6e99 0%,#ffaf8985 19%,#ffc9ad70 38%,#fff0 78%),linear-gradient(180deg,#fff 0%,#fff6f1 100%);color:#111;box-sizing:border-box}
+.price-insights-range{margin-top:var(--i24-pop)}
+.price-insights-photo{position:absolute;z-index:-1;left:0;right:0;bottom:0;top:calc(var(--i24-pop)*-1);overflow:hidden;border-radius:0 0 31px 31px;pointer-events:none;user-select:none}
+.price-insights-photo img{opacity:.8;filter:brightness(1.08);position:absolute;top:0;left:-18%;width:150%;max-width:none;height:auto;-webkit-mask-image:linear-gradient(#000 46%,#0000 84%);mask-image:linear-gradient(#000 46%,#0000 84%)}
+.price-insights-glass{position:relative;display:flex;flex-direction:column;gap:16px;margin-top:calc(8cqi + 64px);padding:24px;border:1px solid #ffffffd9;border-radius:24px;background:linear-gradient(147deg,#ffffffc7 0%,#ffffff9e 100%);box-shadow:inset 0 1px 0 #fffffff2,0 12px 32px #7c2d1240;-webkit-backdrop-filter:saturate(160%) blur(14px);backdrop-filter:saturate(160%) blur(14px);box-sizing:border-box}
+.price-insights-nearby-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 32px;width:100%}
 .price-insights-nearby h2{margin:0;min-width:0;font-size:24px;line-height:normal;font-weight:600;letter-spacing:.0703px;color:#111;text-wrap:balance}
 .price-insights-metric{flex:none;gap:16px}
-.price-insights-areas{display:grid;grid-template-columns:minmax(104px,max-content) minmax(40px,1fr) auto;column-gap:16px;row-gap:36px;align-items:center;width:100%;margin:0;padding:0;list-style:none}
-.price-insights-area{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center}
+.price-insights-areas{display:grid;grid-template-columns:minmax(104px,max-content) minmax(40px,1fr) auto;column-gap:16px;row-gap:0;align-items:center;width:100%;margin:0;padding:6px 28px;list-style:none;box-sizing:border-box}
+.price-insights-area{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;padding:18px 0}
+.price-insights-area+.price-insights-area{border-top:1px solid #0000000f}
 .price-insights-area-name{min-width:0;padding:0;border:0;background:none;font:inherit;font-size:16px;line-height:1.3;font-weight:400;color:#000;text-align:left;text-decoration:underline;text-decoration-thickness:from-font;text-underline-position:from-font}
 button.price-insights-area-name{cursor:pointer}
 button.price-insights-area-name:hover{color:#f50}
 .price-insights-area-name:focus-visible{outline:2px solid #222;outline-offset:2px;border-radius:4px}
-.price-insights-bar{position:relative;display:block;height:8px;overflow:hidden;border-radius:4px;background:#ebebeb}
-.price-insights-bar>span{display:block;height:8px;width:0;border-radius:4px;background:var(--i24-bar,#ff553b);transition:width 600ms linear(0,.1472,.4201,.672,.8519,.9585,1.0099,1.0271,1.0268,1.0199,1.0122,1.0062,1.0023,1.0002,.9994,.9992,.9993)}
+.price-insights-bar{position:relative;display:block;height:4px;overflow:hidden;border-radius:2px;background:#0000001a}
+.price-insights-bar>span{display:block;height:4px;width:0;border-radius:2px;background:var(--i24-bar,#ff553b);transition:width 600ms linear(0,.1472,.4201,.672,.8519,.9585,1.0099,1.0271,1.0268,1.0199,1.0122,1.0062,1.0023,1.0002,.9994,.9992,.9993)}
 .price-insights-areas[data-revealed] .price-insights-bar>span{width:calc(var(--fill,0)*100%)}
 .price-insights-area-price{min-width:92px;padding:2px 0;box-sizing:border-box;font-size:16px;line-height:normal;font-weight:600;color:#000;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 
 @container (max-width:1000px){
   .price-insights-layout{flex-direction:column;align-items:stretch;gap:24px}
   .price-insights-range,.price-insights-nearby{flex:none;width:100%}
-  .price-insights-nearby{padding:24px 0}
+  .price-insights-nearby{min-height:0}
+  .price-insights-range{margin-top:0}
 }
 @container (max-width:420px){
   .price-insights-range{padding:24px}
@@ -53,65 +60,36 @@ button.price-insights-area-name:hover{color:#f50}
   .price-insights .price-histogram{padding-inline:0}
   .price-insights .price-histogram-bars{gap:1.5px}
   .price-insights-fields{gap:12px}
-  .price-insights-fields input{padding:0 4px;font-size:16px}
+  .price-insights-fields input{padding:0 4px;font-size:15px}
   .price-insights-nearby h2{font-size:22px}
   .price-insights-summary{font-size:17px;line-height:24px}
-  .price-insights-areas{display:flex;flex-direction:column;gap:24px}
-  .price-insights-area{grid-template-columns:minmax(0,1fr) auto;row-gap:8px;column-gap:16px}
+  .price-insights-areas{display:flex;flex-direction:column;gap:0;padding:4px 4px}
+  .price-insights-area{grid-template-columns:minmax(0,1fr) auto;row-gap:8px;column-gap:16px;padding:16px 0}
   .price-insights-area-price{min-width:0;padding:0}
   .price-insights-bar{grid-column:1/-1;grid-row:2}
-}
-@container (max-width:560px){
-  .price-insights-nearby-top{flex-direction:column;align-items:flex-start;gap:16px}
-  .price-insights-areas{gap:24px}
 }
 @media(max-width:1100px){.price-insights{max-width:100vw}}
 @media(max-width:700px){:root{--results-section-pad:36px}}
 @media(prefers-reduced-motion:reduce){.price-insights-bar>span,.price-insights-apply img,.price-insights-metric{transition:none}}
 @media(forced-colors:active){.price-insights-bar{background:Canvas;outline:1px solid GrayText}.price-insights-bar>span{background:Highlight}.price-insights-summary em{color:Highlight}.price-insights .price-histogram-bar.in-range{background:Highlight}}
 
-/* About the region: a dashboard of glass cards over catalog photos and the colonia's map. Photos are catalog listings, never stock images. */
+/* About the region: neighbourhood card, interactive map card with the median price, and three reading cards. Photos are catalog listings. */
 .region-insights{container-type:inline-size;align-self:stretch;width:100%;max-width:100%;min-width:0;box-sizing:border-box;padding:var(--results-section-pad) var(--home-page-gutter)}
-.region-grid{display:grid;grid-template-columns:calc((100cqi - 72px) * 1.7 / 4.7 + 40px) repeat(3,minmax(0,1fr));grid-template-rows:minmax(260px,auto) minmax(220px,auto);gap:24px;width:100%;min-width:0}
-.region-card{position:relative;isolation:isolate;overflow:hidden;border-radius:28px;background:linear-gradient(160deg,#eef0f3,#dfe3e8);color:#111;box-shadow:0 1px 2px #0000000d,0 12px 32px #0000001a}
-.region-about{grid-column:1;grid-row:1 / span 2;display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:32px;background:#f5f5f5;box-shadow:inset 0 0 0 1px #0000000f;overflow:visible;min-height:500px}
-.region-median{grid-column:2 / span 3;grid-row:1}
-.region-mobility{grid-column:2;grid-row:2}
-.region-safety{grid-column:3;grid-row:2}
-.region-infrastructure{grid-column:4;grid-row:2}
-.region-tile,.region-info{display:flex;flex-direction:column;background:#f5f5f5;box-shadow:inset 0 0 0 1px #0000000f}
-.region-info{cursor:default}
-/* Glass cards: translucent white, blur, thin white edge and a soft shadow that only falls downward, in the card's own colour; stronger on hover. */
-.region-about,.region-info{background:linear-gradient(135deg,#ffffffd9,#ffffffa6);border:1px solid #ffffffb3;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 #fffc,0 0 0 1px #0000000a,0 8px 24px -12px color-mix(in srgb,var(--tone) 14%,transparent);transition:transform 240ms var(--flow-motion,ease),box-shadow 240ms var(--flow-motion,ease)}
-.region-about:hover,.region-info:hover{box-shadow:inset 0 1px 0 #fffc,0 0 0 1px #0000000a,0 18px 36px -10px color-mix(in srgb,var(--tone) 34%,transparent)}
-.region-desc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.region-dot{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:-4px -4px 0 0;border:3px solid #fff;border-radius:50%;background:var(--poi-color);color:#fff;box-shadow:0 2px 4px #00000029;box-sizing:border-box}
-.region-dot-glyph{display:block;width:24px;height:24px;background:currentColor;-webkit-mask:var(--poi-icon) center/contain no-repeat;mask:var(--poi-icon) center/contain no-repeat}
-.region-info .region-tile-panel{justify-content:space-between;gap:16px}
-.region-info-title{margin:0;font-size:20px;line-height:1.25;font-weight:600;color:#000}
-.region-info-text{margin:0;font-size:14px;line-height:1.55;color:#333;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;overflow:hidden}
-.region-tile-panel{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:24px;min-width:0}
-.region-tile .region-figure{font-size:30px;white-space:nowrap;overflow-wrap:normal}
-.region-tile .region-muted,.region-median-panel .region-muted{font-size:14px;line-height:20px;color:#333}
-.region-median-panel .region-muted+.region-muted{color:#555}
-.region-tile .region-muted strong{font-weight:600;color:#000}
-.region-tile-main{display:flex;flex-direction:column;gap:6px}
-.region-tile .region-link{margin-top:-8px}
-.region-backdrop{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;transition:transform 400ms var(--flow-motion,ease)}
-.region-card:hover .region-backdrop{transform:scale(1.04)}
-.region-glass{position:relative;display:flex;flex-direction:column;gap:10px;margin:12px;padding:20px;border:1px solid #ffffffa6;border-radius:20px;background:#ffffffb8;-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:inset 0 1px 0 #ffffffd9,0 8px 24px #00000014}
+.region-layout{display:grid;grid-template-columns:1.7fr repeat(3,1fr);grid-template-rows:auto auto;gap:24px;width:100%;min-width:0}
+.region-card{position:relative;overflow:hidden;border-radius:24px;background:#f5f5f5;border:1px solid #0000000f;box-sizing:border-box;color:#000}
+/* Glass cards, like the cost-of-living ones: translucent white, blur, thin white edge and a soft shadow that only falls downward, in the card's own colour. */
+.region-about,.region-desc{background:linear-gradient(135deg,#ffffffd9,#ffffffa6);border:1px solid #ffffffb3;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 #fffc,0 0 0 1px #0000000a,0 8px 24px -12px color-mix(in srgb,var(--tone) 14%,transparent)}
 .region-copy{display:flex;flex-direction:column;gap:8px;min-width:0}
 .region-copy p,.region-copy h2{margin:0}
-.region-muted{font-size:13px;line-height:18px;color:#555}
-.region-kicker{font-size:13px;line-height:18px;font-weight:500;color:#444}
-.region-figure{display:block;margin:0;font-size:36px;line-height:1.1;font-weight:400;letter-spacing:-.03em;color:#000;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.region-figure small{margin-left:4px;font-size:15px;letter-spacing:0;color:#666}
-
-.region-about-body{display:flex;flex-direction:column;align-items:center;gap:28px}
-.region-about .region-copy{align-self:stretch;gap:16px;width:100%}
-.region-title{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-bottom:12px}
-.region-tag{display:inline-flex;align-items:center;padding:6px 14px;border-radius:99px;background:#ebebeb;font-size:13px;line-height:18px;font-weight:600;color:#222;white-space:nowrap}
-.region-about h2{font-size:20px;line-height:1.25;font-weight:600;text-wrap:balance}
+.region-about{grid-column:1;grid-row:1/3;min-height:500px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:32px;overflow:visible}
+.region-about-body{display:flex;flex-direction:column;align-items:stretch;gap:0}
+.region-about-head{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:28px}
+.region-about h2{margin:0;font-size:20px;line-height:26px;font-weight:600;text-wrap:balance}
+.region-tag{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:99px;background:#ebebeb;font-size:14px;line-height:20px;font-weight:600;color:#222}
+.region-about-text{margin-top:28px;gap:12px}
+.region-about-text p{font-size:15px;line-height:24px;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.region-p1{-webkit-line-clamp:3}
+.region-p2{-webkit-line-clamp:4}
 .region-fan{--photo:clamp(56px,calc((100cqi - 2 * var(--home-page-gutter) - 56px) / 4.3),88px);--step:calc(var(--photo) * .82);position:relative;align-self:center;width:calc(var(--step) * 4 + var(--photo));max-width:100%;height:calc(var(--photo) * 1.45);margin-top:8px}
 .region-fan-photo{position:absolute;top:calc(var(--photo) * .09);left:calc(var(--i) * var(--step));width:var(--photo);height:var(--photo);padding:0;border:3px solid #fff;border-radius:12px;background:#fff;box-shadow:0 2px 8px #0002;overflow:hidden;cursor:pointer;transition:transform 240ms var(--flow-motion,ease)}
 .region-fan-photo img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
@@ -122,61 +100,68 @@ button.price-insights-area-name:hover{color:#f50}
 .region-fan-photo[data-index="4"]{transform:rotate(5deg)}
 .region-fan-photo:hover,.region-fan-photo:focus-visible{z-index:1;transform:rotate(0) translateY(-4px)}
 .region-fan-photo:focus-visible{outline:2px solid #222;outline-offset:2px}
-.region-reading{font-size:15px;line-height:1.55;color:#222;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
-.region-reading:nth-of-type(1){-webkit-line-clamp:3;line-clamp:3}
-.region-reading:nth-of-type(2){-webkit-line-clamp:4;line-clamp:4}
-.region-guide{align-self:stretch;width:100%}
-.region-guide .btn-secondary{width:100%;box-sizing:border-box;justify-content:center;background:transparent}
-.region-guide .btn-secondary:hover{background:#0000000a}
-.region-guide-note{margin:6px 0 0;font-size:12px;line-height:16px;color:#555}
-
-.region-median{display:flex;align-items:center;justify-content:flex-start;min-height:260px}
-.region-median-panel{width:min(320px,calc(100% - 48px));margin:24px;padding:20px;gap:8px;z-index:1}
-.region-median .region-figure{font-size:32px;font-weight:600;letter-spacing:-.02em}
-.region-map-bg{position:absolute;inset:0;z-index:-1;width:100%;height:100%;padding:0;border:0;background:#e8e8e8;overflow:hidden}
-.region-map-bg .region-map{position:absolute;inset:0}
-.region-quality{position:absolute;right:24px;bottom:24px;max-width:calc(100% - 48px);box-sizing:border-box;padding:10px 14px;border:1px solid #ffffffa6;border-radius:99px;background:#ffffffb3;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 4px 14px #00000014;font-size:11px;line-height:14px;font-weight:600;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.region-quality{pointer-events:none}
-.region-map-bg .maplibregl-ctrl-top-right{top:12px;right:12px}
-.region-map-bg .maplibregl-ctrl-group{border-radius:14px;box-shadow:0 4px 14px #00000026}
-.region-poi{position:relative;display:grid;place-items:center;width:28px;height:28px;border:2px solid #fff;border-radius:50%;background:var(--poi,#111);box-shadow:0 2px 8px #0000004d;cursor:default}
-.region-poi::after{content:attr(data-name);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);padding:6px 10px;border-radius:99px;background:#111;color:#fff;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity 150ms ease}
-.region-poi:hover{z-index:2}
-.region-poi:hover::after{opacity:1}
-
-.region-link{align-self:flex-start;max-width:100%;min-height:44px;padding:8px 0;box-sizing:border-box;border:0;background:none;font:inherit;font-size:14px;line-height:22px;font-weight:600;color:#000;text-align:left;text-wrap:balance;cursor:pointer}
+.region-guide{align-self:stretch;width:100%;background:transparent;justify-content:center;text-align:center}
+.region-guide:hover{background:#0000000a}
+.region-link:focus-visible{outline:2px solid #222;outline-offset:2px}
+.region-link{align-self:flex-start;max-width:100%;min-height:32px;padding:4px 0;box-sizing:border-box;border:0;background:none;font:inherit;font-size:15px;line-height:24px;font-weight:600;color:#000;text-align:left;text-wrap:balance;cursor:pointer}
 .region-link img{display:inline-block;width:16px;height:16px;margin-left:4px;vertical-align:-3px}
 .region-link:hover{text-decoration:underline}
-.region-link:focus-visible{outline:2px solid #222;outline-offset:2px}
+
+.region-featured{grid-column:2/5;grid-row:1;min-height:260px;display:block;padding:0;background:#e9ece6}
+.region-map-bg{position:absolute;inset:0}
+.region-map-bg .region-map,.region-featured .region-map{position:absolute;inset:0}
+.region-glass{position:absolute;left:24px;top:24px;z-index:2;width:320px;max-width:calc(100% - 48px);box-sizing:border-box;padding:20px;display:flex;flex-direction:column;gap:12px;border-radius:20px;border:1px solid #ffffff99;background:linear-gradient(135deg,#ffffffa6,#ffffff73);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 #fffc,0 8px 24px #00000014;transform-origin:top left;transition:transform 240ms var(--flow-motion,ease)}
+.region-featured:hover .region-glass{transform:scale(1.04)}
+.region-featured-price{margin:0;font-size:32px;line-height:40px;font-weight:600;color:#000}
+.region-glass .region-copy p{font-size:12px;line-height:18px}
+.region-glass-link p{margin:8px 0 0;font-size:14px;line-height:20px;font-weight:600}
+.region-glass-link .region-link{padding:0;min-height:0;font-size:14px;line-height:20px}
+html body .region-glass .region-copy p{font-size:12px;line-height:18px}
+.region-quality{position:absolute;right:24px;bottom:24px;z-index:2;max-width:calc(100% - 48px);box-sizing:border-box;padding:10px 16px;border-radius:99px;border:1px solid #0000000f;background:#ffffffe6;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 6px 16px #00000012;font-size:14px;line-height:18px;font-weight:600;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+
+.region-zoom{position:absolute;right:16px;top:16px;z-index:2;display:flex;flex-direction:column;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 2px 8px #0003}
+.region-zoom button{width:40px;height:40px;border:0;background:#fff;font:600 20px/1 inherit;color:#111;cursor:pointer}
+.region-zoom button+button{border-top:1px solid #0000001a}
+.region-zoom button:hover{background:#f2f2f2}
+.region-zoom button:focus-visible{outline:2px solid #222;outline-offset:-2px}
+.region-poi{position:relative;width:32px;height:32px;cursor:default}
+.region-poi-pin{display:grid;place-items:center;box-sizing:border-box;width:100%;height:100%;border-radius:50%;background:var(--poi);border:2px solid #fff;box-shadow:0 2px 6px #0004}
+.region-poi img{width:16px;height:16px;filter:var(--ink-filter,none)}
+.region-poi:hover,.region-poi:focus-visible{z-index:3;outline:none}
+.region-poi-name{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);padding:6px 10px;border-radius:8px;background:#111;color:#fff;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity 150ms}
+.region-poi:hover .region-poi-name,.region-poi:focus-visible .region-poi-name{opacity:1}
+
+.region-about{transition:box-shadow 240ms var(--flow-motion,ease)}
+.region-about:hover{box-shadow:inset 0 1px 0 #fffc,0 0 0 1px #0000000a,0 18px 36px -10px color-mix(in srgb,var(--tone) 34%,transparent)}
+.region-desc{min-height:220px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:32px;transition:transform 240ms var(--flow-motion,ease),box-shadow 240ms var(--flow-motion,ease);cursor:default}
+.region-desc:hover{transform:scale(1.03);box-shadow:inset 0 1px 0 #fffc,0 0 0 1px #0000000a,0 18px 36px -10px color-mix(in srgb,var(--tone) 34%,transparent)}
+.region-desc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.region-card .region-dot{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:-4px -4px 0 0;border:3px solid #fff;border-radius:50%;background:var(--poi-color);color:#fff;box-shadow:0 2px 4px #00000029;box-sizing:border-box}
+.region-card .region-dot .poi-glyph{display:block;width:24px;height:24px;background:currentColor;-webkit-mask:var(--poi-icon) center/contain no-repeat;mask:var(--poi-icon) center/contain no-repeat}
+.region-desc h3{margin:0;font-size:14px;line-height:22px;font-weight:600;color:#555}
+.region-desc p{margin:0;font-size:14px;line-height:22px;color:#333;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 
 @container (max-width:1000px){
-  .region-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none}
-  .region-about{grid-column:1 / -1;grid-row:auto;min-height:400px}
-  .region-median{grid-column:1 / -1;grid-row:auto}
-  .region-mobility,.region-safety,.region-infrastructure{grid-column:auto;grid-row:auto;min-height:240px}
+  .region-layout{grid-template-columns:repeat(3,1fr)}
+  .region-about{grid-column:1/-1;grid-row:auto;min-height:0}
+  .region-featured{grid-column:1/-1;grid-row:auto}
+  .region-about-text p{-webkit-line-clamp:unset}
 }
 @container (max-width:640px){
-  .region-grid{grid-template-columns:minmax(0,1fr)}
-  .region-about{min-height:0;padding:24px}
-  .region-median{min-height:0;flex-direction:column;justify-content:flex-end;padding-top:200px}
-  .region-map-bg{inset:0 0 auto 0;width:100%;height:200px}
-  .region-median-panel{width:calc(100% - 48px)}
-  .region-mobility,.region-safety,.region-infrastructure{min-height:200px}
-  .region-glass{padding:16px}
-  .region-figure,.region-median .region-figure{font-size:32px}
-}
-/* Every card is clickable. The value cards grow a little on hover, like the listing cards; on the map card only the glass panel grows, not the whole map. */
-.region-card{cursor:pointer}
-@media(hover:hover) and (pointer:fine){
-  .region-tile,.region-median-panel{transition:transform 300ms var(--home-motion,cubic-bezier(.22,1,.36,1)),box-shadow 300ms ease}
-  .region-tile:hover,.region-info:hover,.region-tile:focus-within{z-index:1;transform:scale(1.03)}
-  .region-median-panel{transform-origin:left center}
-  .region-median:hover .region-median-panel,.region-median:focus-within .region-median-panel{transform:scale(1.04);box-shadow:inset 0 1px 0 #ffffffd9,0 2px 4px #0000000d,0 18px 40px #00000033}
+  .region-layout{grid-template-columns:1fr;gap:16px}
+  .region-about{padding:24px}
+  .region-featured{display:flex;flex-direction:column;min-height:0;background:#f5f5f5}
+  .region-map-bg{position:relative;inset:auto;height:200px;flex:none}
+  .region-glass{position:static;width:auto;max-width:none;margin:16px;border-radius:16px;background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-color:#0000000f}
+  .region-featured:hover .region-glass{transform:none}
+  .region-quality{top:168px;bottom:auto;right:16px;max-width:calc(100% - 32px);padding:6px 12px;font-size:12px}
+  .region-featured-price{font-size:28px;line-height:34px}
+  .region-desc{min-height:0;padding:24px}
+  .region-desc:hover{transform:none;box-shadow:none}
 }
 @media(max-width:1100px){.region-insights{max-width:100vw}}
-@media(prefers-reduced-motion:reduce){.region-tile,.region-info,.region-median-panel{transition:none}.region-info:hover,.region-tile:hover,.region-tile:focus-within,.region-median:hover .region-median-panel,.region-median:focus-within .region-median-panel{transform:none}.region-fan-photo{transition:none}.region-fan-photo:hover,.region-fan-photo:focus-visible{transform:none}}
-@media(forced-colors:active){.region-card,.region-glass{outline:1px solid CanvasText;background:Canvas}}
-@media(prefers-reduced-transparency:reduce){.region-glass,.region-quality{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media(prefers-reduced-motion:reduce){.region-fan-photo,.region-glass,.region-desc,.region-guide{transition:none}.region-fan-photo:hover,.region-fan-photo:focus-visible,.region-featured:hover .region-glass,.region-desc:hover{transform:none}}
+@media(forced-colors:active){.region-card{outline:1px solid CanvasText}}
 
 /* Points of interest near the searched colonia, Figma 12883:42934. Places come from the catalog's POI data. */
 .nearby-places{container-type:inline-size;padding:var(--results-section-pad) var(--home-page-gutter)}
@@ -188,45 +173,34 @@ button.price-insights-area-name:hover{color:#f50}
 .nearby-places-cta{flex:none;display:block;min-height:56px;padding:14px 0;border:0;background:none;font:inherit;font-size:15px;line-height:1.6;font-weight:600;color:#000;text-align:left;cursor:pointer}
 .nearby-places-cta img{display:inline-block;margin-left:12px;vertical-align:-3px;transition:transform 200ms var(--flow-motion,ease)}
 .nearby-places-cta:hover img{transform:translateX(3px)}
-.nearby-places-filters{display:flex;flex-wrap:wrap;gap:8px;padding-top:20px}
-.nearby-places-chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px 0 12px;border:1px solid #ddd;border-radius:999px;background:#fff;font:inherit;font-size:14px;line-height:18px;font-weight:600;letter-spacing:-.15px;color:#666;cursor:pointer;transition:border-color 160ms ease,color 160ms ease,transform 160ms var(--flow-motion,ease)}
-.nearby-places-chip img{display:none}
-.nearby-places-chip[aria-pressed=true]{color:#222}
-.nearby-places-chip[aria-pressed=true] img{display:block}
-.nearby-places-chip:hover{border-color:#222}
-.nearby-places-chip:active{transform:scale(.96)}
-.nearby-places-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 64px;margin:0;padding:40px 0 0;list-style:none}
-.nearby-place{cursor:pointer;position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;min-width:0;padding:16px 0;border-bottom:1px solid #ededed}
-.nearby-place::before{content:"";position:absolute;z-index:-1;inset:4px -12px;border-radius:12px;background:#f2f2f2;opacity:0;transition:opacity 160ms ease;pointer-events:none}
-.nearby-place:focus-within::before{opacity:1}
-.nearby-place-icon{flex:none}
-.nearby-place-text{flex:1 1 auto;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding-right:12px}
-.nearby-place-name{max-width:100%;overflow:hidden;padding:0;border:0;background:none;font:inherit;font-size:14px;line-height:20px;font-weight:600;letter-spacing:-.15px;color:#222;text-align:left;text-decoration:underline;text-decoration-thickness:from-font;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
-.nearby-place-name:hover{text-decoration-thickness:2px}
-.nearby-place-kind{font-size:13px;line-height:16px;letter-spacing:-.08px;color:#6a6a6a}
-.nearby-place-times{flex:none;display:flex;gap:24px;margin:0;font-size:14px;line-height:24px;font-weight:600;color:#727272;white-space:nowrap}
-.nearby-place-times>span{display:flex;align-items:center;gap:4px}
-.nearby-places-empty{margin:0;padding-top:40px;font-size:16px;line-height:24px;color:#666}
-.nearby-places-cta:focus-visible,.nearby-places-chip:focus-visible,.nearby-place-name:focus-visible{outline:2px solid #222;outline-offset:2px;border-radius:4px}
-.nearby-places-chip:focus-visible{border-radius:999px}
-@container (max-width:1100px){.nearby-places-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}}
+.nearby-places-tiles{display:flex;gap:8px;padding:24px 4px 8px;margin-inline:-4px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
+.nearby-places-tiles::-webkit-scrollbar{display:none}
+.nearby-places-tile{position:relative;flex:1 0 112px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-height:72px;padding:12px;border:0;border-radius:12px;background:#fff;box-shadow:0 2px 4px #0000000f;color:inherit;font:inherit;text-align:left;cursor:pointer;box-sizing:border-box;transition:transform 160ms var(--flow-motion,ease),box-shadow 160ms ease}
+.nearby-places-tile .poi-dot{position:absolute;top:8px;right:8px}
+.nearby-places-tile strong{padding-right:28px;font-size:18px;line-height:18px;font-weight:600;letter-spacing:-.4px;color:#111}
+.nearby-places-tile>span:not(.poi-dot){width:100%;overflow:hidden;font-size:12px;line-height:16px;color:#6a6a6a;white-space:nowrap;text-overflow:ellipsis}
+.nearby-places-tile[data-on]{box-shadow:inset 0 0 0 2px #111,0 2px 4px #0000000f}
+@media(hover:hover) and (pointer:fine){.nearby-places-tile:not([data-on]):hover{box-shadow:0 0 0 1px #00000014,0 4px 12px #00000017}}
+.nearby-places-tile:active{transform:scale(.97)}
+.nearby-places-statement{margin:20px 0 0;font-size:20px;line-height:24px;font-weight:600;letter-spacing:-.4px;color:#111}
+.nearby-places-list{display:flex;flex-direction:column;width:100%;margin:0;padding:8px 0 0;list-style:none}
+.nearby-place{display:flex;align-items:baseline;justify-content:space-between;gap:16px;min-width:0;padding:14px 0;border-bottom:1px solid #ededed}
+.nearby-place-name{flex:1 1 auto;min-width:0;max-width:100%;overflow:hidden;padding:0;border:0;background:none;font:inherit;font-size:14px;line-height:20px;font-weight:600;letter-spacing:-.15px;color:#222;text-align:left;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.nearby-place-name:hover{text-decoration:underline}
+.nearby-place-times>span{display:flex;align-items:center;justify-content:flex-start;gap:4px}
+.nearby-place-times{flex:none;display:grid;grid-template-columns:repeat(2,88px);column-gap:32px;row-gap:0;margin:0;font-size:14px;line-height:20px;color:#727272;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nearby-places-cta:focus-visible,.nearby-places-tile:focus-visible,.nearby-place-name:focus-visible{outline:2px solid #222;outline-offset:2px;border-radius:4px}
+.nearby-places-tile:focus-visible{border-radius:12px}
 @container (max-width:640px){
   .nearby-places-head{flex-direction:column;align-items:flex-start;gap:8px}
-  .nearby-places-filters{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(var(--home-page-gutter)*-1);padding:16px var(--home-page-gutter) 4px;scroll-padding-inline:var(--home-page-gutter);scrollbar-width:none}
-  .nearby-places-filters::-webkit-scrollbar{display:none}
-  .nearby-places-chip{flex:none}
-  .nearby-places-list{grid-template-columns:minmax(0,1fr);padding-top:20px}
+  .nearby-places-tiles{margin-inline:calc(var(--home-page-gutter)*-1);padding-inline:var(--home-page-gutter);scroll-padding-inline:var(--home-page-gutter)}
   .nearby-place-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal}
-  .nearby-place-times{gap:12px}
+  .nearby-place-times{grid-template-columns:max-content;justify-items:end}
+  .nearby-place-times>span{justify-content:flex-end}
 }
-@container (max-width:400px){
-  .nearby-place{flex-wrap:wrap;row-gap:4px}
-  .nearby-place-text{flex-basis:calc(100% - 32px);padding-right:0}
-  .nearby-place-times{padding-left:32px}
-}
-@media(hover:hover) and (pointer:fine){.nearby-place:hover::before{opacity:1}}
-@media(prefers-reduced-motion:reduce){.nearby-places-chip,.nearby-places-cta img,.nearby-place::before{transition:none}.nearby-places-chip:active{transform:none}}
-@media(forced-colors:active){.nearby-places-chip[aria-pressed=true]{outline:2px solid Highlight}.nearby-place::before{background:Highlight}}
+@media(hover:hover) and (pointer:fine){.nearby-place:hover .nearby-place-name{text-decoration:underline}}
+@media(prefers-reduced-motion:reduce){.nearby-places-tile,.nearby-places-cta img{transition:none}.nearby-places-tile:active{transform:none}}
+@media(forced-colors:active){.nearby-places-tile[data-on]{outline:2px solid Highlight}}
 
 /* Cost of living, Figma 12900:13506. Maintenance is the catalog's published fee; every other figure is an illustrative estimate. */
 .cost-of-living{container-type:inline-size;align-self:stretch;width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;gap:20px;padding:var(--results-section-pad) var(--home-page-gutter)}
@@ -240,30 +214,31 @@ button.price-insights-area-name:hover{color:#f50}
 .cost-of-living-cta:hover img{transform:translateX(3px)}
 .cost-of-living-cta:focus-visible{outline:2px solid #222;outline-offset:2px;border-radius:4px}
 .cost-of-living-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:0;padding:0;list-style:none}
-.cost-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:40px;min-width:0;padding:24px;border:2px solid #ededed;border-radius:24px;background:#fff;transition:transform 220ms var(--flow-motion,ease)}
+.cost-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:32px;min-width:0;padding:24px;border:1px solid #ffffffb3;border-radius:24px;background:linear-gradient(135deg,#ffffffd9,#ffffffa6);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 #fffc,0 0 0 1px #0000000a,0 8px 24px -12px color-mix(in srgb,var(--tone,#000) 14%,transparent);transition:transform 220ms var(--flow-motion,ease),box-shadow 220ms var(--flow-motion,ease)}
 .cost-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;width:100%}
-.cost-card-top img{flex:none;width:24px;height:24px;transform-origin:center}
+.cost-card .cost-card-dot{flex:none;display:grid;place-items:center;width:40px;height:40px;border:3px solid #fff;border-radius:50%;background:var(--poi-color);color:var(--poi-ink);box-shadow:0 2px 4px #00000029;box-sizing:border-box;transform-origin:center}
+.cost-card .cost-card-dot .poi-glyph{display:block;width:24px;height:24px;background:currentColor;-webkit-mask:var(--poi-icon) center/contain no-repeat;mask:var(--poi-icon) center/contain no-repeat}
 .cost-card-amount{margin:0;font-size:20px;line-height:normal;font-weight:600;letter-spacing:-.2344px;color:#222;text-align:right;white-space:nowrap}
 .cost-card-amount span{font-weight:400;color:#727272}
 .cost-card-amount.is-unknown{font-size:18px;color:#727272}
 .cost-card-copy{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;max-width:100%}
 .cost-card-copy h3{margin:0;font-size:16px;line-height:22px;font-weight:600;letter-spacing:-.3125px;color:#222}
-.cost-card-copy p{margin:0;font-size:14px;line-height:20px;letter-spacing:-.1504px;color:#6a6a6a;text-wrap:pretty}
+.cost-card-copy p{margin:0;min-height:40px;font-size:14px;line-height:20px;letter-spacing:-.1504px;color:#6a6a6a;text-wrap:pretty}
 @container (max-width:1100px){.cost-of-living-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container (max-width:640px){
   .cost-of-living-head{flex-direction:column;align-items:flex-start;gap:8px}
   .cost-of-living-grid{grid-template-columns:minmax(0,1fr);gap:16px}
 }
 @media(hover:hover) and (pointer:fine){
-  .cost-card:hover{z-index:1;transform:scale(1.04);border-color:transparent;background:linear-gradient(#fff,#fff) padding-box,var(--mora-gradient) border-box}
-  .cost-card:hover .cost-card-top img{animation:cost-icon-rock 700ms var(--flow-motion,ease)}
-  .cost-card[data-item=electricity]:hover .cost-card-top img{animation-name:cost-icon-zap}
-  .cost-card[data-item=gas]:hover .cost-card-top img{animation-name:cost-icon-flame}
-  .cost-card[data-item=transport]:hover .cost-card-top img{animation-name:cost-icon-go}
-  .cost-card[data-item=water]:hover .cost-card-top img{animation-name:cost-icon-drip}
-  .cost-card[data-item=internet]:hover .cost-card-top img{animation-name:cost-icon-signal}
-  .cost-card[data-item=maintenance]:hover .cost-card-top img{animation-name:cost-icon-turn}
-  .cost-card[data-item=insurance]:hover .cost-card-top img{animation-name:cost-icon-shield}
+  .cost-card:hover{z-index:1;transform:scale(1.04);box-shadow:inset 0 1px 0 #fffc,0 0 0 1px #0000000a,0 18px 36px -10px color-mix(in srgb,var(--tone,#000) 34%,transparent)}
+  .cost-card:hover .cost-card-dot{animation:cost-icon-rock 700ms var(--flow-motion,ease)}
+  .cost-card[data-item=electricity]:hover .cost-card-dot{animation-name:cost-icon-zap}
+  .cost-card[data-item=gas]:hover .cost-card-dot{animation-name:cost-icon-flame}
+  .cost-card[data-item=transport]:hover .cost-card-dot{animation-name:cost-icon-go}
+  .cost-card[data-item=water]:hover .cost-card-dot{animation-name:cost-icon-drip}
+  .cost-card[data-item=internet]:hover .cost-card-dot{animation-name:cost-icon-signal}
+  .cost-card[data-item=maintenance]:hover .cost-card-dot{animation-name:cost-icon-turn}
+  .cost-card[data-item=insurance]:hover .cost-card-dot{animation-name:cost-icon-shield}
 }
 @keyframes cost-icon-rock{0%,100%{transform:rotate(0)}35%{transform:rotate(-12deg)}65%{transform:rotate(8deg)}}
 @keyframes cost-icon-zap{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(1.24) rotate(-8deg)}55%{transform:scale(.9) rotate(6deg)}}
@@ -273,54 +248,470 @@ button.price-insights-area-name:hover{color:#f50}
 @keyframes cost-icon-signal{0%,100%{transform:scale(1)}35%{transform:scale(1.18)}65%{transform:scale(.92)}}
 @keyframes cost-icon-turn{0%,100%{transform:rotate(0)}40%{transform:rotate(-28deg)}72%{transform:rotate(12deg)}}
 @keyframes cost-icon-shield{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-5px) scale(1.12)}}
-@media(prefers-reduced-motion:reduce){.cost-of-living-cta img,.cost-card{transition:none}.cost-card:hover{transform:none}.cost-card:hover .cost-card-top img{animation:none}}
+@media(prefers-reduced-motion:reduce){.cost-of-living-cta img,.cost-card{transition:none}.cost-card:hover{transform:none}.cost-card:hover .cost-card-dot{animation:none}}
 @media(max-width:1100px){.cost-of-living{max-width:100vw}}
 @media(forced-colors:active){.cost-card,.cost-card:hover{border:2px solid CanvasText;background:Canvas;transform:none}}
 
-/* Search FAQ, Figma 12908:21304. Cards grow on hover and flip to the answer; under 700px they fan into a swipeable deck. */
-.search-faq{container-type:inline-size;display:flex;flex-direction:column;gap:40px;padding:var(--results-section-pad) var(--home-page-gutter)}
-.search-faq-head{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:56px}
-.search-faq-heading{display:flex;flex-direction:column;gap:4px;min-width:0}
-.search-faq-heading h2{margin:0;font-size:24px;line-height:1.2;font-weight:600;letter-spacing:.07px;color:#111;text-wrap:balance}
-.search-faq-heading p{margin:0;font-size:16px;line-height:22.4px;letter-spacing:-.3125px;color:#727272}
-.search-faq-cta{flex:none;display:block;min-height:56px;padding:14px 0;border:0;background:none;font:inherit;font-size:15px;line-height:1.6;font-weight:600;color:#000;text-align:left;cursor:pointer}
-.search-faq-cta img{display:inline-block;margin-left:12px;vertical-align:-3px;transition:transform 200ms var(--flow-motion,ease)}
-.search-faq-cta:hover img{transform:translateX(3px)}
-.search-faq-stage{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
-@media(min-width:1200px){.search-faq:not(.is-deck) .search-faq-stage{grid-template-columns:repeat(5,minmax(0,1fr))}}
-.search-faq-slot{height:380px;min-width:0}
-.search-faq-card{position:relative;display:block;width:100%;height:100%;padding:0;border:0;background:none;perspective:1200px;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:transform 200ms var(--flow-motion,ease)}
-.search-faq-card:hover{transform:scale(1.04)}
-.search-faq-card:focus-visible{outline:2px solid #222;outline-offset:4px;border-radius:28px}
-.search-faq-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 680ms cubic-bezier(.45,.05,.2,1)}
-.search-faq-card.is-flipped .search-faq-inner{transform:rotateY(180deg)}
-.search-faq-face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:24px;border:1px solid transparent;border-radius:24px;background:linear-gradient(100deg,#f7f8ff 0%,#fbfafc 50%,#fff8f3 100%) padding-box,var(--mora-gradient) border-box;box-shadow:inset 0 1px 0 #ffffffe6,0 4px 16px #334d9914;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.search-faq-back{transform:rotateY(180deg)}
-.search-faq-copy{display:flex;flex-direction:column;gap:16px;min-height:0;overflow:auto}
-.search-faq-question{font-size:20px;line-height:normal;font-weight:600;color:#000;text-wrap:balance}
-.search-faq-teaser,.search-faq-answer{font-size:14px;line-height:24px;color:#000}
-.search-faq-note{font-size:13px;line-height:18px;color:#6a6a6a}
-.search-faq-actions{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;width:100%}
-.search-faq-link{display:inline-flex;align-items:center;gap:4px;height:48px;font-size:14px;line-height:24px;font-weight:600;color:#000;white-space:nowrap}
-.search-faq-link img{width:16px;height:16px}
-.search-faq-go{display:grid;place-items:center;flex:none;width:var(--icon-action,40px);height:var(--icon-action,40px);border:1px solid #0000000f;border-radius:22px;background:#ffffffb3;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 #fffc,0 1px 2px #0000000d,0 6px 16px #00000012;transition:transform 200ms var(--flow-motion,ease)}
-.search-faq-go img{display:block;width:20px;height:20px;transform:rotate(-45deg)}
-.search-faq-go.is-back img{transform:rotate(135deg)}
-.search-faq-card:hover .search-faq-go{transform:scale(1.08)}
-.search-faq-count{margin:-16px 0 0;font-size:13px;line-height:18px;color:#727272;text-align:center}
-.search-faq.is-deck .search-faq-stage{position:relative;display:block;height:420px;touch-action:pan-y}
-.search-faq.is-deck .search-faq-slot{position:absolute;top:8px;left:50%;width:min(300px,78cqw);height:380px;transform:translateX(calc(-50% + var(--x))) rotate(var(--rot)) scale(var(--s));z-index:var(--z);transition:transform 520ms cubic-bezier(.2,.7,.2,1)}
-.search-faq.is-deck .search-faq-slot:not([data-front]){opacity:.96}
-.search-faq.is-deck .search-faq-card:hover{transform:none}
-.search-faq.is-deck .search-faq-slot[data-front] .search-faq-card:hover{transform:scale(1.04)}
-@container (max-width:1100px){
-  .search-faq:not(.is-deck) .search-faq-stage{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@container (max-width:700px){.search-faq-head{flex-direction:column;align-items:flex-start;gap:8px}}
-@media(prefers-reduced-motion:reduce){.search-faq-card,.search-faq-inner,.search-faq-slot,.search-faq-cta img{transition:none}.search-faq-card:hover{transform:none}}
-@media(forced-colors:active){.search-faq-face{border:2px solid CanvasText;background:Canvas}.search-faq-go{border-color:CanvasText;background:Canvas}}
-
 body .search-flow-page .flow-listings .discovery-section:is(.nearby-results,.neighborhood-section){padding-block:var(--results-section-pad)}
+
+
+/* Lazy-load feel: when the category changes, the heading and each row fade in one after another. */
+@keyframes nearby-place-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.nearby-places-statement{animation:nearby-place-in 320ms cubic-bezier(.22,1,.36,1) both}
+.nearby-place{animation:nearby-place-in 360ms cubic-bezier(.22,1,.36,1) both;animation-delay:calc(90ms + var(--i,0) * 70ms)}
+@media(prefers-reduced-motion:reduce){.nearby-places-statement,.nearby-place{animation:none}}
+
+/* The whole row opens the map: the name button stretches over the row, which gets a light gray hover. */
+.nearby-place{position:relative;margin-inline:-12px;padding-inline:12px;border-radius:8px;transition:background-color 160ms ease,box-shadow 160ms ease}
+.nearby-place-name::after{content:'';position:absolute;inset:0;border-radius:8px}
+/* Hover and keyboard focus: a frosted glass row (translucent gradient, blur, white edge, soft shadow). */
+.nearby-place:hover,.nearby-place:has(.nearby-place-name:focus-visible){background:linear-gradient(135deg,#ffffffd9,#f0f0f0a6);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border-bottom-color:transparent;box-shadow:inset 0 0 0 1px #ffffffcc,inset 0 1px 0 #fff,0 6px 16px #0000001a}
+@media(hover:none){.nearby-place:hover{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-bottom-color:#ededed}}
+.nearby-place-name:focus-visible{outline:none}
+.nearby-place:has(.nearby-place-name:focus-visible){outline:2px solid #222;outline-offset:-2px}
+
+/* Desktop: two columns of five, filled down the first column then the second. Phones show only the first five. */
+.nearby-place:nth-child(n+6){display:none}
+@container (min-width:760px){
+  .nearby-places-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,auto);grid-auto-flow:column;column-gap:96px}
+  .nearby-place:nth-child(n+6){display:flex}
+}
+
+/* Test: the "Así se vive" column without its box, with the photo fan aligned to the left. */
+.region-about,.region-about:hover{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding-left:0}
+.region-about .region-fan{align-self:flex-start}
+.region-about .region-guide{align-self:flex-start;width:auto;padding-inline:32px}
+/* Desktop: the map starts where the "Precios medios" title below it starts (the price card's width, its gap and the nearby card's padding). */
+@container (min-width:1001px){.region-layout{grid-template-columns:calc((100% - 72px) * 1.7 / 4.7 + 40px) repeat(3,minmax(0,1fr))}}
+/* The guide button sits on the same baseline as the bottom edge of the Movilidad card. */
+.region-about{padding-bottom:0}
+/* More air between the text column and the map, without moving the map off the "Precios medios" title. */
+@container (min-width:1001px){.region-about{padding-right:48px}}
+
+/* Resident score: big number, with the small topic title above it and the contextual description below. */
+.region-desc .region-score{display:flex;align-items:baseline;gap:4px;margin:-8px 0 auto;color:#111;-webkit-line-clamp:unset}
+.region-score strong{font-size:24px;line-height:1;font-weight:600;letter-spacing:-.02em}
+.region-score span{font-size:14px;font-weight:500;color:#737373}
+/* Title closer to the photo fan, more air before the description. */
+.region-about-head{margin-top:0}
+.region-about-text{margin-top:40px}
+/* Spacing: 24px from the photos to the title, 16px from the title block to the description. */
+.region-about .region-fan{height:calc(var(--photo) * 1.27)}
+.region-about-head{margin-top:24px}
+.region-about-text{margin-top:16px}
+
+/* Glass backdrop: a soft peach–orange–pink mesh that bleeds to both edges of the window, so the cards read as frosted glass over it. */
+.region-insights{position:relative;isolation:isolate}
+.region-insights::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:100vw;margin-left:-50vw;pointer-events:none;
+  background:
+    radial-gradient(46% 60% at 8% 8%,#f6a0c8cc 0%,#f6a0c800 70%),
+    radial-gradient(52% 64% at 62% 0%,#ff8a3dd9 0%,#ff8a3d00 72%),
+    radial-gradient(44% 56% at 100% 38%,#ffd9a8cc 0%,#ffd9a800 70%),
+    radial-gradient(60% 60% at 0% 62%,#ff6a3fcc 0%,#ff6a3f00 72%),
+    radial-gradient(70% 55% at 55% 108%,#fb7f74e6 0%,#fb7f7400 74%),
+    linear-gradient(180deg,#ffe3cf 0%,#ffc9a6 55%,#fdaa95 100%)}
+.region-insights .region-tag{background:#ffffffb3;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.region-insights .region-guide{background:#ffffff40;border-color:#fff}
+.region-insights .region-desc{background:linear-gradient(135deg,#ffffffb8,#ffffff80);border-color:#ffffffcc;-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4)}
+@media(prefers-reduced-motion:reduce){.region-insights::before{transition:none}}
+
+/* White copy on the glass backdrop (the cards keep dark text on their frosted fill); space around the band. */
+.region-insights{margin-block:64px;padding-block:64px}
+.region-insights .region-about :is(h2,p,.region-copy,.region-copy p){color:#fff;text-shadow:0 1px 12px #c2410c47}
+.region-insights .region-about .region-guide{color:#fff;border-color:#ffffffe6;background:#ffffff26;text-shadow:0 1px 8px #c2410c47;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+@media(max-width:700px){.region-insights{margin-block:40px;padding-block:40px}}
+
+/* Rating cards: one light, neutral shadow for all three (no tone colour). */
+.region-insights .region-desc{box-shadow:inset 0 1px 0 #ffffffcc,0 8px 24px -12px #0000001f}
+.region-insights .region-desc:hover{box-shadow:inset 0 1px 0 #ffffffcc,0 18px 36px -12px #00000029}
+
+/* "Así se vive": the photo fills the column and melts into the backdrop at its base; the reading, the count and the button sit on it in a frosted box. */
+.region-insights .region-about{position:relative;min-height:560px;padding:0;overflow:visible;display:block}
+.region-about-photo{position:absolute;inset:0 0 auto 0;width:100%;height:84%;object-fit:cover;object-position:50% 20%;border-radius:24px 24px 0 0;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 55%,#0000 100%);mask-image:linear-gradient(180deg,#000 0%,#000 55%,#0000 100%)}
+.region-about-glass{position:absolute;left:20px;right:20px;bottom:0;display:flex;flex-direction:column;align-items:flex-start;gap:16px;box-sizing:border-box;padding:24px;border-radius:24px;border:1px solid #ffffff8c;background:linear-gradient(135deg,#ffffff38,#ffffff1a);-webkit-backdrop-filter:blur(28px) saturate(1.3);backdrop-filter:blur(28px) saturate(1.3);box-shadow:inset 0 1px 0 #ffffffb3,0 12px 32px -16px #7c2d1255}
+.region-about-glass .region-about-head{margin-top:0}
+.region-about-glass .region-about-text{margin-top:0}
+.region-about-glass h2{font-size:22px;line-height:28px}
+.region-about-glass .region-tag{background:#fff;color:#222}
+.region-about-glass .region-guide{align-self:flex-start;width:auto;padding-inline:32px;background:#fff;border-color:#fff;color:#111;text-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.region-insights .region-about-glass :is(h2,p){color:#fff;text-shadow:0 1px 10px #7c2d1259}
+@container (min-width:1001px){.region-insights .region-about{padding-right:0}}
+@media(max-width:1000px){.region-insights .region-about{min-height:600px}}
+
+
+/* More air between the photo card and the map column, without touching the grid that aligns the map with "Precios medios". */
+@container (min-width:1001px){.region-about-photo{right:40px;width:auto}.region-about-glass{right:60px}}
+
+/* Fix for narrower cards: the box sets the card's height (the photo only fills what is above it), a smoked tint keeps the white copy legible on any backdrop, and the button keeps its white fill. */
+.region-insights .region-about{display:flex;flex-direction:column;justify-content:flex-end;padding-top:240px;min-height:560px}
+.region-insights .region-about-photo{inset:0 0 40px 0;height:auto}
+@container (min-width:1001px){.region-insights .region-about-photo{right:40px}}
+.region-insights .region-about-glass{position:relative;left:auto;right:auto;bottom:auto;margin:0 20px 0;background:linear-gradient(135deg,#3c261c8c,#3c261c73);border-color:#ffffff59}
+@container (min-width:1001px){.region-insights .region-about-glass{margin-right:60px}}
+.region-insights .region-about-glass .region-guide{background:#fff;border-color:#fff;color:#111;text-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.region-insights .region-about-glass .region-tag{background:#fff;color:#222}
+
+/* The photo is a replaced element, so `width:auto` meant its natural size and it spilled over the map and cards. It is always sized to the column. */
+.region-insights .region-about-photo{left:0;right:auto;width:100%;max-width:100%}
+@container (min-width:1001px){.region-insights .region-about-photo{width:calc(100% - 40px);right:auto}}
+
+/* Lighter smoked glass for the description box; the median price matches the box's title size. */
+.region-insights .region-about-glass{background:linear-gradient(135deg,#3c261c61,#3c261c45)}
+html body .region-insights .region-featured-price{font-size:22px;line-height:28px}
+
+/* Softer backdrop: lower-contrast blobs with longer falloff over a paler base. */
+.region-insights::before{background:
+    radial-gradient(60% 70% at 8% 8%,#f6a0c88c 0%,#f6a0c800 80%),
+    radial-gradient(64% 74% at 62% 0%,#ff8a3d8c 0%,#ff8a3d00 82%),
+    radial-gradient(56% 66% at 100% 38%,#ffd9a88c 0%,#ffd9a800 80%),
+    radial-gradient(70% 70% at 0% 62%,#ff6a3f80 0%,#ff6a3f00 82%),
+    radial-gradient(80% 65% at 55% 108%,#fb7f7499 0%,#fb7f7400 84%),
+    linear-gradient(180deg,#fff0e4 0%,#ffdcc4 55%,#fdc3b3 100%)}
+
+/* Less blur on the description box. */
+.region-insights .region-about-glass{-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}
+
+/* Hover, like the listing cards: the photo zooms gently inside its own frame, so nothing is ever cut or exposed. */
+.region-insights .region-about{overflow:visible}
+.region-insights .region-about-photo{overflow:hidden;animation:none;transition:none}
+.region-about-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 20%;transform-origin:50% 40%;transition:transform 600ms cubic-bezier(.22,1,.36,1)}
+.region-insights .region-about-glass{transition:translate 400ms var(--flow-motion,ease)}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .region-insights .region-about:hover .region-about-photo img{transform:scale(1.06)}
+  .region-insights .region-about:hover .region-about-glass{translate:0 -4px}
+}
+
+/* Rating descriptions are written to fit two lines, so nothing is clipped. */
+.region-desc p:not(.region-score){-webkit-line-clamp:unset}
+/* Narrower layouts: the description box climbs over the photo so the section stays compact. */
+@container (max-width:1400px){.region-insights .region-about{padding-top:120px;min-height:480px}}
+@media(max-width:1000px){.region-insights .region-about{padding-top:140px;min-height:0}}
+.region-desc p:not(.region-score){text-wrap:balance}
+
+/* Test: white frosted box with dark copy. Delete this block to go back to the smoked glass. */
+html body .region-insights .region-about-glass{background:linear-gradient(135deg,#ffffffb8,#ffffff85);border-color:#ffffffd9;box-shadow:inset 0 1px 0 #fffffff2,0 12px 32px -16px #7c2d1240;-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
+html body .region-insights .region-about-glass :is(h2,p){color:#111;text-shadow:none}
+html body .region-insights .region-about-glass .region-about-text p{color:#333}
+html body .region-insights .region-about-glass .region-tag{background:#0000000f;color:#222;-webkit-backdrop-filter:none;backdrop-filter:none}
+html body .region-insights .region-about-glass .region-guide{background:#fff;border:1px solid #0000001f;color:#111;box-shadow:0 2px 8px #0000000f}
+html body .region-insights .region-about .region-about-glass :is(h2,.region-about-text p){color:#111;text-shadow:none}
+html body .region-insights .region-about .region-about-glass .region-about-text p{color:#222}
+html body .region-insights .region-about .region-about-glass .region-guide{background:transparent;border:1px solid #111;color:#111;box-shadow:none}
+html body .region-insights .region-about .region-about-glass .region-guide{text-shadow:none}
+
+/* Rating cards: 24px padding. */
+html body .region-insights .region-desc{padding:24px}
+.region-guide{transition:background-color 200ms var(--flow-motion,ease)}
+@media(hover:hover) and (pointer:fine){html body .region-insights .region-about .region-about-glass .region-guide:hover{background:#fff}}
+html body .region-insights .region-about .region-about-glass .region-guide{transition:background-color 200ms var(--flow-motion,ease),backdrop-filter 200ms ease,-webkit-backdrop-filter 200ms ease}
+@media(hover:hover) and (pointer:fine){html body .region-insights .region-about .region-about-glass .region-guide:hover{background:#ffffff40;-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3)}}
+
+/* Rating cards: the shadow is a white glow, at rest and on hover. */
+html body .region-insights .region-desc{box-shadow:inset 0 1px 0 #ffffffcc,0 8px 24px -8px #ffffff99}
+html body .region-insights .region-desc:hover{box-shadow:inset 0 1px 0 #ffffffcc,0 18px 36px -8px #ffffffcc}
+
+/* Rating cards: the shadow is a deep burnt orange so it blends with the warm backdrop. */
+html body .region-insights .region-desc{box-shadow:inset 0 1px 0 #ffffffcc,0 8px 24px -10px #9a3412661}
+html body .region-insights .region-desc:hover{box-shadow:inset 0 1px 0 #ffffffcc,0 18px 36px -10px #9a341299}
+html body .region-insights .region-desc,html body .region-insights .region-desc:not(:hover){box-shadow:inset 0 1px 0 #ffffffcc,0 10px 28px -8px #9a341280}
+
+/* Rating cards share the description box's shadow, at rest and on hover. */
+html body .region-insights .region-desc,html body .region-insights .region-desc:not(:hover),html body .region-insights .region-desc:hover{box-shadow:inset 0 1px 0 #fffffff2,0 12px 32px -16px #7c2d1240}
+
+@container (max-width:460px){.price-insights-nearby{padding:0 16px 16px}.price-insights-photo img{left:-42%;width:186%}.price-insights-glass{padding:20px 16px;gap:12px;margin-top:calc(14cqi + 54px)}}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active){.price-insights-glass{background:#fffffff2;-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+.price-insights-nearby .price-insights-metric{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+@media(hover:hover) and (pointer:fine){.price-insights-nearby .price-insights-metric:hover{background:#0000000a}}
+
+/* Resident thumbnails from the Figma: smaller, and cut shorter by the fade so the row stays compact. The white ring is part of the image. */
+.region-raters{padding-right:0;-webkit-mask-image:linear-gradient(90deg,#000 36px,#0000 98%);mask-image:linear-gradient(90deg,#000 36px,#0000 98%)}
+img.region-rater{display:block;width:28px;height:28px;margin-left:-10px;border:0;border-radius:50%;object-fit:cover;background:#fff}
+img.region-rater:first-child{margin-left:0}
+
+/* Entrance: the backdrop fades in, then the photo card, the map and the three rating cards rise in one after another. */
+.region-insights:not([data-revealed])::before{opacity:0}
+.region-insights::before{transition:opacity 700ms var(--flow-motion,ease)}
+.region-insights:not([data-revealed]) :is(.region-about,.region-featured,.region-desc){opacity:0;translate:0 24px}
+.region-insights :is(.region-about,.region-featured,.region-desc){transition-property:opacity,translate,transform,box-shadow;transition-duration:640ms,640ms,240ms,240ms;transition-timing-function:cubic-bezier(.22,1,.36,1)}
+.region-insights[data-revealed] .region-featured{transition-delay:90ms,90ms,0s,0s}
+.region-insights[data-revealed] .region-desc:nth-of-type(3){transition-delay:180ms,180ms,0s,0s}
+.region-insights[data-revealed] .region-desc:nth-of-type(4){transition-delay:260ms,260ms,0s,0s}
+.region-insights[data-revealed] .region-desc:nth-of-type(5){transition-delay:340ms,340ms,0s,0s}
+@media(prefers-reduced-motion:reduce){.region-insights:not([data-revealed]) :is(.region-about,.region-featured,.region-desc){opacity:1;translate:none}.region-insights:not([data-revealed])::before{opacity:1}}
+
+/* The map's points grow in place, one after another, softly. The animation runs on an inner pin (MapLibre positions the outer marker with transform, so scaling it would drift sideways). */
+@keyframes region-poi-grow{from{opacity:0;scale:0}to{opacity:1;scale:1}}
+.region-poi-pin{transform-origin:50% 50%;animation:region-poi-grow 560ms cubic-bezier(.22,1,.36,1) both;animation-delay:calc(450ms + min(var(--i,0),14) * 110ms);animation-play-state:paused}
+.region-insights[data-revealed] .region-map[data-ready] .region-poi-pin{animation-play-state:running}
+@media(prefers-reduced-motion:reduce){.region-poi-pin{animation:none}}
+
+/* Map pins a little smaller. */
+.region-poi{width:26px;height:26px}
+.region-poi img{width:13px;height:13px}
+
+/* Rating cards: a row of overlapping round thumbnails. */
+.region-raters{display:flex;flex:none}
+.region-rater:first-child{margin-left:0}
+
+/* Soft mesh backdrop: overlapping radial glows that dissolve into the page; defined, slightly light top edge, dissolving base. */
+.region-insights::before{
+  background:
+    radial-gradient(55% 60% at 12% 18%,#f9b4d222 0%,#f9b4d200 70%),
+    radial-gradient(50% 58% at 48% 8%,#ffb27a28 0%,#ffb27a00 72%),
+    radial-gradient(46% 56% at 88% 22%,#ffd3a428 0%,#ffd3a400 72%),
+    radial-gradient(52% 60% at 6% 68%,#ff9a7a25 0%,#ff9a7a00 72%),
+    radial-gradient(56% 62% at 52% 82%,#ffa58c29 0%,#ffa58c00 74%),
+    radial-gradient(44% 54% at 94% 78%,#ffc7a02c 0%,#ffc7a000 72%),
+    linear-gradient(180deg,#ffc9a814 0%,#ffc9a800 30%);
+  box-shadow:none;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 74%,#0000 100%);
+  mask-image:linear-gradient(180deg,#000 0%,#000 74%,#0000 100%)}
+
+/* Nearby prices, compact: the woman pops out only a little, with no fade; five neighbourhoods per page with a step control; the metric button is pinned to the card's corner. */
+.price-insights{--i24-pop:56px}
+.price-insights-photo img{opacity:1;filter:none;-webkit-mask-image:none;mask-image:none;left:auto;right:2%;width:min(62%,640px)}
+.price-insights-glass{margin-top:64px;gap:8px;padding:20px 24px 16px}
+.price-insights-nearby{padding:0 24px 20px}
+.price-insights-nearby-top{position:relative;padding-right:196px;min-height:44px;align-items:center}
+.price-insights-nearby-top .price-insights-metric{position:absolute;top:50%;right:0;translate:0 -50%;min-height:44px;padding:0 18px;gap:10px;font-size:15px}
+.price-insights-nearby h2{font-size:22px;line-height:28px}
+.price-insights-areas{padding:0 24px;animation:price-insights-page 360ms var(--flow-motion,ease) both}
+.price-insights-area{padding:12px 0}
+@keyframes price-insights-page{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+.price-insights-steps{display:flex;justify-content:center;gap:6px;padding-top:4px}
+.price-insights-step{width:36px;height:6px;padding:0;border:0;border-radius:99px;background:#00000026;cursor:pointer;transition:background-color 200ms ease,width 200ms ease}
+.price-insights-step[aria-current=true]{background:#222;width:44px}
+.price-insights-step:focus-visible{outline:2px solid #222;outline-offset:3px}
+@media(hover:hover) and (pointer:fine){.price-insights-step:not([aria-current=true]):hover{background:#00000047}}
+@media(prefers-reduced-motion:reduce){.price-insights-areas{animation:none}.price-insights-step{transition:none}}
+@container (max-width:560px){.price-insights-nearby-top{padding-right:0;padding-top:0}.price-insights-nearby-top .price-insights-metric{position:static;translate:none}}
+
+/* Nearby prices, round 2: the photo fills the whole card and fades into it, so the glass box needs far less blur; the card's orange glow may leak outside; white-and-grey step control. */
+.price-insights-nearby{background:linear-gradient(180deg,#fff 0%,#fff6f1 100%)}
+.price-insights-nearby::before{content:'';position:absolute;z-index:-2;inset:-72px -72px -48px -72px;pointer-events:none;background:radial-gradient(46% 44% at 66% 20%,#ff9a6e80 0%,#ffaf896b 22%,#ffc9ad4d 44%,#fff0 76%)}
+.price-insights-photo{top:0;border-radius:31px}
+.price-insights-photo img{top:0;right:0;left:auto;width:auto;height:100%;max-width:none;object-fit:cover;object-position:100% 0;
+  -webkit-mask-image:linear-gradient(90deg,#0000 0%,#000 34%),linear-gradient(180deg,#000 55%,#0000 100%);
+  mask-image:linear-gradient(90deg,#0000 0%,#000 34%),linear-gradient(180deg,#000 55%,#0000 100%);
+  -webkit-mask-composite:source-in;mask-composite:intersect}
+.price-insights-glass{-webkit-backdrop-filter:saturate(150%) blur(5px);backdrop-filter:saturate(150%) blur(5px);background:linear-gradient(147deg,#ffffffb3 0%,#ffffff8c 100%)}
+.price-insights-step{background:#c4c4c4}
+.price-insights-step[aria-current=true]{background:#fff;box-shadow:0 0 0 1px #0000001f,0 1px 4px #00000029}
+@media(hover:hover) and (pointer:fine){.price-insights-step:not([aria-current=true]):hover{background:#a8a8a8}}
+.price-insights{--i24-pop:0px}
+
+/* Round 3: the face stays above the glass box; the leaking glow is masked to an ellipse so it has no square edge. */
+.price-insights-photo img{top:-12px;height:460px;max-height:none}
+.price-insights-glass{margin-top:140px}
+.price-insights-nearby::before{inset:-110px -140px -90px -140px;background:radial-gradient(closest-side,#ff9a6e80 0%,#ffaf896b 30%,#ffc9ad47 58%,#fff0 100%);-webkit-mask-image:radial-gradient(closest-side,#000 0%,#000 35%,#0000 100%);mask-image:radial-gradient(closest-side,#000 0%,#000 35%,#0000 100%)}
+@container (max-width:560px){.price-insights-photo img{height:380px}.price-insights-glass{margin-top:116px}}
+
+/* Switching neighbourhood pages: the rows load one by one (fade up, then the bar grows), each a beat after the last. */
+.price-insights-areas{animation:none}
+@keyframes price-area-in{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+@keyframes price-bar-grow{from{width:0}}
+.price-insights-area{animation:price-area-in 420ms cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--n,0) * 110ms);animation-play-state:paused}
+.price-insights-areas[data-revealed] .price-insights-area{animation-play-state:running}
+.price-insights-bar>span{width:calc(var(--fill,0) * 100%);transition:none;animation:price-bar-grow 640ms cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--n,0) * 110ms + 160ms);animation-play-state:paused}
+.price-insights-areas[data-revealed] .price-insights-bar>span{animation-play-state:running}
+@media(prefers-reduced-motion:reduce){.price-insights-area,.price-insights-bar>span{animation:none}}
+
+/* Round 4: the model's head and face rise above the card (her chin just meets the card's top edge); the glass box starts right under it. */
+.price-insights{--i24-pop:120px}
+.price-insights-photo{top:calc(var(--i24-pop) * -1);bottom:0;overflow:visible;border-radius:0;clip-path:inset(-400px 0 0 0 round 0 0 31px 31px)}
+.price-insights-photo img{top:0;height:460px}
+.price-insights-glass{margin-top:30px}
+@media(max-width:700px){.price-insights{--i24-pop:92px}.price-insights-photo img{height:360px}.price-insights-glass{margin-top:22px}}
+@container (max-width:560px){.price-insights-photo img{height:360px}.price-insights-glass{margin-top:22px}}
+
+/* Switching total price <-> price per m²: the bars slide to their new length, the values and the button label swap with a short fade, the icon flips, and the button gives a little press feedback. */
+.price-insights-bar>span{transition:width 640ms cubic-bezier(.22,1,.36,1)}
+.price-insights-area-price{font-size:15px;animation:price-value-swap 360ms cubic-bezier(.22,1,.36,1) both}
+@keyframes price-value-swap{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
+.price-insights-metric{transition:scale 160ms ease,background-color 200ms ease}
+.price-insights-metric:active{scale:.95}
+.price-insights-metric-icon{transition:rotate 420ms cubic-bezier(.22,1,.36,1)}
+.price-insights-metric-label{display:inline-block}
+@keyframes price-metric-label{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){.price-insights-bar>span,.price-insights-area-price,.price-insights-metric,.price-insights-metric-icon,.price-insights-metric-label{animation:none;transition:none}}
+
+/* Metric swap, no flashing: values roll (old rises out, new rises in) and the bars slide to their new length. Bars grow from zero only when a page enters (see data-grown / data-entering). */
+.price-insights-area-price{animation:none}
+.swap-text{display:inline-block;white-space:pre}
+.swap-char{white-space:pre}
+.swap-text[data-typing] .swap-char{display:inline-block;animation:swap-char-in 180ms cubic-bezier(.25,.1,.25,1) both;animation-delay:calc(var(--c) * 34ms)}
+@keyframes swap-char-in{from{opacity:0;transform:translateY(2px);filter:blur(2px)}to{opacity:1;transform:none;filter:blur(0)}}
+.price-insights-bar>span{animation:none;width:0;transition:width 640ms cubic-bezier(.22,1,.36,1)}
+.price-insights-areas[data-revealed]:not([data-grown]) .price-insights-bar>span{width:0}
+.price-insights-areas[data-grown] .price-insights-bar>span{width:calc(var(--fill,0) * 100%)}
+.price-insights-areas[data-entering] .price-insights-bar>span{transition-delay:calc(var(--n,0) * 110ms + 160ms)}
+@media(prefers-reduced-motion:reduce){.price-insights-areas .price-insights-bar>span{transition:none}.swap-text .swap-char{animation:none!important}}
+
+/* Round 5: the photo is anchored to the card's bottom and fills it up to above the head, fading out with a mask; a soft glow sits behind the head and leaks past the card. */
+.price-insights-nearby{background:linear-gradient(180deg,#fff 0%,#fff7f3 100%)}
+.price-insights-photo img{top:0;bottom:0;right:0;left:auto;height:100%;width:auto;max-width:none;object-fit:cover;object-position:100% 0;
+  -webkit-mask-image:linear-gradient(90deg,#0000 0%,#000 46%),linear-gradient(180deg,#000 0%,#000 38%,#0000 96%);
+  mask-image:linear-gradient(90deg,#0000 0%,#000 46%),linear-gradient(180deg,#000 0%,#000 38%,#0000 96%);
+  -webkit-mask-composite:source-in;mask-composite:intersect}
+.price-insights-glass{margin-top:48px}
+.price-insights-nearby::before{inset:auto;left:calc(60% - 420px);top:-280px;width:840px;height:560px;
+  background:radial-gradient(closest-side,#ff9a6e73 0%,#ffaf8961 32%,#ffc9ad3d 62%,#fff0 100%);
+  -webkit-mask-image:radial-gradient(closest-side,#000 0%,#000 30%,#0000 100%);mask-image:radial-gradient(closest-side,#000 0%,#000 30%,#0000 100%)}
+@media(max-width:700px){.price-insights-glass{margin-top:40px}}
+@container (max-width:560px){.price-insights-photo img{height:100%}.price-insights-glass{margin-top:40px}.price-insights-nearby::before{left:calc(55% - 280px);top:-200px;width:560px;height:400px}}
+
+/* The glass card's title matches the price-range card's title (same size, weight and spacing). */
+html body .price-insights-nearby h2{font-size:20px;line-height:1.3;font-weight:600;letter-spacing:.0703px;color:#111;text-wrap:balance}
+@container (max-width:420px){html body .price-insights-nearby h2{font-size:17px;line-height:24px}}
+/* Softer glow behind the model: lower intensity, longer falloff. */
+.price-insights-nearby::before{background:radial-gradient(closest-side,#ff9a6e4a 0%,#ffaf893d 34%,#ffc9ad26 64%,#fff0 100%)}
+
+/* "Así se vive": the box rises in after the card, its text inks in word by word, and on a hover screen it shows two lines until the card is hovered or focused. */
+.region-insights[data-revealed] .region-about-glass{animation:region-glass-in 700ms cubic-bezier(.22,1,.36,1) 280ms backwards}
+@keyframes region-glass-in{from{opacity:0;translate:0 28px}to{opacity:1;translate:0 0}}
+.region-about-text .region-about-p{flex:none;margin:0;font-size:15px;line-height:24px;-webkit-line-clamp:unset;display:block}
+@media(hover:hover) and (pointer:fine){@container (min-width:1001px){
+  html body .region-insights .region-about .region-about-glass{position:absolute;left:20px;right:60px;bottom:0;margin:0}
+  html body .region-insights .region-about .region-about-text{gap:12px;max-height:48px;overflow:hidden;transition:max-height 520ms var(--flow-motion,ease)}
+  html body .region-insights .region-about:is(:hover,:focus-within) .region-about-text{max-height:340px}
+  html body .region-insights .region-about .region-about-glass{gap:0}
+  html body .region-insights .region-about-glass .region-about-head{margin-bottom:16px}
+  .region-guide-slot{display:grid;grid-template-rows:0fr;width:100%;visibility:hidden;opacity:0;transition:grid-template-rows 520ms var(--flow-motion,ease),opacity 360ms ease,visibility 0s 520ms}
+  .region-guide-slot-in{min-height:0;overflow:hidden;padding-top:0;transition:padding-top 520ms var(--flow-motion,ease)}
+  html body .region-insights .region-about:is(:hover,:focus-within) .region-guide-slot{grid-template-rows:1fr;visibility:visible;opacity:1;transition-delay:0s,120ms,0s}
+  html body .region-insights .region-about:is(:hover,:focus-within) .region-guide-slot-in{padding-top:28px}
+}}
+@media(prefers-reduced-motion:reduce){.region-insights[data-revealed] .region-about-glass{animation:none}.region-guide-slot,.region-guide-slot-in{transition:none}}
+
+/* Minimized prices box: a compact glass bar over the photo; a click (or the chevron) opens the list. */
+html body .price-insights-nearby{padding-top:30px;min-height:440px}
+html body .price-insights-nearby .price-insights-glass{margin-top:auto;gap:0;align-self:flex-start;width:min(100%,380px);transition:width 520ms var(--flow-motion,ease)}
+html body .price-insights-nearby .price-insights-glass[data-open]{width:100%}
+.price-insights-glass:not([data-open]){cursor:pointer}
+.price-insights-nearby-title{display:flex;flex-direction:column;gap:2px;min-width:0}
+.price-insights-peek{margin:0;font-size:14px;line-height:20px;color:#333}
+.price-insights-toggle.icon-btn.icon-btn{flex:none}
+.price-insights-toggle img{transition:rotate 300ms var(--flow-motion,ease)}
+html body .price-insights-nearby-top{padding-right:0;min-height:44px;flex-wrap:nowrap;gap:12px}
+html body .price-insights-nearby-top .price-insights-metric{position:static;translate:none;margin-left:auto}
+html body .price-insights-nearby-top .price-insights-metric+.price-insights-toggle{margin-left:0}
+.price-insights-glass:not([data-open]) .price-insights-toggle{margin-left:auto}
+.price-insights-body{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows 480ms var(--flow-motion,ease),visibility 0s 480ms}
+.price-insights-glass[data-open] .price-insights-body{grid-template-rows:1fr;visibility:visible;transition-delay:0s}
+.price-insights-body-in{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:8px}
+.price-insights-body-in>:first-child{margin-top:12px}
+@container (max-width:560px){html body .price-insights-nearby-top{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.price-insights-body,.price-insights-toggle img,html body .price-insights-nearby .price-insights-glass{transition:none}}
+
+/* The metric button matches the round action buttons: white frosted glass, 40 px tall, no black outline. */
+html body .price-insights-nearby-top .price-insights-metric{box-sizing:border-box;min-height:var(--icon-action,40px);height:var(--icon-action,40px);padding:0 16px;gap:8px;font-size:14px;line-height:20px;font-weight:600;color:#111;border:1px solid rgba(0,0,0,.06);border-radius:999px;background:#ffffffeb;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 1px 2px rgba(0,0,0,.05),0 6px 16px rgba(0,0,0,.07)}
+html body .price-insights-nearby-top .price-insights-metric img{width:16px;height:16px}
+@media(hover:hover) and (pointer:fine){html body .price-insights-nearby-top .price-insights-metric:hover{background:#fff}}
+
+/* Page steps: taller, with the active one in the brand orange instead of a white pill with a shadow. */
+.price-insights-step{height:10px}
+.price-insights-step[aria-current=true]{background:#f50;box-shadow:none}
+.price-insights-step:focus-visible{outline-color:#b43c00}
+
+/* Minimized box: the arrow sits in the top-right corner so the summary line runs the full width. */
+html body .price-insights-nearby-top{align-items:flex-start}
+.price-insights-peek{margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .price-insights-glass[data-open] .price-insights-nearby-top{align-items:center}
+
+/* Celular: a seta de minimizar vai para o canto superior direito do cartão; o título deixa espaço para ela e o botão de métrica fica na linha de baixo. */
+@container (max-width:560px){
+  html body .price-insights-nearby-top{position:relative}
+  html body .price-insights-nearby-top .price-insights-nearby-title{padding-right:52px}
+  html body .price-insights-nearby-top .price-insights-toggle.icon-btn{position:absolute;top:0;right:0;margin:0}
+  html body .price-insights-glass:not([data-open]) .price-insights-nearby-top .price-insights-toggle.icon-btn{margin:0}
+}
+
+/* Notas da região: no desktop o invólucro some e os cartões seguem na grade; no celular viram um carrossel horizontal com snap. */
+.region-reads{display:contents}
+@container (max-width:640px){
+  .region-reads{display:flex;gap:24px;min-width:0;margin-inline:calc(var(--home-page-gutter) * -1);padding:0 var(--home-page-gutter) 20px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--home-page-gutter);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .region-reads::-webkit-scrollbar{display:none}
+  .region-reads:focus-visible{outline:2px solid #f50;outline-offset:-2px;border-radius:24px}
+  .region-reads>.region-desc{flex:0 0 min(78%,320px);box-sizing:border-box;scroll-snap-align:start}
+}
+
+/* Celular: o mapa cobre o cartão inteiro e o painel de preço fica por cima, em vidro e centralizado (inclui o nome do bairro). */
+@container (max-width:640px){
+  html body .region-featured{position:relative;display:block;min-height:440px;background:#f5f5f5}
+  html body .region-featured .region-map-bg{position:absolute;inset:0;height:auto;flex:none}
+  html body .region-featured .region-glass{position:absolute;left:20px;right:20px;bottom:20px;top:auto;z-index:2;width:auto;max-width:none;margin:0;padding:24px;align-items:flex-start;text-align:left;border-radius:16px;border:1px solid #ffffffb3;background:linear-gradient(135deg,#ffffff80,#ffffff47);-webkit-backdrop-filter:blur(12px) saturate(170%);backdrop-filter:blur(12px) saturate(170%);box-shadow:inset 0 1px 0 #ffffffd9,0 10px 28px -14px #3b2a2059}
+  html body .region-featured .region-glass-link .region-link{justify-content:flex-start;gap:6px}
+  html body .region-featured .region-quality{top:20px;left:20px;right:auto;bottom:auto;max-width:calc(100% - 88px)}
+  html body .region-featured .region-zoom{top:20px;right:20px}
+}
+
+/* Celular: o mesmo espaço (o maior, 24 px) entre card do bairro, mapa e notas. */
+@container (max-width:640px){
+  html body .region-layout,html body .search-flow-page .region-insights .region-layout{gap:24px}
+}
+
+/* Celular: o cartão do bairro começa curto (três linhas do primeiro parágrafo) e abre ao toque, com a altura animada. */
+html body .region-insights .region-about .region-about-toggle.icon-btn{display:none}
+@container (max-width:640px){
+  html body .region-insights .region-about{display:flex;flex-direction:column;justify-content:flex-end;min-height:440px;cursor:pointer}
+  html body .region-insights .region-about-glass{position:relative;gap:0;margin:0 20px 20px}
+  html body .region-insights .region-about-glass .region-about-head{padding-right:52px;margin-bottom:16px}
+  html body .region-insights .region-about .region-about-text{overflow:hidden;max-height:72px;transition:max-height 560ms var(--flow-motion,cubic-bezier(.22,1,.36,1))}
+  html body .region-insights .region-about[data-more] .region-about-text{max-height:480px}
+  html body .region-insights .region-about .region-about-text>:not(:first-child){opacity:0;transition:opacity 220ms ease}
+  html body .region-insights .region-about[data-more] .region-about-text>:not(:first-child){opacity:1;transition:opacity 380ms ease 160ms}
+  html body .region-insights .region-about .region-guide-slot{display:grid;grid-template-rows:0fr;width:100%;visibility:hidden;opacity:0;transition:grid-template-rows 560ms var(--flow-motion,cubic-bezier(.22,1,.36,1)),opacity 220ms ease,visibility 0s 560ms}
+  html body .region-insights .region-about .region-guide-slot-in{min-height:0;overflow:hidden;padding-top:0;transition:padding-top 560ms var(--flow-motion,cubic-bezier(.22,1,.36,1))}
+  html body .region-insights .region-about[data-more] .region-guide-slot{grid-template-rows:1fr;visibility:visible;opacity:1;transition-delay:0s,200ms,0s}
+  html body .region-insights .region-about[data-more] .region-guide-slot-in{padding-top:20px}
+  html body .region-insights .region-about .region-about-toggle.icon-btn{position:absolute;top:16px;right:16px;display:inline-grid;place-items:center;flex:none;margin:0}
+  .region-about-toggle img{transition:rotate 360ms var(--flow-motion,ease)}
+}
+@media(prefers-reduced-motion:reduce){.region-about-toggle img{transition:none}html body .region-insights .region-about .region-about-text,html body .region-insights .region-about .region-about-text>*,html body .region-insights .region-about .region-guide-slot,html body .region-insights .region-about .region-guide-slot-in{transition:none!important}}
+
+/* Celular: a modelo fica dentro da caixa (sem vazar por cima) e as duas seções de preço ficam mais próximas. */
+@media(max-width:700px){
+  html body .price-insights{--i24-pop:0px}
+  html body .price-insights .price-insights-photo{top:0;overflow:hidden;clip-path:none;border-radius:31px}
+  html body .price-insights .price-insights-layout{gap:24px}
+}
+
+/* Celular: o botão de métrica fica alinhado à esquerda, embaixo do título. */
+@container (max-width:560px){
+  html body .price-insights-nearby-top .price-insights-metric,html body .price-insights-nearby-top .price-insights-metric+.price-insights-toggle{margin-left:0}
+  html body .price-insights-nearby-top .price-insights-metric{margin-right:auto}
+}
+
+/* Celular: mais desfoque e uma transparência equilibrada no painel de preços, para a lista ler melhor sobre a foto. */
+@media(max-width:700px){
+  html body .price-insights-nearby .price-insights-glass{background:linear-gradient(147deg,#ffffffb3 0%,#ffffff8c 100%);-webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(12px) saturate(150%)}
+}
+
+/* Celular: com a caixa de preços aberta, a foto sai deslizando para a esquerda enquanto esmaece, e fica só o gradiente do fundo; ao fechar, volta pelo mesmo caminho. */
+@media(max-width:700px){
+  html body .price-insights .price-insights-photo{transition:translate 640ms cubic-bezier(.22,1,.36,1),opacity 480ms ease,filter 480ms ease}
+  html body .price-insights .price-insights-nearby:has(.price-insights-glass[data-open]) .price-insights-photo{translate:-32% 0;opacity:0;filter:blur(6px)}
+}
+@media(max-width:700px) and (prefers-reduced-motion:reduce){
+  html body .price-insights .price-insights-photo{transition:none}
+}
+
+/* Sem linhas separando os bairros na lista de preços. */
+html body .price-insights-area+.price-insights-area{border-top:0}
+
+/* O botão de métrica usa o mesmo fundo de vidro da seta de expansão (icon-btn--solid). */
+html body .price-insights-nearby-top .price-insights-metric{background:rgba(255,255,255,.7)}
+@media(hover:hover) and (pointer:fine){html body .price-insights-nearby-top .price-insights-metric:hover{background:rgba(255,255,255,.9)}}
+@media(prefers-reduced-transparency:reduce){html body .price-insights-nearby-top .price-insights-metric{background:#fff}}
+
+/* Celular: a caixa de preços usa 20 px de espaço, como as caixas do bairro e do mapa (do cartão até a caixa e dentro dela). */
+@media(max-width:700px){
+  html body .price-insights-nearby{padding:20px}
+  html body .price-insights-nearby .price-insights-glass{padding:20px}
+}
+
+/* MLP P0: results spacing, visit carousel band and "see all" card (not in v3). */
 /* The price rail already keeps 8px under its cards, so the section gives 8px less: the gap to the next section is the standard one. */
 body .search-flow-page .flow-listings .discovery-section.neighborhood-section{padding-bottom:calc(var(--results-section-pad) - 8px)}
 /* Nearby carousel to the region section: half the old gap (56 + 56 of padding became 0 + 28; the visit cards keep their button slot). */
@@ -331,16 +722,25 @@ body .search-flow-page .flow-listings .discovery-section.nearby-results.no-visit
 body .search-flow-page .flow-listings .discovery-section.visit-carousel{padding-block:24px 32px}
 /* Carousel variation: 24px from the h1 to the carousel, and 48px between the rows of the results block. */
 body .search-flow-page .flow-listings .nearby-results+.region-insights{padding-top:var(--results-section-pad)}
-.region-featured-photo.is-map:hover .region-map{filter:brightness(.97)}
-
-/* "Mostrar guía del barrio": secondary button at the foot of the about card. */
-.region-guide{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
-.region-guide-note{margin:0;min-height:18px;font-size:13px;line-height:18px;color:#6a6a6a}
-.region-guide-note:empty{display:none}
 
 /* Carousel layout: the visit carousel opens the results, wrapped in a light gray band. */
-body .search-flow-page .flow-listings .discovery-section.visit-carousel.is-top{margin:0 -24px 64px;padding:64px 24px;border-radius:16px;background:#fffaf7}
+body .search-flow-page .flow-listings .discovery-section.visit-carousel.is-top{margin:0 -24px 64px;padding:64px 24px;border-radius:16px;background:transparent}
 body .search-flow-page .flow-listings .discovery-section.visit-carousel.is-top .discovery-rail{padding-bottom:0;margin-bottom:0}
+/* Soft orange aurora behind the carousel: three blurred-looking radial glows drift slowly on a warm base. Decorative only; it stays behind the cards and stops under reduced motion. */
+body .search-flow-page .flow-listings .discovery-section.visit-carousel.is-top{position:relative;isolation:isolate}
+body .search-flow-page .flow-listings .discovery-section.visit-carousel.is-top::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
+  background:
+    radial-gradient(42% 60% at 18% 30%,rgba(255,190,150,.22),transparent 70%),
+    radial-gradient(38% 55% at 80% 25%,rgba(255,170,130,.16),transparent 70%),
+    radial-gradient(45% 60% at 60% 85%,rgba(255,205,170,.24),transparent 70%),
+    #fffbf8;
+  background-size:160% 160%,160% 160%,160% 160%,auto;background-repeat:no-repeat;
+  animation:visit-aurora 16s ease-in-out infinite alternate}
+@keyframes visit-aurora{
+  0%{background-position:0% 0%,100% 0%,50% 100%,0 0}
+  50%{background-position:40% 60%,60% 30%,20% 70%,0 0}
+  100%{background-position:100% 100%,0% 70%,90% 20%,0 0}}
+@media(prefers-reduced-motion:reduce){body .search-flow-page .flow-listings .discovery-section.visit-carousel.is-top::before{animation:none}}
 @media(max-width:640px){body .search-flow-page .flow-listings .discovery-section.visit-carousel.is-top{margin:0 -16px 48px;padding:64px 16px;border-radius:0}}
 @media(hover:hover) and (pointer:fine){
   /* The visit button only shows on hover, so the band keeps no slot for it: it hangs inside the 64px band padding. */
@@ -368,56 +768,6 @@ body .search-flow-page .flow-listings .discovery-section.visit-carousel.is-top .
 @media(prefers-reduced-motion:reduce){.visit-all-card,.visit-all-glass,.visit-all-glass::after{transition:none}.visit-all-card:hover{transform:none}}
 .visit-all-card{background-position:center 30%}
 
-/* "Así se vive": first box without surface, left aligned; the map lines up with the "Precios medios" title; glass rating cards. */
-.region-about{padding:0 48px 0 0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;transform:none}
-.region-about:hover{box-shadow:none}
-.region-about-body{align-items:flex-start}
-.region-about .region-fan{align-self:flex-start}
-.region-guide{align-items:flex-start}
-.region-guide .btn-secondary{width:auto;padding-inline:32px}
-.region-info{box-shadow:inset 0 1px 0 #fffc,0 0 0 1px #0000000a,0 14px 24px -12px color-mix(in srgb,var(--tone) 32%,transparent)}
-.region-info:hover{box-shadow:inset 0 1px 0 #fffc,0 0 0 1px #0000000a,0 18px 28px -12px color-mix(in srgb,var(--tone) 45%,transparent)}
-.region-info-title{font-size:14px;line-height:1.3;font-weight:500;color:#333}
-.region-score{margin:0;display:flex;align-items:baseline;gap:2px;line-height:1}
-.region-score strong{font-size:24px;font-weight:600;color:#000}
-.region-score span{font-size:14px;color:#737373}
-.region-info-text{-webkit-line-clamp:3;line-clamp:3}
-@container (max-width:1000px){.region-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.region-about{padding-right:0}}
-@container (max-width:640px){.region-grid{grid-template-columns:minmax(0,1fr)}.region-about{padding:0}}
-
-/* Figma 13324:30301 */
-.region-about{padding-top:32px}
-.region-fan-photo{box-shadow:0 2px 8px #00000021}
-.region-title{gap:8px;margin-bottom:0;padding-top:28px}
-.region-about h2{font-size:20px;line-height:26px;letter-spacing:-.6px}
-.region-tag{min-height:32px;padding:0 12px;font-size:14px;line-height:20px}
-.region-about .region-copy{gap:12px}
-.region-reading{font-size:15px;line-height:24px}
-.region-guide .btn-secondary{min-height:48px;border-width:1px;font-size:16px;line-height:20px;letter-spacing:-.3125px}
-.region-median{background:#e9ece6;border:1px solid #0000000f;border-radius:24px;box-shadow:none}
-.region-median-panel{width:min(320px,calc(100% - 48px));margin:24px;padding:20px;gap:12px;border:1px solid #fff9;border-radius:20px;background:linear-gradient(148deg,#ffffffa6,#ffffff73);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 #fffc,0 8px 24px #00000014}
-.region-median .region-figure{font-size:32px;line-height:40px;font-weight:600;letter-spacing:-.96px}
-.region-median-panel .region-muted{font-size:15px;line-height:22px;color:#000}
-.region-median-panel .region-link{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:0;padding:8px 0 0;font-size:15px;line-height:22px;font-weight:600}
-.region-link-value{display:inline-flex;align-items:center;gap:4px;line-height:24px}
-.region-link-value img{margin:0}
-.region-median-panel .region-link:hover{text-decoration:none}
-.region-median-panel .region-link:hover .region-link-value{text-decoration:underline}
-.region-quality{right:24px;bottom:26px;padding:10px 16px;border:1px solid #0000000f;background:#ffffffe6;box-shadow:0 6px 16px #00000012;font-size:14px;line-height:18px}
-.region-map-bg .maplibregl-ctrl-top-right{top:16px;right:16px}
-.region-map-bg .maplibregl-ctrl-group{border-radius:12px;box-shadow:0 2px 8px #00000033}
-.region-info{border-color:#ffffffb3;background:linear-gradient(139deg,#ffffffd9,#ffffffa6);box-shadow:0 0 0 1px #0000000a,inset 0 1px 0 #fffc,0 8px 24px -12px color-mix(in srgb,var(--tone) 30%,transparent)}
-.region-info:hover{box-shadow:0 0 0 1px #0000000a,inset 0 1px 0 #fffc,0 12px 28px -12px color-mix(in srgb,var(--tone) 42%,transparent)}
-.region-info .region-tile-panel{gap:16px;padding:32px}
-.region-info-title{font-size:14px;line-height:22px;font-weight:600;color:#555;letter-spacing:-.42px}
-.region-score strong{letter-spacing:-.48px;line-height:24px;color:#111}
-.region-score span{margin-left:2px}
-.region-info-text{margin-top:auto;font-size:14px;line-height:22px;color:#333}
-/* Spacing: 24px from the photos to the title, 16px from the title to the description. */
-.region-about-body{gap:0}
-.region-about .region-fan{height:calc(var(--photo) * 1.24);margin-bottom:24px}
-.region-title{padding-top:0;margin-bottom:4px}
-/* Median card: description and link at 14px. */
-.region-median-panel .region-muted{font-size:14px;line-height:20px}
-.region-median-panel .region-link{font-size:14px;line-height:20px}
-.region-link-value{line-height:22px}
+/* P0: the guide button has no destination in the prototype, so it shows a short note. */
+.region-guide-note{margin:8px 0 0;min-height:18px;font-size:13px;line-height:18px;color:#6a6a6a}
+.region-guide-note:empty{display:none}

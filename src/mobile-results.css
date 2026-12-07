@@ -100,20 +100,10 @@
   html body .search-flow-page :is(.btn-secondary,.mini-secondary,.all-filters-clear,.pp-pill){font-size:14px}
 
   /* Region and price blocks */
-  html body .price-insights-nearby-top{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
-  html body .price-insights-nearby-top h2{flex:1 1 0;min-width:0}
-  html body .price-insights-nearby-top .price-insights-metric{flex:none;gap:8px;padding:8px 12px;font-size:14px}
   /* Each neighborhood is one full-width row: name left, price right, the bar across the whole width below. */
-  html body .price-insights-areas{display:grid;grid-template-columns:1fr;row-gap:28px;width:100%}
-  html body .price-insights-area{display:grid;grid-column:1/-1;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name price" "bar bar";column-gap:12px;row-gap:12px;align-items:center;width:100%}
-  html body .price-insights-area-name{grid-area:name;justify-self:start}
-  html body .price-insights-area-price{grid-area:price;min-width:0;font-size:14px;text-align:right}
-  html body .price-insights-area .price-insights-bar{grid-area:bar}
-  html body .price-insights-bar{display:block;width:100%;height:6px}
   html body .region-insights .btn-secondary,html body .region-insights [class*=guide] button{width:100%}
 
   /* FAQ */
-  html body .search-faq-link img{display:none}
 
   /* Floating pills (Figma 13257:7578): map and saved search */
   html body .map-float{inset:auto 0 calc(16px + env(safe-area-inset-bottom,0px)) 0;width:auto;height:auto;overflow:visible;border-radius:0;background:none;box-shadow:none;pointer-events:none;display:flex;justify-content:center}
@@ -151,11 +141,8 @@
 }
 
 /* Related searches, FAQ link and other "Ver más" patterns (hidden on desktop) */
-.home-links-more,.search-faq-cta.is-after{display:none}
+.home-links-more{display:none}
 @media(max-width:700px){
-  html body .search-faq-cta.is-before{display:none}
-  html body .search-faq-cta.is-after{display:block;align-self:center;min-height:44px;padding:8px 0;margin-top:-16px;text-align:center;font-size:14px}
-  html body .search-faq-count{text-align:center}
   html body .home-links-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 16px}
   html body .home-links-grid li[data-extra]{display:none}
   html body .home-links-grid.is-expanded li[data-extra]{display:block}
@@ -325,3 +312,21 @@
 .pp-fair-rule{margin-top:32px}
 .pp-fair-scale{margin-top:16px}
 .pp-fair{padding-bottom:24px}
+
+/* Region, price and FAQ sections on a phone (ported from prototype v3). */
+@media(max-width:700px){
+  html body .region-insights .region-guide{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box}
+  html body .price-insights-nearby-top{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+  html body .price-insights-nearby-top h2{flex:1 1 0;min-width:0}
+  html body .price-insights-nearby-top .price-insights-metric{flex:none;gap:6px;padding:8px 12px;min-height:40px;font-size:14px;white-space:nowrap}
+  html body .price-insights-areas{display:flex;flex-direction:column;align-items:stretch;width:100%;gap:0;padding:4px 4px}
+  html body .price-insights-area{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-column:auto;width:100%;box-sizing:border-box;align-items:baseline;row-gap:12px;column-gap:16px;padding:16px 0}
+  html body .price-insights-area-name{justify-self:start;text-align:left}
+  html body .price-insights-area-price{justify-self:end;min-width:0;padding:0;font-size:14px;line-height:20px}
+  html body .price-insights-bar{grid-column:1/-1;grid-row:2;width:100%;height:4px;border-radius:2px}
+  html body .price-insights-bar>span{height:4px;border-radius:2px}
+  html body .search-flow-page .search-faq-head{margin-bottom:0}
+  html body .search-flow-page .search-faq{gap:20px}
+  html body .search-flow-page .price-insights-layout,
+  html body .search-flow-page .region-layout{gap:20px}
+}

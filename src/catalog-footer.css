@@ -1,12 +1,6 @@
-.catalog-footer{container-type:inline-size;background:#fffaf7;color:#000;padding:0 var(--home-page-gutter);overflow:hidden}
-.catalog-footer-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px 24px;padding:32px 0 40px;border-bottom:1px solid #c8c8c8}
-/* "Para explorar más": a small label, then each entry as a bold title over a grey hint, the social icons closing the row. */
-.catalog-explore{display:contents}
-.catalog-explore>strong{grid-column:1 / -1;font-size:13px;font-weight:600;line-height:18px;white-space:nowrap}
-.catalog-pills{display:flex;flex-wrap:wrap;gap:16px 48px;min-width:0}
-.catalog-pills button{display:flex;flex-direction:column;gap:4px;padding:0;border:0;border-radius:0;background:transparent;color:#000;box-shadow:none;text-align:left;cursor:pointer}
-.catalog-pills button strong{font-size:14px;font-weight:600;line-height:20px}
-.catalog-pills button span{font-size:13px;font-weight:400;line-height:18px;color:#6b6b6b}
+.catalog-footer{container-type:inline-size;position:relative;isolation:isolate;background:#fff;color:#000;padding:0 var(--home-page-gutter);overflow:hidden}
+/* Fundo em manchas rosa, laranja e pêssego bem leves, que esmaecem para o branco no topo e na base. */
+.catalog-footer::before{content:'';position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(55% 60% at 12% 18%,#f9b4d233 0%,#f9b4d200 70%),radial-gradient(50% 58% at 48% 8%,#ffb27a33 0%,#ffb27a00 72%),radial-gradient(46% 56% at 88% 22%,#ffd3a438 0%,#ffd3a400 72%),radial-gradient(52% 60% at 6% 68%,#ff9a7a30 0%,#ff9a7a00 72%),radial-gradient(56% 62% at 52% 82%,#ffa58c33 0%,#ffa58c00 74%),radial-gradient(44% 54% at 94% 78%,#ffc7a038 0%,#ffc7a000 72%),linear-gradient(180deg,#fff1e8 0%,#ffe9dd 60%,#fff6f0 100%);-webkit-mask-image:linear-gradient(180deg,#0000 0%,#000 24%,#000 86%,#0000 100%);mask-image:linear-gradient(180deg,#0000 0%,#000 24%,#000 86%,#0000 100%)}
 .catalog-social{display:flex;gap:16px;flex:none}
 .catalog-social button{display:grid;place-items:center;width:var(--icon-action);height:var(--icon-action);padding:0;border:0;border-radius:50%;background:#fff;color:#000;box-shadow:0 1px 45px #5f63781a,0 8px 20px #5f63781a;cursor:pointer;line-height:0}
 .catalog-social img{display:block;width:40px;height:40px}
@@ -31,9 +25,23 @@
 .catalog-footer .footer-language{min-height:32px;padding:0 8px;border:1px solid #c8c8c8;border-radius:8px;background:#fff;font-size:12px;font-weight:400;line-height:20.4px}
 .catalog-footer button:focus-visible,.catalog-footer select:focus-visible{outline:2px solid #e64d00;outline-offset:3px}
 .site-footer .brand-mark{display:block;width:auto;height:28px}
-@media(hover:hover) and (pointer:fine){.catalog-pills button:hover strong{color:#e64d00}.catalog-footer-grid li button:hover,.catalog-legal button:hover{color:#e64d00}}
+@media(hover:hover) and (pointer:fine){.catalog-footer-grid li button:hover,.catalog-legal button:hover{color:#e64d00}}
 @media(max-width:1100px){.catalog-footer-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.catalog-app{grid-column:1 / -1}}
-@media(max-width:700px){.catalog-footer-top{display:flex;align-items:flex-start;flex-direction:column;gap:16px;padding-bottom:32px}.catalog-pills{gap:24px}.catalog-footer-grid{grid-template-columns:1fr 1fr;gap:28px 24px;padding:32px 0}.catalog-footer-grid h2{margin-bottom:16px}.catalog-legal{align-items:flex-start;flex-direction:column}.catalog-legal-end{margin-left:0;align-items:flex-start;flex-direction:column}.catalog-legal-links{flex-direction:column;align-items:flex-start;gap:12px}.catalog-legal-links>*+*::before{content:none;margin:0}}
+@media(max-width:700px){.catalog-footer-grid{grid-template-columns:1fr 1fr;gap:28px 24px;padding:32px 0}.catalog-footer-grid h2{margin-bottom:16px}.catalog-legal{align-items:flex-start;flex-direction:column}.catalog-legal-end{margin-left:0;align-items:flex-start;flex-direction:column}.catalog-legal-links{flex-direction:column;align-items:flex-start;gap:12px}.catalog-legal-links>*+*::before{content:none;margin:0}}
 @media(max-width:420px){.catalog-footer-grid{grid-template-columns:minmax(0,1fr)}}
-/* Phone: the explore pills become one swipeable row that bleeds to the screen edges. */
-@media(max-width:700px){.catalog-explore{width:100%;flex-direction:column;align-items:flex-start;gap:12px}.catalog-pills{flex-wrap:nowrap;align-self:stretch;gap:24px;margin-inline:calc(var(--home-page-gutter) * -1);padding:3px var(--home-page-gutter);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-inline:var(--home-page-gutter);scrollbar-width:none;-webkit-overflow-scrolling:touch}.catalog-pills::-webkit-scrollbar{display:none}.catalog-pills button{flex:none;white-space:nowrap;scroll-snap-align:start}.catalog-social{align-self:stretch;justify-content:space-between;gap:8px}}
+/* Phone: the explore links take two columns; the social icons spread across the width. */
+@media(max-width:700px){.catalog-social{align-self:stretch;justify-content:space-between;gap:8px}}
+
+/* Explore more: five links, each a bold title over a gray description, with the social icons centred on the links row. */
+.catalog-footer-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px 80px;padding:32px 0;border-bottom:1px solid #ffe6d8}
+.catalog-explore{display:contents}
+.catalog-explore>strong{grid-column:1/-1;font-size:13px;font-weight:600;line-height:1.4;color:#000}
+.catalog-explore-links{list-style:none;display:flex;justify-content:space-between;gap:20px 24px;margin:0;padding:0}
+.catalog-explore-links li{min-width:0}
+.catalog-explore-links button{display:flex;flex-direction:column;gap:2px;padding:0;border:0;background:none;font:inherit;text-align:left;cursor:pointer}
+.catalog-explore-links strong{font-size:14px;font-weight:600;line-height:1.35;color:#222}
+.catalog-explore-links span{font-size:13px;line-height:1.4;color:#6a6a6a}
+.catalog-explore-links button:focus-visible{outline:2px solid #f50;outline-offset:4px;border-radius:4px}
+@media(hover:hover) and (pointer:fine){.catalog-explore-links button:hover strong{color:#e64d00}}
+@media(max-width:1100px){.catalog-explore-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.catalog-footer-top{grid-template-columns:minmax(0,1fr);gap:20px}.catalog-explore-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.catalog-explore-links strong{font-size:13px}.catalog-explore-links span{font-size:12px}}

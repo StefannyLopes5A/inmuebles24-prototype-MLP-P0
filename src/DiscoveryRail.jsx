@@ -22,9 +22,9 @@ export function useRailScroll(deps = []) {
   return {rail, position, measure, move};
 }
 
-export function RailHeading({title, subtitle, titleId, prevLabel, nextLabel, position, onMove, nextDisabled = false}) {
+export function RailHeading({title, subtitle, lead, titleId, prevLabel, nextLabel, position, onMove, nextDisabled = false}) {
   return <div className="discovery-heading">
-    <div><h2 id={titleId}>{title}</h2>{subtitle && <p>{subtitle}</p>}</div>
+    <div><h2 id={titleId}>{title}</h2>{subtitle && <p>{subtitle}</p>}{lead}</div>
     <div className="rail-controls">
       <button className="icon-button" aria-label={prevLabel} disabled={position.start} onClick={() => onMove(-1)}><Icon name="back"/></button>
       <button className="icon-button" aria-label={nextLabel} disabled={position.end || nextDisabled} onClick={() => onMove(1)}><Icon name="arrow"/></button>

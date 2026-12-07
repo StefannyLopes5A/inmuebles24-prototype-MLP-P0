@@ -720,15 +720,33 @@ body .search-flow-page .flow-listings .discovery-section.nearby-results{padding-
 body .search-flow-page .flow-listings .discovery-section.nearby-results.no-visit{padding-bottom:var(--results-section-pad)}
 /* The visit carousel sits above the results: breathing room before the grid instead of the nearby-results tightness. */
 body .search-flow-page .flow-listings .discovery-section.visit-carousel{padding-block:24px 32px}
+/* Both visit carousels (top and middle of the results) share this look and get more air before and after it. */
+body .search-flow-page .flow-listings .discovery-section.visit-carousel{margin-block:48px}
+/* The top carousel sits right under the results title, so it gets less air above it. */
+body .search-flow-page .flow-listings .discovery-section.visit-carousel.is-top{margin-top:16px;padding-top:8px}
 /* Carousel variation: 24px from the h1 to the carousel, and 48px between the rows of the results block. */
 body .search-flow-page .flow-listings .nearby-results+.region-insights{padding-top:var(--results-section-pad)}
 
 /* Carousel layout: the visit carousel opens the results, wrapped in a light gray band. */
-body .search-flow-page .flow-listings .discovery-section.visit-carousel.is-top{margin:0 -24px 64px;padding:64px 24px;border-radius:16px;background:transparent}
-body .search-flow-page .flow-listings .discovery-section.visit-carousel.is-top .discovery-rail{padding-bottom:0;margin-bottom:0}
+/* Both visit carousels show no title or subtitle (they stay for screen readers); Bianca's typed line sits on the left and the arrows on the right. */
+body .search-flow-page .flow-listings .discovery-section.visit-carousel .discovery-heading{align-items:center;margin-bottom:16px}
+body .search-flow-page .flow-listings .discovery-section.visit-carousel .discovery-heading>div:first-child{flex:1;min-width:0}
+body .search-flow-page .flow-listings .discovery-section.visit-carousel .discovery-heading h2,
+body .search-flow-page .flow-listings .discovery-section.visit-carousel .discovery-heading>div:first-child>p{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.visit-lead{display:flex;align-items:center;gap:12px;min-height:40px}
+.visit-lead .mora-signature{flex:none}
+.visit-lead-text{min-width:0;flex:1}
+.visit-lead .mora-words,.visit-lead .mora-thinking{margin:0;font-size:16px;line-height:22px;letter-spacing:-.2px;color:#222;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:900px){.visit-lead .mora-words,.visit-lead .mora-thinking{white-space:normal;font-size:14px;line-height:20px}}
+/* Phones: the Bianca mark sits above the sentence (two lines at most) (the rail has no edge fade, like the nearby results). */
+@media(max-width:640px){
+  .visit-lead{flex-direction:column;align-items:flex-start;gap:4px}
+  .visit-lead-text{flex:none;width:100%;min-height:40px}
+  .visit-lead .mora-words,.visit-lead .mora-thinking{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+}
 /* Soft orange aurora behind the carousel: three blurred-looking radial glows drift slowly on a warm base. Decorative only; it stays behind the cards and stops under reduced motion. */
-body .search-flow-page .flow-listings .discovery-section.visit-carousel.is-top{position:relative;isolation:isolate}
-body .search-flow-page .flow-listings .discovery-section.visit-carousel.is-top::before{content:"";position:absolute;inset:-12% -6%;z-index:-1;pointer-events:none;
+body .search-flow-page .flow-listings .discovery-section.visit-carousel{position:relative;isolation:isolate}
+body .search-flow-page .flow-listings .discovery-section.visit-carousel::before{content:"";position:absolute;inset:-12% -6%;z-index:-1;pointer-events:none;
   background:
     radial-gradient(34% 42% at 20% 38%,rgba(255,180,135,.30),rgba(255,180,135,0) 100%),
     radial-gradient(30% 40% at 78% 30%,rgba(255,160,120,.22),rgba(255,160,120,0) 100%),
@@ -739,15 +757,9 @@ body .search-flow-page .flow-listings .discovery-section.visit-carousel.is-top::
   0%{transform:translate3d(-4%,-3%,0) scale(1)}
   50%{transform:translate3d(3%,4%,0) scale(1.08)}
   100%{transform:translate3d(5%,-2%,0) scale(1.02)}}
-@media(prefers-reduced-motion:reduce){body .search-flow-page .flow-listings .discovery-section.visit-carousel.is-top::before{animation:none}}
-@media(max-width:640px){body .search-flow-page .flow-listings .discovery-section.visit-carousel.is-top{margin:0 -16px 48px;padding:64px 16px;border-radius:0}}
-@media(hover:hover) and (pointer:fine){
-  /* The visit button only shows on hover, so the band keeps no slot for it: it hangs inside the 64px band padding. */
-  body .search-flow-page .flow-listings .discovery-section.visit-carousel.is-top{padding-bottom:0}
-  body .search-flow-page .flow-listings .discovery-section.visit-carousel.is-top .discovery-rail{padding-bottom:64px}
-  body .search-flow-page .flow-listings .discovery-section.visit-carousel.is-top .discovery-item.has-visit .discovery-card{padding-bottom:0}
-  body .search-flow-page .flow-listings .discovery-section.visit-carousel.is-top .discovery-visit{bottom:-46px}
-}
+@media(prefers-reduced-motion:reduce){body .search-flow-page .flow-listings .discovery-section.visit-carousel::before{animation:none}}
+/* Phones: the orange buttons sit right on top of the glow, so it is toned down to about half. */
+@media(max-width:640px){body .search-flow-page .flow-listings .discovery-section.visit-carousel::before{opacity:.5}}
 
 /* "See all" card at the end of the visit carousels: frosted glass over the last photo. */
 .visit-all-item{align-self:flex-start}
@@ -770,3 +782,14 @@ body .search-flow-page .flow-listings .discovery-section.visit-carousel.is-top::
 /* P0: the guide button has no destination in the prototype, so it shows a short note. */
 .region-guide-note{margin:8px 0 0;min-height:18px;font-size:13px;line-height:18px;color:#6a6a6a}
 .region-guide-note:empty{display:none}
+
+/* Phones, one card per row: the visit/contact button belongs to the card above it, so the gap between cards (40px) is clearly larger than the gap between a card's info and its own button (about 12px). */
+@media(max-width:700px){
+  body .search-flow-page .flow-grid{row-gap:40px}
+}
+
+/* Visit carousel arrows: the heading row sits above the rail and the hit area of each arrow is 8px larger than the circle, so a click anywhere near the button works (not only on the icon). */
+body .search-flow-page .flow-listings .discovery-section.visit-carousel .discovery-heading{position:relative;z-index:2}
+body .search-flow-page .flow-listings .discovery-section.visit-carousel .rail-controls{position:relative;z-index:2;gap:8px}
+body .search-flow-page .flow-listings .discovery-section.visit-carousel .rail-controls button{position:relative}
+body .search-flow-page .flow-listings .discovery-section.visit-carousel .rail-controls button::after{content:"";position:absolute;inset:-4px}

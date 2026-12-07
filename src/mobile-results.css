@@ -330,3 +330,8 @@
   html body .search-flow-page .price-insights-layout,
   html body .search-flow-page .region-layout{gap:20px}
 }
+
+/* Phones: the gap from the location section to the price section equals the one from the price section to the FAQ (32px of each section's padding, 64px in all). The location section's extra bottom margin is dropped. */
+@media(max-width:700px){
+  html body .search-flow-page .flow-listings .region-insights{margin-bottom:0}
+}

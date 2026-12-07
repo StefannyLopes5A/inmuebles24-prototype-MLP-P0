@@ -1,4 +1,6 @@
-import React from 'react';
+import React, {useEffect, useRef, useState} from 'react';
+import {useReducedMotion} from 'motion/react';
+import {MoraSignature, MoraThinking, MoraWords} from './MoraVoice.jsx';
 import {HouseCard} from './Home';
 import {RailHeading, useRailScroll} from './DiscoveryRail.jsx';
 import {useLanguage} from './i18n';
@@ -19,6 +21,7 @@ export function VisitCarousel({homes, saved, onLike, onOpen, receipts = [], sear
     <RailHeading
       titleId={titleId}
       title={title}
+      lead={<VisitLead say={say}/>}
       subtitle={say('Agende a visita online, com confirmação em até 24 horas.', 'Agenda tu visita en línea, con confirmación en un máximo de 24 horas.')}
       prevLabel={say('Anterior: ', 'Anterior: ') + title}
       nextLabel={say('Próximo: ', 'Siguiente: ') + title}
@@ -30,6 +33,39 @@ export function VisitCarousel({homes, saved, onLike, onOpen, receipts = [], sear
       {onSeeAll && <SeeAllCard backdrop={propertyPhoto(homes[homes.length - 1])} total={Math.max(total, homes.length)} place={place} onSeeAll={onSeeAll} say={say}/>}
     </div>
   </section>;
+}
+
+/** Bianca's one-line read of these listings. It starts (a beat of "thinking", then the words arrive) only once the section is on screen, and only once. */
+function VisitLead({say}) {
+  const reduce = useReducedMotion();
+  const box = useRef(null);
+  const [phase, setPhase] = useState(reduce ? 'done' : 'idle');
+  // Two effects on purpose: the observer only moves idle → thinking; a separate timer moves thinking → done, so the phase change never cancels its own timer.
+  useEffect(() => {
+    if (reduce || phase !== 'idle') return undefined;
+    const node = box.current;
+    if (!node || typeof IntersectionObserver === 'undefined') { setPhase('done'); return undefined; }
+    const watcher = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      watcher.disconnect();
+      setPhase('thinking');
+    }, {threshold:.6});
+    watcher.observe(node);
+    return () => watcher.disconnect();
+  }, [reduce, phase]);
+  useEffect(() => {
+    if (phase !== 'thinking') return undefined;
+    const timer = setTimeout(() => setPhase('done'), 900);
+    return () => clearTimeout(timer);
+  }, [phase]);
+  const text = say('Imóveis que permitem agendar a visita online, com confirmação em até 24 horas.', 'Inmuebles que permiten agendar la visita en línea, con confirmación en hasta 24 horas.');
+  return <div className="visit-lead" ref={box} role="status" aria-live="polite">
+    <MoraSignature working={phase === 'thinking'}/>
+    <div className="visit-lead-text">
+      {phase === 'done' ? <MoraWords text={text} animate={!reduce}/> : null}
+      {phase === 'thinking' ? <MoraThinking text={say('Revisando os imóveis…', 'Revisando los inmuebles…')}/> : null}
+    </div>
+  </div>;
 }
 
 /** Last card of the rail: frosted glass over the last photo. It opens the results with only the visit-scheduling listings. */

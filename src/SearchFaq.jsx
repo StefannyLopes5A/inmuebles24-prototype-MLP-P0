@@ -59,8 +59,15 @@ export function SearchFaq({search}) {
 
   const {area, mode, items} = faq;
   const buying = mode !== 'rent';
-  const cards = items.map(item => item.id === 'maintenance' ? maintenanceCard(item, area, money, say) : item);
-  if (wide && faq.living) cards.push(livingCard(faq.living, area, money, say));
+  // Buying: the five questions of the reference. Renting keeps the maintenance and cost-of-living cards.
+  const buyQuestions = {
+    notary: say('Quanto cobra o cartório para escriturar?', '¿Cuánto cobra el notario por escriturar?'),
+    guarantee: say('Que garantia pedem para comprar?', '¿Qué garantía piden para comprar?'),
+    credit: say('Posso comprar com financiamento imobiliário?', '¿Puedo comprar con crédito hipotecario?'),
+  };
+  const cards = items.map(item => item.id === 'maintenance' ? (buying ? fairPriceCard(item.id, area, say) : maintenanceCard(item, area, money, say)) : buying && buyQuestions[item.id] ? {...item, question: buyQuestions[item.id]} : item);
+  if (wide && buying) cards.push(offerCard(area, say));
+  else if (wide && faq.living) cards.push(livingCard(faq.living, area, money, say));
 
   function toggle(id) {
     setFlipped(previous => {
@@ -150,6 +157,28 @@ export function SearchFaq({search}) {
         <img src="/assets/price-insights/arrow-forward.svg" width="16" height="16" alt=""/>
       </button>
   </section>;
+}
+
+/** Fourth card when buying. It points at the fair-price signal on each card and claims no figure of its own. */
+function fairPriceCard(id, area, say) {
+  return {
+    id,
+    question: say('Como sei se o preço é justo?', '¿Cómo sé si el precio es justo?'),
+    teaser: say(`Compare o preço com os anúncios parecidos de ${area}.`, `Compara el precio con los anuncios parecidos de ${area}.`),
+    answer: say('Cada anúncio mostra um sinal de preço justo frente aos similares da região. Use como referência, não como avaliação: confirme o valor final com a imobiliária.', 'Cada anuncio muestra una señal de precio justo frente a los similares de la zona. Úsala como referencia, no como avalúo: confirma el precio final con la inmobiliaria.'),
+    note: say('Referência do catálogo, não uma avaliação.', 'Referencia del catálogo, no un avalúo.'),
+  };
+}
+
+/** Fifth card when buying: a short list of what the listing may not say. Nothing is stated about a specific property. */
+function offerCard(area, say) {
+  return {
+    id: 'living',
+    question: say('O que reviso antes de fazer uma oferta?', '¿Qué reviso antes de hacer una oferta?'),
+    teaser: say('Confirme o que o anúncio não diz antes de ofertar.', 'Confirma lo que el anuncio no dice antes de ofertar.'),
+    answer: say(`Peça à imobiliária o valor do condomínio, a situação legal e os gastos de escrituração, e agende uma visita. O que o anúncio de ${area} não publica fica por confirmar.`, `Pide a la inmobiliaria el mantenimiento, la situación legal y los gastos de escrituración, y agenda una visita. Lo que el anuncio de ${area} no publica queda por confirmar.`),
+    note: say('Lista de apoio, não é assessoria jurídica.', 'Lista de apoyo, no es asesoría jurídica.'),
+  };
 }
 
 function maintenanceCard(item, area, money, say) {

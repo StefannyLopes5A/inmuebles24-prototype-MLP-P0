@@ -44,7 +44,7 @@
 /* A seta fica no canto, fora do fluxo: a pergunta usa a largura toda do vidro e quebra em duas linhas. */
 .search-faq-face.has-photo .search-faq-copy{position:relative}
 .search-faq-face.has-photo .search-faq-copy .search-faq-go{position:absolute;right:16px;bottom:14px;margin:0}
-.search-faq-face.has-photo .search-faq-question{font-size:17px;line-height:22px;color:var(--ink);display:block;overflow:visible;text-wrap:balance}
+.search-faq-face.has-photo .search-faq-question{font-size:16px;line-height:22px;color:var(--ink);display:block;overflow:visible;text-wrap:balance}
 @media(prefers-reduced-transparency:reduce),(forced-colors:active){.search-faq-face.has-photo .search-faq-copy{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
 .search-faq-face.has-photo .search-faq-teaser{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;line-height:20px;color:var(--ink);opacity:.8}
 .search-faq-face.has-photo .search-faq-actions{align-items:center}

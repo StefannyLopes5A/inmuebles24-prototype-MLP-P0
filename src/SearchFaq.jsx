@@ -7,11 +7,12 @@ import {searchFaq} from './searchFaq.js';
 const WIDE = '(min-width:1200px)';
 
 /** Lifestyle photos supplied by the product team (public/assets/search-faq), cropped to 4:5 and compressed. */
-const PHOTOS = new Set(['notary', 'guarantee', 'credit', 'maintenance', 'living']);
-/** Cover tone per question: colour, photo cut-out shape and arc placement live in search-faq.css under [data-tone]. */
-const TONES = {notary: 'orange', guarantee: 'peach', credit: 'sky', maintenance: 'lilac', living: 'amber'};
+const PHOTOS = new Set(['notary', 'guarantee', 'credit', 'price', 'checklist']);
+/** Cover tone per question: colour, photo cut-out shape and arc placement live in price-insights.css under [data-tone]. */
+const TONES = {notary: 'orange', guarantee: 'peach', credit: 'sky', price: 'lilac', checklist: 'amber'};
 const tone = id => TONES[id] || 'orange';
-const photo = id => `/assets/search-faq/${PHOTOS.has(id) ? id : 'notary'}.jpg`;
+const FILES = {price: 'maintenance', checklist: 'living'};
+const photo = id => `/assets/search-faq/${PHOTOS.has(id) ? FILES[id] || id : 'notary'}.jpg`;
 
 const FAN = {
   '0': {x: 0, rot: 0, s: 1, z: 5},
@@ -30,7 +31,7 @@ function fanOffset(index, active, count) {
 
 /** Results FAQ from Figma 12908:21304. A card grows on hover and flips to its answer; on a narrow page the cards fan out and swipe. */
 export function SearchFaq({search}) {
-  const {language, money} = useLanguage();
+  const {language} = useLanguage();
   const pt = language === 'pt-BR', say = (br, es) => pt ? br : es;
   const current = normalizeSearch(search);
   const key = JSON.stringify([current.mode, current.areas, current.budget, language]);
@@ -59,15 +60,7 @@ export function SearchFaq({search}) {
 
   const {area, mode, items} = faq;
   const buying = mode !== 'rent';
-  // Buying: the five questions of the reference. Renting keeps the maintenance and cost-of-living cards.
-  const buyQuestions = {
-    notary: say('Quanto cobra o cartório para escriturar?', '¿Cuánto cobra el notario por escriturar?'),
-    guarantee: say('Que garantia pedem para comprar?', '¿Qué garantía piden para comprar?'),
-    credit: say('Posso comprar com financiamento imobiliário?', '¿Puedo comprar con crédito hipotecario?'),
-  };
-  const cards = items.map(item => item.id === 'maintenance' ? (buying ? fairPriceCard(item.id, area, say) : maintenanceCard(item, area, money, say)) : buying && buyQuestions[item.id] ? {...item, question: buyQuestions[item.id]} : item);
-  if (wide && buying) cards.push(offerCard(area, say));
-  else if (wide && faq.living) cards.push(livingCard(faq.living, area, money, say));
+  const cards = wide ? items : items.slice(0, 4);
 
   function toggle(id) {
     setFlipped(previous => {
@@ -153,63 +146,8 @@ export function SearchFaq({search}) {
     </div>
     {deck && <p className="search-faq-count" aria-live="polite">{say(`Pergunta ${active + 1} de ${cards.length}. Deslize para trocar.`, `Pregunta ${active + 1} de ${cards.length}. Desliza para cambiar.`)}</p>}
     <button type="button" className="search-faq-cta is-foot" onClick={() => {const next = (active + 1) % cards.length; setActive(next); setFlipped(deck ? new Set() : new Set([cards[next].id]));}}>
-        {say('Todas as perguntas', 'Todas las preguntas')}
-        <img src="/assets/price-insights/arrow-forward.svg" width="16" height="16" alt=""/>
-      </button>
+      {say('Todas as perguntas', 'Todas las preguntas')}
+      <img src="/assets/price-insights/arrow-forward.svg" width="16" height="16" alt=""/>
+    </button>
   </section>;
-}
-
-/** Fourth card when buying. It points at the fair-price signal on each card and claims no figure of its own. */
-function fairPriceCard(id, area, say) {
-  return {
-    id,
-    question: say('Como sei se o preço é justo?', '¿Cómo sé si el precio es justo?'),
-    teaser: say(`Compare o preço com os anúncios parecidos de ${area}.`, `Compara el precio con los anuncios parecidos de ${area}.`),
-    answer: say('Cada anúncio mostra um sinal de preço justo frente aos similares da região. Use como referência, não como avaliação: confirme o valor final com a imobiliária.', 'Cada anuncio muestra una señal de precio justo frente a los similares de la zona. Úsala como referencia, no como avalúo: confirma el precio final con la inmobiliaria.'),
-    note: say('Referência do catálogo, não uma avaliação.', 'Referencia del catálogo, no un avalúo.'),
-  };
-}
-
-/** Fifth card when buying: a short list of what the listing may not say. Nothing is stated about a specific property. */
-function offerCard(area, say) {
-  return {
-    id: 'living',
-    question: say('O que reviso antes de fazer uma oferta?', '¿Qué reviso antes de hacer una oferta?'),
-    teaser: say('Confirme o que o anúncio não diz antes de ofertar.', 'Confirma lo que el anuncio no dice antes de ofertar.'),
-    answer: say(`Peça à imobiliária o valor do condomínio, a situação legal e os gastos de escrituração, e agende uma visita. O que o anúncio de ${area} não publica fica por confirmar.`, `Pide a la inmobiliaria el mantenimiento, la situación legal y los gastos de escrituración, y agenda una visita. Lo que el anuncio de ${area} no publica queda por confirmar.`),
-    note: say('Lista de apoio, não é assessoria jurídica.', 'Lista de apoyo, no es asesoría jurídica.'),
-  };
-}
-
-function maintenanceCard(item, area, money, say) {
-  const question = say('Quanto é o condomínio?', '¿Cuánto es el mantenimiento?');
-  if (item.amount == null) return {
-    id: item.id, question,
-    teaser: say(`Nenhum anúncio de ${area} informa o condomínio.`, `Ningún anuncio de ${area} publica el mantenimiento.`),
-    answer: say('Sem esse número, o custo mensal não se compara bem. Confirme com a imobiliária antes de contar com ele.', 'Sin ese número, el costo mensual no se compara bien. Confírmalo con la inmobiliaria antes de contar con él.'),
-    note: say('O catálogo não publica esse valor.', 'El catálogo no publica ese monto.'),
-  };
-  const amount = money(item.amount);
-  const teaser = item.count > 1
-    ? say(`Nos anúncios de ${area}, a mediana publicada é ${amount} por mês.`, `En los anuncios de ${area}, la mediana publicada es ${amount} al mes.`)
-    : say(`Um anúncio de ${area} publica ${amount} por mês.`, `Un anuncio de ${area} publica ${amount} al mes.`);
-  return {
-    id: item.id, question, teaser,
-    answer: say(`${teaser} O condomínio muda de prédio para prédio e o anúncio diz o que está incluído.`, `${teaser} El mantenimiento cambia de edificio a edificio y el anuncio dice qué incluye.`),
-    note: say('Sai dos anúncios do catálogo, não de uma tabela da colônia.', 'Sale de los anuncios del catálogo, no de una tabla de la colonia.'),
-  };
-}
-
-function livingCard({total, people, withFee}, area, money, say) {
-  const amount = money(total);
-  const household = say(`${people} ${people > 1 ? 'pessoas' : 'pessoa'}`, `${people} ${people > 1 ? 'personas' : 'persona'}`);
-  return {
-    id: 'living',
-    question: say(`Quanto custa viver em ${area}?`, `¿Cuánto cuesta vivir en ${area}?`),
-    teaser: say(`Uns ${amount} por mês em contas e gastos da casa.`, `Unos ${amount} al mes en cuentas y gastos del hogar.`),
-    answer: say(
-      `Para ${household}: mercado, luz, gás, transporte, água, internet e seguro somam uns ${amount} por mês.${withFee ? ' Inclui o condomínio publicado nos anúncios.' : ' O condomínio fica de fora: nenhum anúncio publica o valor.'}`,
-      `Para ${household}: súper, luz, gas, transporte, agua, internet y seguro suman unos ${amount} al mes.${withFee ? ' Incluye el mantenimiento publicado en los anuncios.' : ' El mantenimiento queda fuera: ningún anuncio publica el monto.'}`),
-    note: say('Estimativa ilustrativa, não uma medição.', 'Estimación ilustrativa, no una medición.'),
-  };
 }

@@ -42,6 +42,15 @@ export function RegionInsights({search, onChange, onOpen, onGuide, saved = [], o
   // Entrance: the section fades and rises in once, the first time it scrolls into view (children stagger in CSS).
   const root = useRef(null);
   const [revealed, setRevealed] = useState(false);
+  // Hovering a rating card replays its avatars' entrance (a new key remounts them); a replay is ignored while the last one is still running.
+  const [replays, setReplays] = useState({});
+  const lastReplay = useRef({});
+  const replay = key => {
+    const now = Date.now();
+    if (now - (lastReplay.current[key] || 0) < 1400) return;
+    lastReplay.current[key] = now;
+    setReplays(previous => ({...previous, [key]: (previous[key] || 0) + 1}));
+  };
   useEffect(() => {
     const node = root.current;
     if (!node || revealed) return;
@@ -181,10 +190,10 @@ export function RegionInsights({search, onChange, onOpen, onGuide, saved = [], o
       <span className="region-quality">{landmark}</span>
     </article>
     <div className="region-reads" role="group" tabIndex={0} aria-label={say('Notas da região', 'Calificaciones de la zona')}>
-    {cards.map(card => <article key={card.key} className="region-card region-desc" style={{'--tone': DOT[card.key][0]}}>
+    {cards.map((card, cardIndex) => <article key={card.key} className="region-card region-desc" style={{'--tone': DOT[card.key][0]}} onMouseEnter={() => replay(card.key)}>
       <div className="region-desc-head">
         <h3>{card.title}</h3>
-        <span className="region-raters" aria-hidden="true">{RATERS[card.key].map(index => <img key={index} className="region-rater" src={RATER_PHOTOS[index]} alt="" width="28" height="28" loading="lazy" decoding="async"/>)}</span>
+        <span className="region-raters" aria-hidden="true">{RATERS[card.key].map((index, position) => <img key={`${index}-${replays[card.key] || 0}`} className="region-rater" style={replays[card.key] ? {'--r': position, '--rd': '0ms'} : {'--r': cardIndex * 4 + position}} src={RATER_PHOTOS[index]} alt="" width="28" height="28" loading="lazy" decoding="async"/>)}</span>
       </div>
       <p className="region-score" aria-label={say(`Nota ${score[card.key].toLocaleString('pt-BR')} de 5`, `Nota ${score[card.key].toLocaleString('es-MX')} de 5`)}><strong>{score[card.key].toLocaleString(pt ? 'pt-BR' : 'es-MX', {minimumFractionDigits:1})}</strong><span aria-hidden="true">/5</span></p>
       <p>{card.text}</p>

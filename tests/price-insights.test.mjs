@@ -96,18 +96,17 @@ test('living costs ignore placeholder fees, leave unpublished maintenance unknow
   assert.equal(unknown.items.maintenance.basis, 'unknown');
 });
 
-test('search faq reuses the market answers for this budget and the colonia maintenance fee', () => {
+test('search faq reuses the market answers for this budget and closes with two general doubts', () => {
   const faq = searchFaq({...narvarte, beds:2});
   assert.equal(faq.area, 'Narvarte Poniente');
   assert.equal(faq.mode, 'buy');
-  assert.deepEqual(faq.items.map(item => item.id), ['notary', 'guarantee', 'credit', 'maintenance']);
+  assert.deepEqual(faq.items.map(item => item.id), ['notary', 'guarantee', 'credit', 'price', 'checklist']);
   assert.match(faq.items[0].teaser, /4%/);
   assert.match(faq.items[0].answer, /\$300k/);
-  assert.equal(faq.items[3].amount, livingCosts({...narvarte, beds:2}).items.maintenance.amount);
+  assert.ok(faq.items.slice(3).every(item => item.question && item.answer));
   const rent = searchFaq({mode:'rent', areas:['Polanco'], budget:28_000, beds:2});
   assert.equal(rent.mode, 'rent');
   assert.match(rent.items[0].teaser, /notario/);
-  assert.equal(searchFaq({mode:'buy', areas:['Crédito Constructor'], budget:20_000_000, beds:1}).items[3].amount, null);
 });
 
 test('related searches use the searched colonia, its bedrooms and the next colonias', () => {

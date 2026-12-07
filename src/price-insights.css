@@ -1,5 +1,5 @@
 /* Space above and below everything after the results pagination (nearby homes, neighborhoods, price insights, region, places, cost of living, FAQ, related links) */
-:root{--results-section-pad:48px}
+:root{--results-section-pad:56px}
 /* Results price insights, Figma 12899:44837 (Rediseño del listado 2025). */
 .price-insights{container-type:inline-size;align-self:stretch;width:100%;max-width:100%;min-width:0;box-sizing:border-box;padding:var(--results-section-pad) var(--home-page-gutter)}
 .price-insights-layout{display:flex;align-items:stretch;gap:40px;width:100%;min-width:0}
@@ -316,7 +316,7 @@ body .search-flow-page .flow-listings .discovery-section:is(.nearby-results,.nei
 @media(prefers-reduced-motion:reduce){.region-insights::before{transition:none}}
 
 /* White copy on the glass backdrop (the cards keep dark text on their frosted fill); space around the band. */
-.region-insights{margin-block:64px;padding-block:64px}
+.region-insights{margin-block:var(--results-section-pad);padding-block:64px}
 .region-insights .region-about :is(h2,p,.region-copy,.region-copy p){color:#fff;text-shadow:0 1px 12px #c2410c47}
 .region-insights .region-about .region-guide{color:#fff;border-color:#ffffffe6;background:#ffffff26;text-shadow:0 1px 8px #c2410c47;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 @media(max-width:700px){.region-insights{margin-block:40px;padding-block:40px}}
@@ -445,6 +445,11 @@ img.region-rater:first-child{margin-left:0}
 .region-poi-pin{transform-origin:50% 50%;animation:region-poi-grow 560ms cubic-bezier(.22,1,.36,1) both;animation-delay:calc(450ms + min(var(--i,0),14) * 110ms);animation-play-state:paused}
 .region-insights[data-revealed] .region-map[data-ready] .region-poi-pin{animation-play-state:running}
 @media(prefers-reduced-motion:reduce){.region-poi-pin{animation:none}}
+/* Rater avatars load like the map pins: each one grows in place, one after another, from the first card to the last. */
+@keyframes region-rater-grow{from{opacity:0;scale:0}to{opacity:1;scale:1}}
+.region-rater{transform-origin:50% 50%;animation:region-rater-grow 560ms cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--rd,700ms) + var(--r,0) * 110ms);animation-play-state:paused}
+.region-insights[data-revealed] .region-rater{animation-play-state:running}
+@media(prefers-reduced-motion:reduce){.region-rater{animation:none}}
 
 /* Map pins a little smaller. */
 .region-poi{width:26px;height:26px}

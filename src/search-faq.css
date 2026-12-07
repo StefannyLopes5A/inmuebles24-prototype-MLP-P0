@@ -11,9 +11,11 @@
 .search-faq-stage{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
 @media(min-width:1200px){.search-faq:not(.is-deck) .search-faq-stage{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .search-faq-slot{height:380px;min-width:0}
-.search-faq-card{position:relative;display:block;width:100%;height:100%;padding:0;border:0;background:none;perspective:1200px;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:margin 200ms var(--flow-motion,ease),width 200ms var(--flow-motion,ease),height 200ms var(--flow-motion,ease)}
-/* Cresce em tamanho real (não por scale), para o texto continuar nítido no hover. */
-.search-faq-card:hover{margin:-7px -6px;width:calc(100% + 12px);height:calc(100% + 14px)}
+/* Hover: a carta inteira cresce junto (escala do contêiner, sem mexer em layout), então texto e espaçamentos não se reajustam. */
+.search-faq-slot{transition:scale 220ms var(--flow-motion,ease)}
+@media(hover:hover) and (pointer:fine){.search-faq-slot:hover{scale:1.04;z-index:6}}
+.search-faq-card{position:relative;display:block;width:100%;height:100%;padding:0;border:0;background:none;perspective:1200px;font:inherit;color:inherit;text-align:left;cursor:pointer}
+/* No hover só a foto dá zoom, dentro da carta; a carta e o texto não mexem. */
 .search-faq-card:focus-visible{outline:2px solid #222;outline-offset:4px;border-radius:28px}
 .search-faq-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 680ms cubic-bezier(.45,.05,.2,1)}
 .search-faq-card.is-flipped .search-faq-inner{transform:rotateY(180deg)}
@@ -49,7 +51,7 @@
 .search-faq-face.has-photo .search-faq-teaser{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;line-height:20px;color:var(--ink);opacity:.8}
 .search-faq-face.has-photo .search-faq-actions{align-items:center}
 .search-faq-face.has-photo .search-faq-link{height:40px;color:var(--ink)}
-@media(hover:hover) and (pointer:fine){.search-faq-card:hover .search-faq-photo{transform:scale(1.04)}}
+@media(hover:hover) and (pointer:fine){.search-faq-card:hover .search-faq-photo{transform:scale(1.08)}}
 
 .search-faq-copy{display:flex;flex-direction:column;gap:16px;min-height:0;overflow:auto}
 .search-faq-question{font-size:17px;line-height:normal;font-weight:600;color:#000;text-wrap:balance}
@@ -66,15 +68,13 @@
 .search-faq-card:hover .search-faq-go{transform:scale(1.08)}
 .search-faq-count{margin:-16px 0 0;font-size:13px;line-height:18px;color:#727272;text-align:center}
 .search-faq.is-deck .search-faq-stage{position:relative;display:block;height:420px;touch-action:pan-y}
-.search-faq.is-deck .search-faq-slot{position:absolute;top:8px;left:50%;width:min(300px,78cqw);height:380px;transform:translateX(calc(-50% + var(--x))) rotate(var(--rot)) scale(var(--s));z-index:var(--z);transition:transform 520ms cubic-bezier(.2,.7,.2,1)}
+.search-faq.is-deck .search-faq-slot{position:absolute;top:8px;left:50%;width:min(300px,78cqw);height:380px;transform:translateX(calc(-50% + var(--x))) rotate(var(--rot)) scale(var(--s));z-index:var(--z);transition:transform 520ms cubic-bezier(.2,.7,.2,1),scale 220ms var(--flow-motion,ease)}
 .search-faq.is-deck .search-faq-slot:not([data-front]){opacity:.96}
-.search-faq.is-deck .search-faq-card:hover{margin:0;width:100%;height:100%}
-.search-faq.is-deck .search-faq-slot[data-front] .search-faq-card:hover{margin:-7px -6px;width:calc(100% + 12px);height:calc(100% + 14px)}
 @container (max-width:1100px){
   .search-faq:not(.is-deck) .search-faq-stage{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @container (max-width:700px){.search-faq-head{flex-direction:column;align-items:flex-start;gap:8px}}
-@media(prefers-reduced-motion:reduce){.search-faq-card,.search-faq-inner,.search-faq-slot,.search-faq-cta img,.search-faq-photo{transition:none}.search-faq-card:hover{margin:0;width:100%;height:100%}}
+@media(prefers-reduced-motion:reduce){.search-faq-card,.search-faq-inner,.search-faq-slot,.search-faq-cta img,.search-faq-photo{transition:none}}
 @media(forced-colors:active){.search-faq-face{border:2px solid CanvasText;background:Canvas}.search-faq-go{border-color:CanvasText;background:Canvas}}
 
 /* Perguntas frequentes: no desktop título e subtítulo ficam à esquerda e o botão "Todas las preguntas" à direita; no celular o cabeçalho é centralizado. */

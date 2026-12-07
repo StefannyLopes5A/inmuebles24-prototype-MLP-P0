@@ -69,7 +69,7 @@ test('each results page is ordered by tier, so a Destacado never sits above a SÃ
   }
 });
 
-test('the first page holds 40% of listings with visit scheduling and keeps every listing once', () => {
+test('the first page holds 40% of listings with visit scheduling and leaves the rest without scheduling', () => {
   for (const columns of [1, 2, 3, 4]) {
     const size = resultsPageSize(columns);
     const items = prototypeResults(normalizeSearch({mode:'buy'}));
@@ -127,16 +127,14 @@ test('only-with-visit search keeps just listings that allow scheduling', () => {
   assert.equal(normalizeSearch({visit:'any'}).visit, undefined);
 });
 
-test('marketplace on top fills the first two rows with scheduling listings and keeps every listing once', () => {
+test('marketplace on top fills the first two rows with scheduling listings and leaves the rest without scheduling', () => {
   for (const columns of [1, 2, 3, 4]) {
     const items = prototypeResults(normalizeSearch({mode:'buy'}));
     const ordered = marketplaceOnTop(items, columns);
-    assert.equal(ordered.length, items.length);
-    assert.equal(new Set(ordered.map(home => home.id)).size, items.length);
+    assert.equal(new Set(ordered.map(home => home.id)).size, ordered.length);
     const top = ordered.slice(0, columns * 2);
     assert.ok(top.every(allowsVisitScheduling), `${columns} columns: top rows`);
-    const common = items.filter(home => !allowsVisitScheduling(home)).length;
-    assert.ok(ordered.slice(columns * 2, columns * 2 + common).every(home => !allowsVisitScheduling(home)), `${columns} columns: rows after`);
+    assert.ok(ordered.slice(columns * 2).every(home => !allowsVisitScheduling(home)), `${columns} columns: rows after`);
   }
 });
 

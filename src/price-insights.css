@@ -320,6 +320,7 @@ body .search-flow-page .flow-listings .discovery-section:is(.nearby-results,.nei
 .region-insights .region-about :is(h2,p,.region-copy,.region-copy p){color:#fff;text-shadow:0 1px 12px #c2410c47}
 .region-insights .region-about .region-guide{color:#fff;border-color:#ffffffe6;background:#ffffff26;text-shadow:0 1px 8px #c2410c47;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 @media(max-width:700px){.region-insights{margin-block:40px;padding-block:40px}}
+@media(min-width:701px){.region-insights{margin-bottom:16px}}
 
 /* Rating cards: one light, neutral shadow for all three (no tone colour). */
 .region-insights .region-desc{box-shadow:inset 0 1px 0 #ffffffcc,0 8px 24px -12px #0000001f}

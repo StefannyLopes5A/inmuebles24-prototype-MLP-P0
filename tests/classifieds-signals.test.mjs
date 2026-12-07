@@ -1,3 +1,4 @@
+import {allowsVisitScheduling} from '../src/listingServices.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {homes} from '../src/data.js';
@@ -66,7 +67,7 @@ test('sort signals only appear for the active sort and when the signal is real',
 });
 
 test('the sort signal takes the slot after a perfect match on the card', () => {
-  const tags = listingCardTags(homes[0], {signal:'Pocos como este', perfect:true});
+  const tags = listingCardTags(homes.find(home => !allowsVisitScheduling(home)), {signal:'Pocos como este', perfect:true});
   assert.ok(tags.length <= 2);
   assert.ok(tags.some(tag => tag.label === 'Pocos como este'));
 });

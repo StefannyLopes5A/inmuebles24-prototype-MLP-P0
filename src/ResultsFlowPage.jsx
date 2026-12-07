@@ -136,7 +136,7 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
     if(spot)root.dataset.marketHighlight='';else delete root.dataset.marketHighlight;
     return()=>{delete root.dataset.marketHighlight;};
   },[spot]);
-  const sameMode=homes.filter(home=>!home.development&&home.mode===(search.mode==='rent'?'rent':'buy')&&!(carouselMode&&allowsVisitScheduling(home)));
+  const sameMode=homes.filter(home=>!home.development&&home.mode===(search.mode==='rent'?'rent':'buy')&&!((carouselMode||topMode)&&allowsVisitScheduling(home)));
   const pageable=padResultPages(ordered, sameMode, pageSize);
   const pageCount=Math.max(1, Math.ceil(pageable.length / pageSize));
   const safePage=Math.min(page, pageCount);
@@ -155,7 +155,7 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
   const visitPlace=mapAreaLabel(search,say).replace(/, CDMX$/,'');
   const seeAllVisits=()=>{onChange({...search,visit:'only'});window.scrollTo({top:0});};
   const pagerSlots=width < 640 ? 3 : 5;
-  const nearby=nearbyListings(search, ordered).filter(home=>!carouselMode||!allowsVisitScheduling(home));
+  const nearby=nearbyListings(search, ordered).filter(home=>!(carouselMode||topMode)||!allowsVisitScheduling(home));
   useEffect(()=>{
     const onResize=()=>setWidth(viewportWidth());
     window.addEventListener('resize',onResize);

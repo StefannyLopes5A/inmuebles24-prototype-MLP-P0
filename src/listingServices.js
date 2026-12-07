@@ -227,11 +227,11 @@ export const TOP_MARKET_ROWS = 2;
 
 /**
  * "Marketplace on top": the first two rows of the grid are all listings with visit scheduling and the rows after them
- * are common listings. Marketplace listings left over go to the very end, so none of them is lost from the results.
+ * are common listings. Marketplace listings left over are not shown, so scheduling appears only in those two rows.
  */
 export function marketplaceOnTop(items, columns, rows = TOP_MARKET_ROWS) {
   const slots = Math.max(1, columns | 0) * rows;
   const market = items.filter(allowsVisitScheduling);
   const common = items.filter(home => !allowsVisitScheduling(home));
-  return [...market.slice(0, slots), ...common, ...market.slice(slots)];
+  return [...market.slice(0, slots), ...common];
 }

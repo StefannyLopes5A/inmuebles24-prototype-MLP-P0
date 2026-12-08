@@ -126,7 +126,7 @@ export function RegionInsights({search, onChange, onOpen, onGuide, saved = [], o
   const action = `${actionNoun} ${operation} ${say('até', 'hasta')} ${money(median)} ${say('em', 'en')} ${area}`;
   const [lead, ...rest] = (reading || '').split('. ');
   const second = rest.join('. ');
-  const guideHint = say(' Explore o guia do bairro para conhecer as ruas.', ' Explora la guía del barrio para conocer sus calles.');
+  const guideHint = say(' Explore o guia do bairro para conhecer as ruas. Veja também o mapa para ter uma ideia das distâncias a pé e confirme com o anunciante os detalhes que mais importam para você.', ' Explora la guía del barrio para conocer sus calles. Revisa también el mapa para tener una idea de las distancias a pie y confirma con el anunciante los detalles que más te importan.');
   const nearby = vision?.nearby;
   const band = vision?.safetyBand;
   // Simulated resident scores (1-5), derived from the colonia's own figures; not real survey data.
@@ -161,8 +161,9 @@ export function RegionInsights({search, onChange, onOpen, onGuide, saved = [], o
         </button>
         <div className="region-copy region-about-text">
           <p className="region-about-p">{lead ? `${lead}.` : guideHint.trim()}</p>
-          {(second || lead) && <MoraWords key={`${typeKey}|2`} className="region-about-p" animate={typeOn} offset={TYPE_LEAD} text={second ? `${second}${second.endsWith('.') ? '' : '.'}` : guideHint.trim()}/>}
-          {second && <MoraWords key={`${typeKey}|3`} className="region-about-p" animate={typeOn} offset={TYPE_LEAD + wordCount(second)} text={guideHint.trim()}/>}
+          {second && <p className="region-about-p">{`${second}${second.endsWith('.') ? '' : '.'}`}</p>}
+          {second && <MoraWords key={`${typeKey}|3`} className="region-about-p" animate={typeOn} offset={TYPE_LEAD} text={guideHint.trim()}/>}
+          {!second && lead && <MoraWords key={`${typeKey}|2`} className="region-about-p" animate={typeOn} offset={TYPE_LEAD} text={guideHint.trim()}/>}
         </div>
         <div className="region-guide-slot"><div className="region-guide-slot-in">
           <button type="button" className="btn-secondary region-guide" onClick={onGuide || (() => setGuideNote(true))}>{say('Mostrar guia do bairro', 'Mostrar guía del barrio')}</button>

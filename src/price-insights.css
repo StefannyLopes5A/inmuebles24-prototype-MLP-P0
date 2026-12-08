@@ -579,7 +579,8 @@ html body .price-insights-nearby h2{font-size:20px;line-height:1.3;font-weight:6
 .region-about-text .region-about-p{flex:none;margin:0;font-size:15px;line-height:24px;-webkit-line-clamp:unset;display:block}
 @media(hover:hover) and (pointer:fine){@container (min-width:1001px){
   html body .region-insights .region-about .region-about-glass{position:absolute;left:20px;right:60px;bottom:0;margin:0}
-  html body .region-insights .region-about .region-about-text{gap:12px;max-height:48px;overflow:hidden;transition:max-height 520ms var(--flow-motion,ease)}
+  html body .region-insights .region-about .region-about-text{gap:12px;max-height:84px;overflow:hidden;transition:max-height 520ms var(--flow-motion,ease)}
+  html body .region-insights .region-about:not(:hover):not(:focus-within) .region-about-text>:nth-child(n+3){opacity:0}
   html body .region-insights .region-about:is(:hover,:focus-within) .region-about-text{max-height:340px}
   html body .region-insights .region-about .region-about-glass{gap:0}
   html body .region-insights .region-about-glass .region-about-head{margin-bottom:16px}
@@ -800,3 +801,6 @@ body .search-flow-page .flow-listings .discovery-section.visit-carousel .discove
 body .search-flow-page .flow-listings .discovery-section.visit-carousel .rail-controls{position:relative;z-index:2;gap:8px}
 body .search-flow-page .flow-listings .discovery-section.visit-carousel .rail-controls button{position:relative}
 body .search-flow-page .flow-listings .discovery-section.visit-carousel .rail-controls button::after{content:"";position:absolute;inset:-4px}
+
+/* Painel de preços fechado: a foto aparece inteira, sem esmaecer nas bordas. */
+html body .price-insights .price-insights-nearby:not(:has(.price-insights-glass[data-open])) .price-insights-photo img{-webkit-mask-image:none;mask-image:none}

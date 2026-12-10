@@ -288,7 +288,7 @@ function ListingNearby({location, language, say}) {
         const info = POI_CATEGORY[id];
         return <button key={id} type="button" className="nearby-places-tile" data-on={id === selected || undefined} aria-pressed={id === selected} onClick={() => setPicked(id)}>
           <span className="poi-dot" style={{'--poi-color': info.color, '--poi-ink': info.ink}}><PoiGlyph category={id}/></span>
-          <strong>{location.counts?.[id] || location.byCategory[id].length}</strong>
+          <strong>{Math.min(location.byCategory[id].length, PLACE_LIMIT)}</strong>
           <span>{label(id)}</span>
         </button>;
       })}

@@ -92,8 +92,8 @@
 .lfeed-title{margin:0;color:#111;font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.4px}
 .lfeed-row{display:flex;align-items:flex-start;gap:24px;min-width:0}
 .lfeed-label{flex:none;min-width:96px;padding-top:11px;color:#111;font-size:16px;line-height:22px;font-weight:600}
-.lfeed-chips{display:flex;flex-wrap:wrap;gap:12px;min-width:0}
-.lfeed-chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 20px;border:1px solid #0000000f;border-radius:999px;background:#ffffffb3;color:#111;font:600 15px/22px var(--app-font,inherit);letter-spacing:-.31px;cursor:pointer;transition:background-color 150ms ease,border-color 150ms ease}
+.lfeed-chips{display:flex;flex-wrap:wrap;gap:10px;min-width:0}
+.lfeed-chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border:1px solid #0000000f;border-radius:999px;background:#ffffffb3;box-shadow:inset 0 1px 0 #ffffffcc,0 2px 12px #0000000a;color:#222;font:600 15px/20px var(--app-font,inherit);letter-spacing:-.2px;cursor:pointer;transition:background-color 150ms ease,border-color 150ms ease}
 .lfeed-chip svg{flex:none}
 .lfeed-chip:hover{background:#fffffff2}
 .lfeed-chip[aria-pressed=true]{border-color:#ff925c;background:#fff0e8;color:#b4451f;box-shadow:none}
@@ -130,7 +130,7 @@
 @media(max-width:700px){.me-card .me-chips{flex-wrap:nowrap;gap:8px;padding:2px 2px 10px;margin:-2px -2px -10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}.me-card .me-chips::-webkit-scrollbar{display:none}.me-card .me-chip{flex:none;scroll-snap-align:start}.me.me-card{gap:16px;padding:24px 20px}.me-card .me-main{gap:24px}.me-card .me-top{gap:16px}.me-card .me-chip{min-height:44px;padding:10px 20px;font-size:15px}.me-card .me-foot{flex-direction:column;align-items:stretch;padding-top:16px}.me-card .me-actions{gap:16px}.me-card .me-actions .me-button{flex:1}.me-card .me-mark img{width:32px;height:32px}}
 @media(forced-colors:active){.me-app{border-color:ButtonText}}
 /* Question chips and "me gustó" chips: 14px vertical, 24px horizontal padding. */
-.me-card .me-chip,.lfeed-chip{padding:14px 24px}
+.me-card .me-chip{padding:14px 24px}
 
 /* Card de dúvidas: caixa com 24px e as 4 perguntas na mesma linha */
 @media(min-width:701px){

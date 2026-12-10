@@ -802,5 +802,12 @@ body .search-flow-page .flow-listings .discovery-section.visit-carousel .rail-co
 body .search-flow-page .flow-listings .discovery-section.visit-carousel .rail-controls button{position:relative}
 body .search-flow-page .flow-listings .discovery-section.visit-carousel .rail-controls button::after{content:"";position:absolute;inset:-4px}
 
-/* Painel de preços fechado: a foto aparece inteira, sem esmaecer nas bordas. */
-html body .price-insights .price-insights-nearby:not(:has(.price-insights-glass[data-open])) .price-insights-photo img{-webkit-mask-image:none;mask-image:none}
+/* Painel de preços fechado: a foto aparece inteira (sem esmaecido). Ao abrir, o esmaecido das bordas entra em transição suave (--pi-fade vai de 0 a 1). */
+@property --pi-fade{syntax:'<number>';inherits:false;initial-value:1}
+html body .price-insights .price-insights-photo img{
+  --pi-fade:1;transition:--pi-fade 700ms cubic-bezier(.45,.05,.2,1);
+  -webkit-mask-image:linear-gradient(90deg,#0000 0%,#000 calc(46% * var(--pi-fade))),linear-gradient(180deg,#000 0%,#000 calc(38% + 62% * (1 - var(--pi-fade))),#0000 calc(96% + 4% * (1 - var(--pi-fade))));
+  mask-image:linear-gradient(90deg,#0000 0%,#000 calc(46% * var(--pi-fade))),linear-gradient(180deg,#000 0%,#000 calc(38% + 62% * (1 - var(--pi-fade))),#0000 calc(96% + 4% * (1 - var(--pi-fade))));
+  -webkit-mask-composite:source-in;mask-composite:intersect}
+html body .price-insights .price-insights-nearby:not(:has(.price-insights-glass[data-open])) .price-insights-photo img{--pi-fade:0;opacity:1;filter:none}
+@media(prefers-reduced-motion:reduce){html body .price-insights .price-insights-photo img{transition:none}}

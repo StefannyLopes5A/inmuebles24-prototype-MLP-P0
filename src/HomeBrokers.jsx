@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {useLanguage} from './i18n.jsx';
 import {Icon} from './App.jsx';
 
@@ -30,6 +30,57 @@ export function HomeBrokers({search, onSearch, onIntroDone, onChoose, onSelect})
   // Phones have no hover: a tap on a logo pauses the carousel and shows that agency's rating.
   const [active, setActive] = useState(null);
 
+  const carousel = useRef(null);
+  const touchedAt = useRef(0);
+
+  // Celular: o carrossel anda sozinho (autoplay) e dá para deslizar com o dedo. Tocar numa imobiliária
+  // (ou arrastar) pausa; ao tocar fora dela ou soltar o dedo, o autoplay volta.
+  useEffect(() => {
+    const node = carousel.current;
+    if (!node) return undefined;
+    const phone = window.matchMedia('(max-width:700px)');
+    const still = window.matchMedia('(prefers-reduced-motion:reduce)');
+    let raf = 0, pos = 0, last = 0, setWidth = 0;
+    const measureSet = () => {
+      const items = node.querySelectorAll('.home-broker');
+      setWidth = items.length > 9 ? items[9].offsetLeft - items[0].offsetLeft : 0;
+    };
+    const tick = now => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(now - last, 64); last = now;
+      if (!phone.matches || still.matches) return;
+      if (!setWidth) { measureSet(); if (!setWidth) return; node.scrollLeft = setWidth; pos = setWidth; }
+      const paused = pausedRef.current || performance.now() - touchedAt.current < 1500;
+      if (paused) { pos = node.scrollLeft; return; }
+      pos += dt * 0.03;
+      if (pos >= setWidth * 2) pos -= setWidth;
+      node.scrollLeft = pos;
+    };
+    const touch = () => { touchedAt.current = performance.now(); };
+    const wrap = () => {
+      if (!setWidth) return;
+      if (node.scrollLeft < 4) node.scrollLeft += setWidth;
+      else if (node.scrollLeft >= setWidth * 2 + 4) node.scrollLeft -= setWidth;
+    };
+    node.addEventListener('touchstart', touch, {passive: true});
+    node.addEventListener('touchmove', touch, {passive: true});
+    node.addEventListener('touchend', touch, {passive: true});
+    node.addEventListener('scroll', wrap, {passive: true});
+    const outside = event => { if (!event.target.closest?.('.home-broker')) setActive(null); };
+    document.addEventListener('pointerdown', outside);
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      node.removeEventListener('touchstart', touch);
+      node.removeEventListener('touchmove', touch);
+      node.removeEventListener('touchend', touch);
+      node.removeEventListener('scroll', wrap);
+      document.removeEventListener('pointerdown', outside);
+    };
+  }, []);
+  const pausedRef = useRef(false);
+  pausedRef.current = active !== null;
+
   function handleSelect(broker) {
     onIntroDone?.();
     onChoose?.('template');
@@ -52,7 +103,7 @@ export function HomeBrokers({search, onSearch, onIntroDone, onChoose, onSelect})
       </div>
       <button type="button" className="home-brokers-all" onClick={() => handleSelect({name: 'inmobiliaria'})}>{t('Todas las inmobiliarias')}<Icon name="arrow" size={16}/></button>
     </div>
-    <div className="home-brokers-carousel" data-paused={active !== null || undefined}>
+    <div className="home-brokers-carousel" ref={carousel} data-paused={active !== null || undefined}>
       <div className="home-brokers-track">
         {[0, 1, 2, 3].map(copy => BROKERS.map(broker => {
           const key = `${copy}-${broker.id}`;

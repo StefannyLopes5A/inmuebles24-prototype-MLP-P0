@@ -115,13 +115,13 @@ const PLACE_KIND = {
 const PLACE_COUNT = 12;
 // Generic neighborhood spots for when the map has fewer real points. No metro: a made-up station would mislead.
 const INVENTED_PLACES = {
-  cafe:['Café de la Esquina', 'Cafetería Lumbre', 'Tostadores del Barrio'],
-  bar_restaurante:['Fonda Doña Mary', 'Taquería El Paisa', 'Cantina La Unión'],
-  comercio:['Farmacia del Parque', 'Papelería Central', 'Tlapalería Juárez'],
-  supermercado:['Mercado sobre ruedas', 'Súper Express', 'Frutería La Huerta'],
-  parque:['Jardín vecinal', 'Parque de bolsillo'],
-  escola:['Kínder Arcoíris', 'Primaria vecinal'],
-  hospital:['Consultorio médico', 'Clínica de barrio'],
+  cafe:['Café de la Esquina', 'Cafetería Lumbre', 'Tostadores del Barrio', 'Café Jacarandas', 'Panadería La Espiga'],
+  bar_restaurante:['Fonda Doña Mary', 'Taquería El Paisa', 'Cantina La Unión', 'Cocina de Barrio', 'Marisquería La Ola'],
+  comercio:['Farmacia del Parque', 'Papelería Central', 'Tlapalería Juárez', 'Lavandería Express', 'Ferretería Reforma'],
+  supermercado:['Mercado sobre ruedas', 'Súper Express', 'Frutería La Huerta', 'Tienda de Abarrotes Lupita', 'Carnicería El Corral'],
+  parque:['Jardín vecinal', 'Parque de bolsillo', 'Plaza de la Colonia', 'Andador Arbolado', 'Parque Lineal'],
+  escola:['Kínder Arcoíris', 'Primaria vecinal', 'Secundaria Técnica', 'Preparatoria del Barrio', 'Escuela de Idiomas'],
+  hospital:['Consultorio médico', 'Clínica de barrio', 'Centro de Salud', 'Laboratorio clínico', 'Clínica dental'],
 };
 
 /** Points around the approximate position: real ones first (closest of every category, then the next closest), invented ones only to reach twelve. */
@@ -142,7 +142,21 @@ export function listingPlaces(home) {
   for (const [i, item] of pool.slice(0, PLACE_COUNT - places.length).entries()) {
     places.push({...entry(item.categoria, {name:item.name, minutes:3 + seed(`${home.id}:place:${i}`) % 10}), invented:true});
   }
-  return {center, places:places.sort(byTime), counts:nearbyCounts(center)};
+  // Para os cartões por categoria: até dez lugares reais por categoria em 1,5 km, do mais perto ao mais longe.
+  // Cada categoria mostra pelo menos 5 lugares: os reais mais perto (ate 6 km) e, se faltar, ilustrativos estaveis.
+  // Metro nao tem lugar ilustrativo (uma estacao inventada enganaria): usa as reais mais proximas, mesmo longe.
+  const ids = POI_CATEGORIES.map(category => category.id);
+  const wide = {...(placesAround(center, ids, {limit:10, radius:1500, reach:3000}) || {}), ...(placesAround(center, ['metro'], {limit:10, radius:25000, reach:25000}) || {})};
+  const byCategory = Object.fromEntries(POI_CATEGORIES.map(({id}) => {
+    const list = (wide[id]?.items || []).map(item => entry(id, item));
+    const taken = new Set(list.map(item => item.name));
+    for (const [i, name] of seededShuffle(INVENTED_PLACES[id] || [], `${home.id}:${id}:more`).filter(name => !taken.has(name)).entries()) {
+      if (list.length >= 5) break;
+      list.push({...entry(id, {name, minutes:4 + seed(`${home.id}:${id}:${i}`) % 11}), invented:true});
+    }
+    return [id, list.sort(byTime)];
+  }));
+  return {center, places:places.sort(byTime), counts:nearbyCounts(center), byCategory};
 }
 
 function nearestColonia([lng, lat]) {

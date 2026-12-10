@@ -2,7 +2,7 @@ import {useSyncExternalStore} from 'react';
 
 /**
  * Prototype control for the marketplace (listings with online visit scheduling) in the results. The presenter guide
- * sets it: a share of the first results page (20, 40 or 60%) or the first two rows. The percentage variations also show a carousel of them between the result rows. It is a local
+ * sets it: a share of the first results page (20, 40 or 60%) or the first two rows. It is a local
  * demo switch, kept for the session; it is not a filter and never reaches the URL.
  */
 export const MARKET_SHARES = [0.2, 0.4, 0.6];

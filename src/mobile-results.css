@@ -208,8 +208,8 @@
   html body :is(.home-composer,.home-search[data-layout=original]) .home-query-clear img{width:16px;height:16px}
 
   /* Recent searches and suggestions: horizontal cards that bleed to the edge */
-  html body .idea-section .idea-rail{display:flex;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;gap:12px;padding-inline:var(--home-page-gutter);scroll-padding-inline:var(--home-page-gutter)}
-  html body .idea-section .idea-card{flex:0 0 84%;max-width:320px;scroll-snap-align:start}
+  html body .idea-section .idea-rail{display:flex;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;gap:24px;padding-inline:var(--home-page-gutter);scroll-padding-inline:var(--home-page-gutter)}
+  html body .idea-section .idea-card{flex:0 0 280px;width:280px;max-width:none;scroll-snap-align:start}
 
   /* Section titles 20px, subtitles 14px */
   html body .home-evolution :is(.discovery-heading h2,.idea-section h2,.home-blog-head h2,.home-brokers h2,.home-links h2,.home-guest-promo-text h2){font-size:20px;line-height:28px}

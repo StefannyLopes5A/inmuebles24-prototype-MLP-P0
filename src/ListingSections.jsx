@@ -3,7 +3,8 @@ import {motion, useReducedMotion} from 'motion/react';
 import {Icon} from './App';
 import {seed} from './listingAdvertiser';
 import {SPRING_SIZE} from './listingPanelMotion';
-import {poiIconUrl} from './pois';
+import {POI_CATEGORIES, POI_CATEGORY, poiLabel} from './pois';
+import {PoiGlyph} from './PoiGlyph.jsx';
 import {travelMinutes} from './compareReading';
 import {useMediaQuery} from './favoriteMotion';
 
@@ -182,13 +183,6 @@ function aroundList(counts, pt) {
 }
 
 const HOOD_ICON = name => `/assets/hood/${name}.svg`;
-const NEARBY_KINDS = [
-  ['metro', 'Transportes', 'Transportes'],
-  ['escola', 'Escolas', 'Escuelas'],
-  ['supermercado', 'Mercados', 'Mercados'],
-  ['comercio', 'Shoppings', 'Shoppings'],
-  ['parque', 'Parques', 'Parques'],
-];
 const PLACE_LIMIT = 10;
 
 function carMinutes(place) {
@@ -248,7 +242,7 @@ export function Neighborhood({home, location, neighborhood, language, say}) {
   const reduce = useReducedMotion();
   const phone = useMediaQuery('(max-width: 700px)');
   const [morePlaces, setMorePlaces] = useState(false);
-  const hasNearby = NEARBY_KINDS.some(([id]) => location.counts?.[id] > 0);
+  const hasNearby = POI_CATEGORIES.some(({id}) => location.byCategory?.[id]?.length > 0);
   if (!hood && !location.places.length && !hasNearby) return null;
   const name = hood?.name || home.area;
   return <section id="pp-neighborhood" className="pp-section" aria-labelledby="pp-neighborhood-title">
@@ -258,29 +252,9 @@ export function Neighborhood({home, location, neighborhood, language, say}) {
         {hood && <div className="pp-hood-intro">
           <p className="pp-hood-reading">{hood.reading}</p>
         </div>}
-        {NEARBY_KINDS.some(([id]) => location.counts?.[id] > 0) && <ul className="pp-hood-chips" aria-label={say('O que há por perto', 'Qué hay cerca')}>
-          {NEARBY_KINDS.filter(([id]) => location.counts?.[id] > 0).map(([id, br, es]) => <li key={id}>
-            <img src={HOOD_ICON('check')} alt="" width="16" height="16"/>{say(br, es)}
-          </li>)}
-        </ul>}
       </div>
-      <div className={`pp-hood-grid${location.places.length ? '' : ' is-card-only'}`}>
-        {location.places.length > 0 && (() => {
-          const total = Math.min(location.places.length, PLACE_LIMIT);
-          const columns = phone ? [location.places.slice(0, morePlaces ? total : 5)] : location.places.length > 5 ? [location.places.slice(0, 5), location.places.slice(5, PLACE_LIMIT)] : [location.places.slice(0, PLACE_LIMIT)];
-          const renderPlace = place => <li key={place.categoria + place.name}>
-            <img src={poiIconUrl(place.categoria)} alt="" width="20" height="20"/>
-            <span className="pp-place-copy"><b title={place.name}>{place.name}</b><small>{pt ? place.kind[0] : place.kind[1]}</small></span>
-            <span className="pp-place-times">
-              <span><img src={HOOD_ICON('walk')} alt="" width="16" height="16"/>{place.minutes} min<span className="sr-only"> {say('a pé', 'a pie')}</span></span>
-              <span><img src={HOOD_ICON('car')} alt="" width="16" height="16"/>{carMinutes(place)} min<span className="sr-only"> {say('de carro', 'en auto')}</span></span>
-            </span>
-          </li>;
-          return <div className={`pp-hood-places${phone || location.places.length <= 5 ? ' is-single' : ''}`}>
-            {columns.map(column => <ul key={column[0].name} id="pp-places-list" className="pp-places">{column.map(renderPlace)}</ul>)}
-            {phone && total > 5 && <button type="button" className="btn-secondary pp-places-more" aria-expanded={morePlaces} aria-controls="pp-places-list" onClick={() => setMorePlaces(open => !open)}>{morePlaces ? say('Ver menos', 'Ver menos') : say('Ver mais', 'Ver más')}</button>}
-          </div>;
-        })()}
+      <div className={`pp-hood-grid${hasNearby ? '' : ' is-card-only'}`}>
+        {hasNearby && <ListingNearby location={location} language={language} say={say}/>}
         {hood && <div className="pp-hood-card-slot"><div className="pp-hood-card">
           <div className="pp-hood-card-head">
             <p className="pp-hood-mora"><img src={'/assets/mora-entry/ai-assistant-mark.svg'} alt="" width="20" height="20"/>Bianca</p>
@@ -296,4 +270,39 @@ export function Neighborhood({home, location, neighborhood, language, say}) {
       </div>
     </div>
   </section>;
+}
+
+/** Pontos de interesse do imóvel: mesmo design da busca (cartões por categoria, tempo mais próximo em frase e lista com minutos a pé e de carro). */
+function ListingNearby({location, language, say}) {
+  const shown = POI_CATEGORIES.map(category => category.id).filter(id => location.byCategory?.[id]?.length > 0);
+  const [picked, setPicked] = useState(null);
+  const selected = shown.includes(picked) ? picked : shown[0];
+  if (!selected) return null;
+  const items = location.byCategory[selected].slice(0, PLACE_LIMIT);
+  const label = id => poiLabel(id, language);
+  const nearest = items[0]?.minutes;
+  const toMap = () => document.querySelector('.pp-map')?.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center'});
+  return <div className="nearby-places pp-nearby" role="group" aria-label={say('Pontos de interesse', 'Puntos de interés')}>
+    <div className="nearby-places-tiles" role="group" aria-label={say('Tipos de lugar', 'Tipos de lugar')}>
+      {shown.map(id => {
+        const info = POI_CATEGORY[id];
+        return <button key={id} type="button" className="nearby-places-tile" data-on={id === selected || undefined} aria-pressed={id === selected} onClick={() => setPicked(id)}>
+          <span className="poi-dot" style={{'--poi-color': info.color, '--poi-ink': info.ink}}><PoiGlyph category={id}/></span>
+          <strong>{location.counts?.[id] || location.byCategory[id].length}</strong>
+          <span>{label(id)}</span>
+        </button>;
+      })}
+    </div>
+    {nearest != null && <p className="nearby-places-statement" key={`s-${selected}`} aria-live="polite">{label(selected)} {say('a', 'a')} {nearest} min</p>}
+    <ul className="nearby-places-list" key={selected}>
+      {items.map((place, index) => <li key={place.name} className="nearby-place" style={{'--i': index}}>
+        <button type="button" className="nearby-place-name" title={place.name} onClick={toMap}
+          aria-label={say(`${place.name}, ver no mapa`, `${place.name}, ver en el mapa`)}>{place.name}</button>
+        <p className="nearby-place-times">
+          <span><img src="/assets/nearby-places/walking.svg" width="16" height="16" alt=""/>{place.minutes} min<span className="sr-only">{say(' a pé', ' a pie')}</span></span>
+          <span><img src="/assets/nearby-places/car.svg" width="16" height="16" alt=""/>{carMinutes(place)} min<span className="sr-only">{say(' de carro', ' en auto')}</span></span>
+        </p>
+      </li>)}
+    </ul>
+  </div>;
 }

@@ -1,10 +1,11 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import mapWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import {Protocol} from 'pmtiles';
 import {buildMapStyle, MAP_BOUNDS} from './mapStyle';
-import {POI_CATEGORIES, NEARBY_RADIUS_M, poiCollection, poisNear} from './pois';
+import {POI_CATEGORIES, POI_CATEGORY, NEARBY_RADIUS_M, nearbyCounts, poiLabel, poiCollection, poisNear} from './pois';
+import {PoiGlyph} from './PoiGlyph.jsx';
 import {ensurePoiLayers, PIN_BOX, POI_NEAR_SOURCE, pinUrls, revealNear} from './poiLayers';
 import {MapPlaceSearch, TRIP_MODES, modeIcon} from './MapPlaceSearch';
 import {poiIconUrl} from './pois';
@@ -76,6 +77,16 @@ export default function ListingMap({center, language, say, preview = false}) {
   const [mode, setMode] = useState('walk');
   const [resetKey, setResetKey] = useState(0);
   const trip = useRef({pin: null, chip: null});
+  // Category picked with the glass chips: the map shows only that one; null shows every category.
+  const [picked, setPicked] = useState(null);
+  const pickedRef = useRef(picked);
+  pickedRef.current = picked;
+  const counts = useMemo(() => nearbyCounts(center, {radius:NEARBY_RADIUS_M}), [center[0], center[1]]); // eslint-disable-line react-hooks/exhaustive-deps
+  const applyHidden = map => {
+    if (!map?.getLayer('poi-near')) return;
+    map.setFilter('poi-near', pickedRef.current ? ['==', ['get', 'categoria'], pickedRef.current] : null);
+  };
+  useEffect(() => { applyHidden(mapRef.current); }, [picked]);
   useEffect(() => { setPlace(null); }, [center[0], center[1]]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -118,6 +129,7 @@ export default function ListingMap({center, language, say, preview = false}) {
       map.addLayer({id:'approx-fill', type:'fill', source:'approx', paint:{'fill-color':'#222222', 'fill-opacity':0.06}});
       map.addLayer({id:'approx-line', type:'line', source:'approx', paint:{'line-color':'#222222', 'line-opacity':0.24, 'line-width':1.5}});
       ensurePoiLayers(map);
+      applyHidden(map);
       const near = poiCollection(poisNear(center, POI_CATEGORIES.map(category => category.id), {radius:NEARBY_RADIUS_M}));
       const urls = await pinUrls().catch(() => null);
       if (cancelled) return;
@@ -227,6 +239,18 @@ export default function ListingMap({center, language, say, preview = false}) {
   return <div className={`pp-map${preview ? ' is-preview' : ''}${place ? ' has-place' : ''}`}>
     <div ref={host} className="pp-map-canvas" role={preview ? undefined : 'region'} aria-hidden={preview || undefined} aria-label={preview ? undefined : say('Mapa com a localização aproximada', 'Mapa con la ubicación aproximada')}/>
     {!preview && <MapPlaceSearch center={center} language={language} say={say} place={place} mode={mode} resetKey={resetKey} onPlace={next => { setPlace(next); }} onMode={setMode} onClose={reset}/>}
+    {!preview && <div className="pp-map-poi-filters" role="group" aria-label={say('Pontos de interesse', 'Puntos de interés')}>
+      {POI_CATEGORIES.filter(category => counts[category.id] > 0).map(category => {
+        const shown = !picked || picked === category.id;
+        return <button key={category.id} type="button" className="pp-map-poi-chip" aria-pressed={shown}
+          style={{'--poi-color':POI_CATEGORY[category.id].color, '--poi-ink':POI_CATEGORY[category.id].ink}}
+          onClick={() => setPicked(current => current === category.id ? null : category.id)}>
+          <span className="pp-map-poi-chip-dot"><PoiGlyph category={category.id}/></span>
+          <span>{poiLabel(category.id, language)}</span>
+          <span className="pp-map-poi-chip-count">{counts[category.id]}</span>
+        </button>;
+      })}
+    </div>}
     {!preview && <IconButton icon="reset" className="pp-map-reset" label={say('Redefinir busca e mapa', 'Restablecer búsqueda y mapa')} title={say('Redefinir busca e mapa', 'Restablecer búsqueda y mapa')} onClick={reset}/>}
     {!preview && <div className="pp-map-zoom">
       <button type="button" aria-label={say('Aproximar', 'Acercar')} onClick={() => mapRef.current?.zoomIn()}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg></button>

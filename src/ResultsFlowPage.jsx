@@ -214,7 +214,6 @@ export function ResultsFlowPage({search,onChange,visible,saved,onSave,onOpen,rec
         {showNeighborhoods&&railInside&&<NeighborhoodRail
           onSelect={(area,mode)=>onChange({...search,mode,area,areas:[area],address:'',...(mode==='rent'?{budget:28000}:mode!==search.mode?{budget:7500000}:{})})}
         />}
-        {scheduled.length>1&&<VisitCarousel homes={scheduled} total={visitTotal} place={visitPlace} onSeeAll={seeAllVisits} saved={saved} onLike={onSave} onOpen={onOpen} receipts={receipts} search={search} pref={assistantProps.pref}/>}
         {renderGrid(secondBlock,'b')}
         <div className="flow-crumbs-bottom"><nav className="flow-results-crumbs is-bottom" aria-label={say('Caminho da busca','Ruta de la búsqueda')}>{heading.crumbs.map((crumb, index) => <span key={`${crumb}-${index}`}>{crumb}{index < heading.crumbs.length - 1 && <span className="flow-results-crumb-sep" aria-hidden="true">&gt;</span>}</span>)}</nav></div>
         <ResultsPager page={safePage} pages={pageCount} slots={pagerSlots} onPage={goToPage} say={say}/>

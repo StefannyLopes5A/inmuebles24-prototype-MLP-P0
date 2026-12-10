@@ -960,3 +960,35 @@ html[data-gallery-morph="back"]::view-transition-group(gallery-photo){animation-
 /* Day and time chosen for the scheduled visit, shown under the success title. */
 .lp-stage-slot{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 0;font-size:16px;line-height:22px;font-weight:600;color:#111;text-transform:capitalize}
 .lp-stage-slot svg{flex:none;color:#07358f}
+
+/* Filtros de ponto de interesse ao lado da busca do mapa: vidro, um chip por categoria que liga/desliga só aquela categoria. */
+.pp-map-poi-filters{position:absolute;top:16px;left:calc(16px + min(380px,100% - 96px) + 12px);right:calc(16px + var(--icon-action) + 12px);z-index:3;display:flex;align-items:center;gap:8px;box-sizing:border-box;height:64px;padding:4px 4px 12px;margin:-4px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),#0000);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),#0000)}
+.pp-map-poi-filters::-webkit-scrollbar{display:none}
+.pp-map-poi-chip{display:inline-flex;flex:none;align-items:center;gap:6px;height:36px;padding:0 12px 0 4px;border:1px solid #ffffffb8;border-radius:999px;background:linear-gradient(135deg,#ffffffb3,#ffffff73);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:inset 0 1px 0 #ffffffd9,0 4px 14px #0000002e;color:#222;font:500 13px/1 var(--app-font);white-space:nowrap;cursor:pointer;transition:opacity 220ms ease,background-color 220ms ease,transform 160ms ease,box-shadow 220ms ease}
+.pp-map-poi-chip:active{transform:scale(.97)}
+.pp-map-poi-chip:focus-visible{outline:2px solid #222;outline-offset:2px}
+.pp-map-poi-chip-dot{display:grid;place-items:center;width:28px;height:28px;border:2px solid #fff;border-radius:50%;box-sizing:border-box;background:var(--poi-color);color:var(--poi-ink);transition:background-color 220ms ease,color 220ms ease,filter 220ms ease}
+.pp-map-poi-chip-count{color:#6f6f6f;font-variant-numeric:tabular-nums}
+.pp-map-poi-chip[aria-pressed=false]{opacity:.7;background:linear-gradient(135deg,#ffffff5c,#ffffff33)}
+.pp-map-poi-chip[aria-pressed=false] .pp-map-poi-chip-dot{background:#d9d9d9;color:#777}
+.pp-map-poi-chip[aria-pressed=false]>span:nth-child(2){font-weight:500}
+/* Celular: a busca ocupa a largura, então os filtros descem para a base do mapa, ao lado do zoom. */
+@media(max-width:700px){.pp-map-poi-filters{top:auto;bottom:16px;left:16px;right:calc(16px + var(--icon-action) + 12px);height:auto;padding:12px 4px 4px;margin:-12px -4px -4px}}
+@media(prefers-reduced-motion:reduce){.pp-map-poi-chip,.pp-map-poi-chip-dot{transition:none}}
+
+/* Mapa do imóvel: mesmo vidro translúcido do mapa da busca (fundo branco translúcido, desfoque, borda e brilho finos). */
+html :is(.pp-map-search-field,.pp-map-reset,.pp-map-zoom,.pp-map-suggest,.pp-map-suggest-empty,.pp-map-trip,.pp-map-tip,.pp-map-chip,.pp-map-poi-chip){background:var(--glass-fill);border:1px solid var(--glass-edge);box-shadow:var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+html .pp-map-poi-chip{border-color:#ffffffb8;background:linear-gradient(135deg,#ffffffb3,#ffffff73)}
+html .pp-map-poi-chip[aria-pressed=false]{background:linear-gradient(135deg,#ffffff5c,#ffffff33)}
+html .pp-map-search-field:focus-within{border-color:#222;box-shadow:var(--glass-shadow),0 0 0 1px #222}
+html .pp-map-zoom button+button{border-top-color:#0000001a}
+html .pp-map-trip-modes button{background:#ffffff80;border-color:#00000026}
+html .pp-map-trip-modes button[aria-pressed=true]{background:#ffffffd9;border-color:#222}
+html .pp-map-suggest button[aria-selected=true],html .pp-map-suggest button:hover{background:#ffffffb3}
+@media(hover:hover) and (pointer:fine){html .pp-map-reset:hover,html .pp-map-zoom button:hover,html .pp-map-search-clear:hover,html .pp-map-trip-close:hover{background:var(--glass-fill-hover)}}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active){html :is(.pp-map-search-field,.pp-map-reset,.pp-map-zoom,.pp-map-suggest,.pp-map-suggest-empty,.pp-map-trip,.pp-map-tip,.pp-map-chip,.pp-map-poi-chip){background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* Pontos de interesse do imóvel: mesmo design dos da busca (.nearby-places-*), sem o respiro de seção. */
+.pp-nearby.nearby-places{padding:0}
+.pp-nearby .nearby-places-tiles{padding-top:0}
+.pp-hood-grid>.pp-nearby{min-width:0}

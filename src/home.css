@@ -298,3 +298,10 @@ html.is-listing-route .home-header.site-header{border-bottom:1px solid #e0e0e0}
   .home-header .figma-header-links a.figma-login,.home-header .figma-header-links a.figma-publish{flex:1 1 0;width:auto;min-width:0}
   .home-header .figma-header-actions.is-signed-in{justify-content:flex-end}
 }
+
+/* Celular: logo menor para o "Entrar" caber inteiro ao lado do menu. */
+@media(max-width:700px){
+  html body .home-header .brand{flex:0 1 128px;max-width:128px}
+  html body .home-header .brand img{max-width:128px;min-width:96px}
+  html body .home-header .figma-header-links a.figma-login{width:auto;min-width:84px;padding:0 18px}
+}

@@ -518,3 +518,32 @@ body[data-home-motion=holofote] .home-evolution .home-city-guide .discovery-item
 .home-guest-promo:hover .home-guest-feature-photo,.home-guest-promo:focus-within .home-guest-feature-photo{animation-play-state:paused}
 @media(hover:hover) and (pointer:fine){.home-guest-promo-join:hover::before{animation:guest-glow 1.2s ease-out 1 forwards}}
 @media(prefers-reduced-motion:reduce){.home-guest-feature-photo{animation:none}.home-guest-promo-join:hover::before{animation:none}}
+
+/* Celular: o carrossel de imobiliárias desliza com o dedo e anda sozinho (autoplay em HomeBrokers.jsx).
+   A folga em volta das logos evita cortar a sombra delas e do balão de avaliação. */
+@media(max-width:700px){
+  .home-brokers-head .home-brokers-all{margin-top:24px}
+  .home-brokers-carousel{--pill:104px;pointer-events:auto;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x pan-y;margin-top:24px;padding-top:32px;padding-inline:0}
+  .home-brokers-carousel::-webkit-scrollbar{display:none}
+  .home-brokers-track{animation:none;width:max-content;padding-inline:var(--home-page-gutter)}
+}
+
+/* Celular: menos vazio entre a busca e a seção de sugestões. */
+@media(max-width:700px){
+  html body .home-evolution .home-search,html body .home-evolution[data-home-session=guest] .home-search{padding-top:40px;padding-bottom:40px}
+  html body .home-evolution .idea-section,html body .home-evolution[data-home-session=guest] .idea-section{padding-top:16px}
+  html body[data-home-motion=holofote] .home-evolution .home-ideas-reveal>.idea-section{padding-block:16px 24px}
+}
+
+/* Sugestões e buscas recentes usam a mesma grade da faixa "Precio medio": cartas de 318 px (280 px no celular) e 24 px entre elas. */
+body[data-home-motion=holofote] .home-evolution .idea-rail{gap:24px}
+body[data-home-motion=holofote] .home-evolution .idea-rail>.idea-card{width:318px;flex-basis:318px}
+@media(max-width:700px){body[data-home-motion=holofote] .home-evolution .idea-rail>.idea-card{width:280px;flex-basis:280px}}
+
+/* Ao trocar de categoria, os cards entram um a um (foto com carregamento suave, depois o texto). */
+@keyframes home-link-card-in{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes home-link-photo-in{from{opacity:0;filter:blur(8px)}to{opacity:1;filter:none}}
+.home-links-grid.is-thumbs>li{animation:home-link-card-in 480ms cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--i,0) * 80ms)}
+.home-links-grid.is-thumbs .home-city-media{background:#efefef}
+.home-links-grid.is-thumbs .home-city-media img{animation:home-link-photo-in 600ms ease backwards;animation-delay:calc(var(--i,0) * 80ms + 160ms)}
+@media(prefers-reduced-motion:reduce){.home-links-grid.is-thumbs>li,.home-links-grid.is-thumbs .home-city-media img{animation:none}}

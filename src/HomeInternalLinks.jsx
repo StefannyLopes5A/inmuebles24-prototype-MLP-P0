@@ -154,7 +154,7 @@ function LinkTabs({id, className = '', title, subtitle, groups: allGroups, thumb
         aria-pressed={position === at} onClick={() => setIndex(position)}>{item.image && <img className="home-city-tab-image" src={item.image} alt="" width="40" height="40" loading="lazy"/>}{item.title}</button>)}
     </div>
     <ul className={`home-links-grid${thumbs ? ' is-thumbs' : ''}${expanded ? ' is-expanded' : ''}`} key={group.id}>
-      {group.items.map((item, position) => <li key={item.id} data-extra={position >= MOBILE_LINKS || undefined}>
+      {group.items.map((item, position) => <li key={item.id} data-extra={position >= MOBILE_LINKS || undefined} style={{'--i': position}}>
         {thumbs
           ? <button type="button" className="home-city-link" onClick={item.onClick}>
             <span className="home-city-media"><img src={photos[position]} alt="" loading="lazy"/></span>

@@ -16,9 +16,15 @@ function ensureProtocol() {
   protocolReady = true;
 }
 
+// A stable default: a fresh [] on every render would rebuild the map (and drop its pins) each time the parent re-renders.
+const NO_POIS = [];
+
 /** A still map of one colonia: its outline over the city, drawn like the results map's focus (soft grey fill, thin dark line). */
-export default function RegionMap({area, language, interactive = false, pois = [], padding = 28}) {
-  const host = useRef(null), mapRef = useRef(null), areaRef = useRef(null);
+/** `pins` (stable array of {id, coordinates, label}) draws price pins over the map, like the results map; `activePin` marks one of them, `onPinClick(id)` fires when one is clicked. Used by the home teaser. */
+export default function RegionMap({area, language, interactive = false, pois = NO_POIS, padding = 28, pins = null, activePin = null, onPinClick = null}) {
+  const host = useRef(null), mapRef = useRef(null), areaRef = useRef(null), pinEls = useRef(new Map());
+  const pinClick = useRef(onPinClick);
+  pinClick.current = onPinClick;
   useEffect(() => {
     ensureProtocol();
     const feature = placeFeature(area);
@@ -69,6 +75,25 @@ export default function RegionMap({area, language, interactive = false, pois = [
     }
     return () => { clearTimeout(readyTimer); map.remove(); };
   }, [area, language, interactive, pois, padding]);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !pins?.length) return undefined;
+    const markers = pins.map((pin, index) => {
+      const el = document.createElement('div');
+      el.className = 'region-price-pin';
+      el.dataset.pin = pin.id;
+      el.style.setProperty('--i', index);
+      el.innerHTML = '<span></span>';
+      el.firstChild.textContent = pin.label;
+      el.addEventListener('click', () => pinClick.current?.(pin.id));
+      pinEls.current.set(pin.id, el);
+      return new maplibregl.Marker({element: el}).setLngLat(pin.coordinates).addTo(map);
+    });
+    return () => { markers.forEach(marker => marker.remove()); pinEls.current.clear(); };
+  }, [pins, area, language, interactive, padding]);
+  useEffect(() => {
+    pinEls.current.forEach((el, id) => el.classList.toggle('is-active', id === activePin));
+  }, [activePin, pins]);
   // Zoom around the area itself, so the outline stays where it is (to the right of the price box) instead of drifting toward the map's centre.
   const zoom = delta => {
     const map = mapRef.current;

@@ -11,6 +11,7 @@ import {HomeSearch} from './HomeSearch.jsx';
 import {NeighborhoodRail} from './NeighborhoodRail.jsx';
 import {HomePopularCities} from './HomePopularCities.jsx';
 import {HomeBlog} from './HomeBlog.jsx';
+import {HomeSupport} from './HomeSupport.jsx';
 import {HomeCityGuide} from './HomeCityGuide.jsx';
 import {HomeBrokers} from './HomeBrokers.jsx';
 import {HomeInternalLinks} from './HomeInternalLinks.jsx';
@@ -267,7 +268,7 @@ export function RailListingCopy({home:h, videoRef, detailed=false, pills=true, t
   </>;
 }
 
-export function HouseCard({home, saved, onLike, onOpen, contacted=false, search, pref='none', signal=null, pills=true, visitFirst=false}) {
+export function HouseCard({home, saved, onLike, onOpen, contacted=false, search, pref='none', signal=null, pills=true, visitFirst=false, visitLabel=null}) {
   const {t,language,money}=useLanguage();
   const videoRef=useRef(null);
   const [viewed,setViewed]=useState(()=>wasViewed(home.id));
@@ -300,7 +301,7 @@ export function HouseCard({home, saved, onLike, onOpen, contacted=false, search,
         {contacted&&<span className="discovery-tag is-contacted"><Icon name="check" size={12}/>{language==='pt-BR'?'Contato enviado':'Contacto enviado'}</span>}
         <ListingTagList tags={tags}/>
       </span>}
-      {allowsVisitScheduling(home)&&<button type="button" className="discovery-visit" onClick={openListing}>{language==='pt-BR'?'Agendar visita':'Agendar visita'}<Icon name="arrow" size={20}/></button>}
+      {allowsVisitScheduling(home)&&<button type="button" className="discovery-visit" onClick={openListing}>{visitLabel||'Agendar visita'}<Icon name="arrow" size={20}/></button>}
       {!allowsVisitScheduling(home)&&<button type="button" className="discovery-chat" onClick={openListing}><img src="/assets/mora-entry/whatsapp.svg" alt="" width="20" height="20"/>{language==='pt-BR'?'Falar com a imobiliária':'Hablar con inmobiliaria'}</button>}
       <button className={'discovery-like '+(saved?'is-liked':'')} aria-label={t(saved?'Quitar de favoritos ':'Me gusta ')+home.street} aria-pressed={saved} onClick={()=>onLike(home)}>
         <FavoriteHeart/>
@@ -406,6 +407,7 @@ export function Home({search,setSearch,onSearch,saved,onLike,onOpen,receipts=[],
             {index===0&&<NeighborhoodRail onSelect={openNeighborhood}/>}
           </React.Fragment>)}
         </>}
+      <HomeSupport/>
       <HomeBlog/>
       <HomeCityGuide search={search} onSearch={onSearch}/>
       <InspirationRail {...closingRail} compact search={search} {...common}/>

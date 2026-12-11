@@ -37,6 +37,9 @@ export function MoraEntry({id, title, questions = [], qa = [], say, className = 
   const answered = qa.length ? qa.find(item => asked && item.question === asked) : null;
   const chips = qa.length ? qa.map(item => item.question) : questions;
   const [channel, setChannel] = useState(false);
+  // Card variant: each question tapped leaves its answer card in a stack (oldest first) and leaves the chip row.
+  const [stack, setStack] = useState([]);
+  const stacked = qa.filter(item => stack.includes(item.question));
   const subtitle = say('Continue a conversa com a Bianca no WhatsApp.', 'Sigue la conversación con Bianca en WhatsApp.');
   const where = channel === 'app' ? say('o app', 'la app') : say('o WhatsApp', 'WhatsApp');
   const pick = item => { setAsked(asked === item ? null : item); setRun(count => count + 1); };
@@ -49,10 +52,15 @@ export function MoraEntry({id, title, questions = [], qa = [], say, className = 
     <div className="me-main">
       <div className="me-top">
         <h2 className="me-title" id={id} style={{'--me-n': title.split(/\s+/).filter(Boolean).length}}><span>{words(title, 0)}</span></h2>
-        {chips.length > 0 && <div className="me-chips" role="group" aria-labelledby={id}>
-          {chips.map(item => <button key={item[1]} type="button" className="me-chip" aria-pressed={asked === item} onClick={() => pick(item)}>{say(...item)}</button>)}
+        {stacked.length > 0 && <div className="me-stack">
+          {stacked.map(item => <div key={item.id} className="me-qa">
+            <p className="me-qa-q">{say(...item.question)}</p>
+            <Answer text={item.answer} say={say}/>
+          </div>)}
         </div>}
-        {answered && <Answer key={`${answered.id}-${run}`} text={answered.answer} say={say}/>}
+        {chips.some(item => !stack.includes(item)) && <div className="me-chips" role="group" aria-labelledby={id}>
+          {chips.filter(item => !stack.includes(item)).map(item => <button key={item[1]} type="button" className="me-chip" onClick={() => { setStack(list => [...list, item]); setAsked(item); }}>{say(...item)}</button>)}
+        </div>}
       </div>
       <div className="me-foot">
         <p className="me-more">{say('Quer saber mais? Continue a conversa com a Mora.', '¿Quieres saber más? Sigue la conversación con Mora.')}</p>

@@ -52,8 +52,8 @@ body[data-home-motion=holofote] .idea-property-preview[data-open=true][data-prev
 body[data-home-motion=holofote] .home-evolution .discovery-card {overflow:visible}
 body[data-home-motion=holofote] .home-evolution :is(.discovery-tags,.discovery-like) {transition:translate 500ms cubic-bezier(.22,1,.36,1)}
 body[data-home-motion=holofote] .home-evolution .discovery-rail {padding-top:36px;padding-bottom:52px;margin-top:-36px;margin-bottom:-52px}
-body[data-home-motion=holofote] :is(.idea-section,.discovery-section,.home-blog,.home-brokers,.home-links,.home-guest-promo-reveal,.catalog-footer)[data-motion-pending=true] {opacity:0}
-body[data-home-motion=holofote] :is(.idea-section,.discovery-section,.home-blog,.home-brokers,.home-links,.home-guest-promo-reveal,.catalog-footer):focus-within {opacity:1}
+body[data-home-motion=holofote] :is(.idea-section,.discovery-section,.home-support,.home-blog,.home-brokers,.home-links,.home-guest-promo-reveal,.catalog-footer)[data-motion-pending=true] {opacity:0}
+body[data-home-motion=holofote] :is(.idea-section,.discovery-section,.home-support,.home-blog,.home-brokers,.home-links,.home-guest-promo-reveal,.catalog-footer):focus-within {opacity:1}
 body[data-home-motion=holofote] .discovery-media::after {z-index:1}
 body[data-home-motion=holofote] .discovery-copy {z-index:2}
 
@@ -63,7 +63,7 @@ body[data-home-motion=holofote] .discovery-copy {z-index:2}
 @media(prefers-reduced-motion:reduce) {
   body[data-home-motion=holofote] :is(.home-evolution,.home-popover,.idea-property-preview),
   body[data-home-motion=holofote] :is(.home-evolution,.home-popover,.idea-property-preview) * {animation:none!important;transition:none!important;scroll-behavior:auto!important}
-  body[data-home-motion=holofote] :is(.idea-section,.discovery-section,.home-blog,.home-brokers,.home-links,.home-guest-promo-reveal,.catalog-footer)[data-motion-pending=true] {opacity:1}
+  body[data-home-motion=holofote] :is(.idea-section,.discovery-section,.home-support,.home-blog,.home-brokers,.home-links,.home-guest-promo-reveal,.catalog-footer)[data-motion-pending=true] {opacity:1}
   body[data-home-motion=holofote] .motion-glyph-sweep {background:none;-webkit-text-fill-color:currentColor}
 }
 @media(forced-colors:active) {body[data-home-motion=holofote] .motion-glyph-sweep {background:none;-webkit-text-fill-color:currentColor}}

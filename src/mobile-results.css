@@ -212,7 +212,7 @@
   html body .idea-section .idea-card{flex:0 0 280px;width:280px;max-width:none;scroll-snap-align:start}
 
   /* Section titles 20px, subtitles 14px */
-  html body .home-evolution :is(.discovery-heading h2,.idea-section h2,.home-blog-head h2,.home-brokers h2,.home-links h2,.home-guest-promo-text h2){font-size:20px;line-height:28px}
+  html body .home-evolution :is(.discovery-heading h2,.idea-section h2,.home-blog-head h2,.home-support h2,.home-brokers h2,.home-links h2,.home-guest-promo-text h2){font-size:20px;line-height:28px}
   html body .home-evolution :is(.discovery-heading p,.home-links p,.home-brokers>p){font-size:14px;line-height:20px}
 
   /* Blog */
@@ -226,7 +226,7 @@
 @media(max-width:360px){html body .home-popular-cities .home-pill,html body .home-city-tab{font-size:14px}}
 @media(max-width:320px){html body .home-composer{--home-composer-copy-size:18px}}
 @media(max-width:700px){
-  html body[data-home-motion] .home-evolution :is(.discovery-heading h2,.idea-section h2,.home-blog-head h2,.home-brokers h2,.home-links h2){font-size:20px;line-height:28px}
+  html body[data-home-motion] .home-evolution :is(.discovery-heading h2,.idea-section h2,.home-blog-head h2,.home-support h2,.home-brokers h2,.home-links h2){font-size:20px;line-height:28px}
   html body[data-home-motion] .home-evolution :is(.discovery-heading p,.home-links p,.home-brokers>p){font-size:14px;line-height:20px}
   html body .home-search[data-layout=original] .home-sentence{flex-wrap:wrap;max-width:100%}
   html body .home-search[data-layout=original] .home-word{max-width:100%}

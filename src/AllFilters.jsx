@@ -52,7 +52,7 @@ function CriterionIcon({id}) {
   return <svg className="criterion-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[id]}</svg>;
 }
 
-function Stepper({label, value, min, max, decrease, increase, onChange}) {
+export function Stepper({label, value, min, max, decrease, increase, onChange}) {
   return <div className="room-stepper">
     <span className="room-stepper-label">{label}</span>
     <div className="room-stepper-controls">

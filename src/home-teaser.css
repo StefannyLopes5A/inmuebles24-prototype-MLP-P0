@@ -1,0 +1,208 @@
+/* Home teaser: two clips + prototype elements entering over the video + orange value-proposition scene. See HomeTeaser.jsx. */
+.home-teaser{position:relative;margin:0}
+.tz-stage{--tz-bg:
+  radial-gradient(46% 70% at 8% 8%,#ffe6ef 0%,#ffe6ef00 78%),
+  radial-gradient(48% 72% at 92% 4%,#fff0de 0%,#fff0de00 78%),
+  radial-gradient(44% 68% at 0% 92%,#ffe1d7 0%,#ffe1d700 78%),
+  radial-gradient(50% 74% at 100% 96%,#fff6ea 0%,#fff6ea00 78%),
+  linear-gradient(180deg,#fff3ea 0%,#ffe9df 55%,#ffded6 100%);position:relative;overflow:hidden;isolation:isolate;aspect-ratio:1200/456;border-radius:28px;color:#111;background:var(--tz-bg)}
+.home-teaser[data-compact=true] .tz-stage{aspect-ratio:562/501;border-radius:24px}
+.tz-layer,.tz-scene,.tz-cursor-slot{position:absolute;inset:0;pointer-events:none}
+
+/* Intro: the rectangle loads, then the phone rises, then the elements enter (they mount when the intro ends) */
+.home-teaser[data-entered=false] .tz-stage{opacity:0;scale:.97}
+.home-teaser[data-entered=true] .tz-stage{animation:tz-stage-in 700ms cubic-bezier(.2,.8,.2,1) both}
+@keyframes tz-stage-in{from{opacity:0;scale:.97}to{opacity:1;scale:1}}
+.home-teaser[data-entered=false] .tz-phone{opacity:0;translate:0 110%}
+.home-teaser[data-entered=true] .tz-phone{animation:tz-phone-in 1100ms cubic-bezier(.2,.8,.2,1) 600ms both}
+@keyframes tz-phone-in{from{opacity:1;translate:0 110%}to{opacity:1;translate:0 0}}
+.home-teaser[data-ready=false] :is(.tz-progress,.tz-controls){opacity:0;pointer-events:none}
+.tz-progress,.tz-controls{transition:opacity 400ms ease}
+
+/* Vertical phone, bleeding off the bottom edge under a soft fade. The clip is 16:9, so the screen shows a crop around the couple (--ox). */
+.tz-phone{position:absolute;left:calc(410*var(--k)*1px);top:calc(64*var(--k)*1px);width:381px;height:440px;box-sizing:border-box;border:11px solid #0b0b0d;border-bottom:0;transform-origin:0 0;scale:var(--k);border-radius:46px 46px 0 0;background:#0b0b0d;box-shadow:0 0 0 2px #4a4b50,0 0 0 3.5px #1c1c1f,inset 0 0 0 1.5px #2b2c30,0 28px 56px #6a1d0f40;transition:opacity 500ms ease,translate 700ms cubic-bezier(.2,.8,.2,1)}
+.tz-screen{position:relative;width:100%;height:100%;overflow:hidden;border-radius:35px 35px 0 0;background:#1b130d}
+.tz-phone::before,.tz-phone::after{content:"";position:absolute;width:4px;border-radius:2px;background:#3a3b40}
+.tz-phone::before{left:-6px;top:92px;height:30px;box-shadow:0 54px 0 #3a3b40,0 100px 0 #3a3b40}
+.tz-phone::after{right:-6px;top:150px;height:66px}
+.tz-screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--ox,48%) 50%;opacity:0;transition:opacity 240ms ease}
+.tz-screen video[data-active=true]{opacity:1}
+.home-teaser[data-scene="1"]{--ox:38%}.home-teaser[data-scene="2"]{--ox:40%}.home-teaser[data-scene="3"]{--ox:46%}.home-teaser[data-scene="4"]{--ox:50%}
+.home-teaser[data-swap=a] .tz-phone{animation:tz-swap-a 1500ms both}
+.home-teaser[data-swap=b] .tz-phone{animation:tz-swap-b 1500ms both}
+@keyframes tz-swap-a{0%{translate:0 0;animation-timing-function:cubic-bezier(.5,0,.8,.4)}30%{translate:0 112%}45%{translate:0 112%;animation-timing-function:cubic-bezier(.2,.8,.2,1)}100%{translate:0 0}}
+@keyframes tz-swap-b{0%{translate:0 0;animation-timing-function:cubic-bezier(.5,0,.8,.4)}30%{translate:0 112%}45%{translate:0 112%;animation-timing-function:cubic-bezier(.2,.8,.2,1)}100%{translate:0 0}}
+.tz-fade{position:absolute;left:0;right:0;bottom:0;height:20%;background:linear-gradient(180deg,#ffded600,#ffded6e6 82%);pointer-events:none}
+.home-teaser[data-compact=true] .tz-phone{height:400px;border-bottom:0;border-radius:46px 46px 0 0;left:calc(45*var(--k)*1px);top:calc(45*var(--k)*1px);scale:calc(var(--k)*.7)}
+
+/* Overlay slots: placed in the Figma space of the clip and scaled by --k */
+.tz-o{position:absolute;left:calc(var(--x)*var(--k)*1px);top:calc(var(--y)*var(--k)*1px);transform-origin:0 0;scale:calc(var(--k)*var(--s,1));opacity:0;animation:tz-in 700ms cubic-bezier(.2,.8,.2,1) var(--d) both,tz-out 420ms ease-in var(--o,4.5s) forwards}
+.tz-o[data-from=left]{--tx:-28px;--ty:0}
+.tz-o[data-from=right]{--tx:28px;--ty:0}
+.tz-o[data-from=up]{--tx:0;--ty:22px}
+.home-teaser[data-compact=true] .tz-o{left:calc(var(--cx)*var(--k)*1px);top:calc(var(--cy)*var(--k)*1px);scale:calc(var(--k)*var(--cs))}
+.home-teaser[data-compact=true] .tz-o[data-hide-compact=true]{display:none}
+@keyframes tz-in{from{opacity:0;translate:var(--tx) var(--ty);filter:blur(6px)}to{opacity:1;translate:0 0;filter:blur(0)}}
+@keyframes tz-out{to{opacity:0;translate:0 -8px}}
+.home-teaser[data-playing=false] .tz-layer *:not(.tz-o):not(.tz-tap){animation-play-state:paused}
+
+/* Real components inside the overlays: only chrome around them lives here */
+.tz-listing{padding:8px;border-radius:22px;background:#ffffff59;border:1px solid #ffffffb3;-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);box-shadow:0 14px 34px #8a2a1433,inset 0 1px 0 #ffffffb3}
+body[data-home-motion] .home-evolution .tz-listing .discovery-item,.tz-listing .discovery-item{box-sizing:border-box;width:280px;flex:0 0 280px;min-width:0;max-width:none;margin:0;padding:0}
+.tz-listing .discovery-card{box-sizing:border-box;width:280px;flex:none}
+/* The visit / chat button is hover-only in the rail; here it is part of the card (as on touch screens) */
+.tz-listing .discovery-visit,.tz-listing .discovery-chat{opacity:1;transform:none;pointer-events:none}
+.tz-pop{box-sizing:border-box;border-radius:24px;background:#ffffffa6;border:1px solid #ffffffcc;-webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3);box-shadow:0 18px 44px #8a2a1433,inset 0 1px 0 #fff;overflow:hidden}
+.tz-budget .home-budget{width:553px}
+.tz-beds .tz-pop{width:553px}
+.tz-beds-pop{padding:30px 40px}
+.tz-beds-pop .room-stepper{display:flex;align-items:center;justify-content:space-between;gap:28px;width:100%}
+.tz-glass{padding:10px;border-radius:34px;background:#ffffff3d;border:1px solid #ffffffb3;-webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3);box-shadow:0 22px 50px #8a2a1440,inset 0 1px 0 #fff9}
+.tz-map-spot .tz-glass{position:relative;animation:tz-pop 480ms cubic-bezier(.2,.9,.3,1.25) .2s both}
+@keyframes tz-pop{from{opacity:0;scale:.7}to{opacity:1;scale:1}}
+.tz-map-spot .region-price-pin{--pin-delay:1s}
+.tz-map{position:relative;width:280px;height:468px;border-radius:26px;background:#eceae599;overflow:hidden}
+.tz-map .region-map{opacity:.6}
+.tz-map .region-map{position:absolute;inset:0}
+.tz-budget .price-histogram-bars,.tz-budget .price-histogram{animation:tz-wipe 900ms cubic-bezier(.3,.7,.2,1) calc(var(--d) + .35s) both}
+@keyframes tz-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+
+.tz-progress,.tz-controls{z-index:3}
+@keyframes tz-fade{from{opacity:0}to{opacity:1}}
+@keyframes tz-rise{from{opacity:0;translate:0 18px}to{opacity:1;translate:0 0}}
+
+/* Progress and controls */
+.tz-progress{position:absolute;left:50%;bottom:14px;display:flex;gap:6px;width:min(300px,50%);margin:0;padding:0;transform:translateX(-50%);list-style:none}
+.tz-progress li{position:relative;flex:1;height:3px}
+.tz-bar{display:block;height:100%;overflow:hidden;border-radius:2px;background:#ffffff73;box-shadow:0 1px 3px #8a2a1440}
+.tz-progress-hit{position:absolute;inset:-12px -3px;padding:0;border:0;background:none;cursor:pointer}
+.tz-progress-hit:focus-visible{outline:3px solid #fff;outline-offset:-4px;border-radius:6px;box-shadow:0 0 0 5px #3a2a25}
+.tz-progress i{display:block;width:0;height:100%;background:#fff}
+.tz-progress li[data-state=done] i{width:100%}
+.tz-progress li[data-state=now] i{animation:tz-fill 5s linear both}
+@keyframes tz-fill{to{width:100%}}
+.tz-controls{position:absolute;left:14px;bottom:10px;display:flex;gap:8px}
+.tz-controls button{display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid #ffffffe6;border-radius:50%;background:#ffffff8c;-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 6px 16px #8a2a1426,inset 0 1px 0 #fff;color:#3a2a25;cursor:pointer;transition:background 160ms ease}
+.tz-controls button:hover{background:#ffffffc7}
+.tz-controls button:focus-visible{outline:3px solid #111;outline-offset:2px;box-shadow:0 0 0 5px #fff}
+.tz-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* Reduced motion: no autoplay (see the component); elements only fade, bars and numbers do not animate */
+@media(prefers-reduced-motion:reduce){
+  .home-teaser[data-swap] .tz-phone{animation:none}
+  .home-teaser[data-entered] .tz-stage,.home-teaser[data-entered] .tz-phone{animation:none;opacity:1;scale:1;translate:0 0}
+  .region-map[data-ready] .region-price-pin{animation:none}
+  .region-map .region-price-pin{opacity:1}
+  .tz-o{animation:none;opacity:1}
+  .tz-map-spot .tz-glass,.tz-o.tz-pop-in{animation:none}
+  .tz-budget .price-histogram-bars,.tz-budget .price-histogram{animation:none}
+  .tz-progress li[data-state=now] i{animation:none;width:100%}
+  .tz-screen video{transition:none}
+}
+
+/* Map price pins (RegionMap `pins`) */
+.region-price-pin{opacity:0}
+.region-map[data-ready] .region-price-pin{animation:tz-pin-in 420ms cubic-bezier(.2,.9,.3,1.3) calc(var(--pin-delay,.9s) + var(--i)*110ms) both}
+@keyframes tz-pin-in{from{opacity:0;translate:0 -10px;scale:.6}to{opacity:1;translate:0 0;scale:1}}
+.region-price-pin span{display:block;padding:5px 10px;border-radius:99px;background:#fff;box-shadow:0 2px 8px #00000038;font-size:12px;font-weight:600;color:#111;white-space:nowrap;transition:background 200ms ease,color 200ms ease,scale 200ms ease}
+.region-price-pin.is-active span{background:#111;color:#fff;scale:1.18}
+.region-price-pin.is-active{z-index:2}
+
+/* Fake pointer */
+.tz-cursor{position:absolute;left:0;top:0;z-index:5;box-sizing:border-box;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#ffffff4d;border:1.5px solid #ffffffe6;-webkit-backdrop-filter:blur(2px) saturate(1.2);backdrop-filter:blur(2px) saturate(1.2);box-shadow:0 4px 10px #8a2a1433,inset 0 1px 0 #fff;opacity:0}
+
+.home-teaser[data-compact=true] .tz-screen{border-radius:35px 35px 0 0}
+
+/* No bold heavier than semibold (600) anywhere in the video */
+.home-teaser :is(b,strong,h1,h2,h3,h4,h5,h6,output){font-weight:600}
+
+/* The listing card pops in over the open map and everything floats gently */
+.tz-o.tz-pop-in{animation:tz-card-pop 520ms cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes tz-card-pop{from{opacity:0;scale:calc(var(--k)*var(--s)*.7)}to{opacity:1;scale:calc(var(--k)*var(--s))}}
+.home-teaser[data-compact=true] .tz-o.tz-pop-in{animation-name:tz-card-pop-c}
+@keyframes tz-card-pop-c{from{opacity:0;scale:calc(var(--k)*var(--cs)*.7)}to{opacity:1;scale:calc(var(--k)*var(--cs))}}
+.tz-listing{background:#fff;border-color:#fff}
+.tz-o>*{animation:tz-bob 6s ease-in-out infinite}
+.tz-beds.tz-o>*{animation-delay:-1.5s}.tz-notice.tz-o>*{animation-delay:-3s}
+@keyframes tz-bob{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@media(prefers-reduced-motion:reduce){.tz-o>*{animation:none}}
+
+/* No steppers on the budget; bedrooms are chips; the map has no frame and fills the height with soft edges */
+.tz-beds-pop{padding:30px 40px}
+.tz-beds-pop{padding:30px 40px}
+.tz-beds-pop .room-stepper{min-height:56px}
+.tz-beds-pop .room-stepper-label{font-size:30px;font-weight:400;color:#111}
+.tz-beds-pop .room-stepper-controls{gap:28px}
+.tz-beds-pop .room-step{width:50px;height:50px;border:1px solid #0000000f;border-radius:50%;background:#ffffffb3;box-shadow:0 1px 2px #0000000d,0 7.5px 20px #00000012,inset 0 1px 0 #ffffffcc;color:#111;font-size:38px;font-weight:300;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.tz-beds-pop .room-stepper output{min-width:60px;font-size:50px;line-height:50px;font-weight:600;color:#111}
+.tz-map-spot .tz-glass{padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:linear-gradient(90deg,#0000,#000 40%);mask-image:linear-gradient(90deg,#0000,#000 40%)}
+.tz-map-spot .tz-map{width:280px;height:468px;border-radius:0;background:none}
+
+
+.tz-controls button svg{width:16px;height:16px}
+.tz-controls{gap:6px}
+
+/* Click feedback: ripple on the pointer, press on the visit button */
+.tz-cursor i{position:absolute;inset:-2px;border-radius:50%;background:#ffffff80;border:2px solid #fff;opacity:0;scale:.4}
+.tz-cursor.is-click i{animation:tz-ripple 520ms ease-out}
+@keyframes tz-ripple{0%{opacity:.95;scale:.4}100%{opacity:0;scale:1.7}}
+.tz-listing .discovery-visit.is-press{animation:tz-press 700ms ease both}
+@keyframes tz-press{0%,100%{scale:1;box-shadow:0 0 0 0 #ff550000}40%{scale:.95}70%{scale:1;box-shadow:0 0 0 10px #ff550033}}
+@media(prefers-reduced-motion:reduce){.tz-cursor.is-click i,.tz-listing .discovery-visit.is-press{animation:none}}
+
+/* Confetti: bursts from behind the phone on the last scene once it has come back in (the phone is back about 950 ms after the scene changes), then falls and fades */
+.tz-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.tz-confetti i{position:absolute;left:50%;top:calc(200*var(--k)*1px);width:calc(var(--cs)*var(--k)*1px);height:calc(var(--cs)*var(--k)*.55px);background:var(--cc);opacity:0;animation:tz-confetti 2600ms cubic-bezier(.15,.7,.3,1) calc(950ms + var(--cd)) both}
+@keyframes tz-confetti{0%{opacity:0;translate:0 0;rotate:0deg;scale:.4}8%{opacity:1}55%{opacity:1;translate:calc(var(--dx)*var(--k)*1px) calc(var(--dy)*var(--k)*1px);rotate:calc(var(--rot)*.7);scale:1}100%{opacity:0;translate:calc(var(--dx)*1.08*var(--k)*1px) calc((var(--dy) + var(--fall))*var(--k)*1px);rotate:var(--rot);scale:1}}
+.home-teaser[data-playing=false] .tz-confetti i{animation-play-state:paused}
+
+/* Notifications: same wheel as the guest benefits of the home (HomeGuestBenefits in v3). The active card rests in the middle and opens to show its text; the neighbours shrink, blur and fade; the card that wraps around re-enters with a fade. Also the scene selector. */
+.tz-notes{--ease:cubic-bezier(.45,.05,.2,1);--ch:41px;--ah:83px;--gap:10px;position:relative;width:350px;height:0}
+.tz-note{--y:0px;--h:var(--ch);position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;box-sizing:border-box;height:var(--h);padding:0 15px 0 10px;border:1px solid #ffffffa6;border-radius:15px;background:linear-gradient(172deg,#ffffff8f,#ffffff3d);box-shadow:0 9px 23px #5a3c6a40,inset 0 1px 0 #ffffffe6;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:#444;font:inherit;text-align:left;cursor:pointer;pointer-events:auto;translate:0 calc(var(--y) - var(--h) / 2);scale:.88;opacity:.7;filter:blur(.44px);transition:translate .6s var(--ease),height .6s var(--ease),scale .6s var(--ease),opacity .5s ease,filter .5s ease,background .5s ease,border-color .5s ease,box-shadow .6s ease,padding .6s ease,gap .6s ease}
+.tz-note[data-offset='0']{--h:var(--ah);scale:1;opacity:1;filter:none;z-index:2;gap:12px;padding:0 17px 0 12px;border-radius:17px;border-color:#ffffffe6;background:linear-gradient(167deg,#ffffffd9,#ffffff8c);box-shadow:0 23px 46px #5a3c6a40,inset 0 1px 0 #fff;color:#111}
+.tz-note[data-offset='1']{--y:calc(var(--ah) / 2 + var(--gap) + var(--ch) / 2)}
+.tz-note[data-offset='-1']{--y:calc(0px - var(--ah) / 2 - var(--gap) - var(--ch) / 2)}
+.tz-note[data-offset='2']{--y:calc(var(--ah) / 2 + var(--gap) * 2 + var(--ch) * 1.5);scale:.8;opacity:0;visibility:hidden;pointer-events:none}
+.tz-note[data-offset='-2']{--y:calc(0px - var(--ah) / 2 - var(--gap) * 2 - var(--ch) * 1.5);scale:.8;opacity:0;visibility:hidden;pointer-events:none}
+.tz-note[data-wrap]{transition:none;animation:tz-wrap-in .7s ease both}
+@keyframes tz-wrap-in{from{opacity:0}}
+.tz-note:focus-visible{outline:3px solid #111;outline-offset:3px}
+.tz-notif-logo{display:grid;place-items:center;flex:none;width:29px;height:29px;transition:width .6s var(--ease),height .6s var(--ease)}
+.tz-note[data-offset='0'] .tz-notif-logo{width:40px;height:40px}
+.tz-notif-logo img{display:block;width:100%;height:100%}
+.tz-notif-body{display:flex;flex-direction:column;min-width:0}
+.tz-notif-body b{display:block;font-size:11.7px;line-height:1.25;font-weight:600;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:font-size .6s var(--ease)}
+.tz-note[data-offset='0'] .tz-notif-body b{font-size:13.3px;color:#111;white-space:normal}
+.tz-notif-body p{margin:0;max-height:0;overflow:hidden;font-size:11.7px;line-height:1.45;color:#5c5c5c;opacity:0;transition:max-height .6s var(--ease),opacity .5s ease,margin-top .6s ease}
+.tz-note[data-offset='0'] .tz-notif-body p{max-height:36px;margin-top:5px;opacity:1;transition-delay:.08s}
+.home-teaser[data-ready=false] .tz-notes-layer{visibility:hidden}
+@media(prefers-reduced-motion:reduce){.tz-note,.tz-notif-logo,.tz-notif-body b,.tz-notif-body p{transition:none}.tz-note[data-wrap]{animation:none}}
+
+/* Scroll area of the notification wheel: the cards plus the space around them (the wheel box itself has no height) */
+.tz-notes::before{content:'';position:absolute;left:-30px;right:-30px;top:-160px;height:320px;pointer-events:auto}
+.tz-notes{touch-action:none}
+
+/* The visitor's mouse over the section drives the circle, so the native arrow is hidden */
+.home-teaser[data-user=true] .tz-stage,.home-teaser[data-user=true] .tz-stage *{cursor:none!important}
+
+/* With the visitor's mouse over the section the elements are real controls (budget, bedrooms, favorite, pins); the scripted pointer steps aside */
+.home-teaser[data-user=true] .tz-floating-layer .tz-o{pointer-events:auto}
+.home-teaser[data-user=true] .tz-map-spot .region-map{pointer-events:auto}
+.home-teaser[data-user=true] .tz-map-spot .region-price-pin{pointer-events:auto}
+.home-teaser[data-user=true] .tz-listing .discovery-like,.home-teaser[data-user=true] .tz-listing .discovery-visit,.home-teaser[data-user=true] .tz-listing .discovery-chat{pointer-events:auto}
+
+/* The photo zooms (hover slideshow) inside its own rounded box: the clip keeps the border and corners */
+.tz-listing .discovery-media{isolation:isolate;clip-path:inset(0 round 16px)}
+
+/* Scripted taps: a ripple on the element itself (the circle is only ever the visitor's pointer) */
+.tz-tap{position:absolute;z-index:5;box-sizing:border-box;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:#ffffff80;border:2px solid #fff;box-shadow:0 0 0 1px #ff55003d;pointer-events:none;animation:tz-ripple 650ms ease-out both}
+@media(prefers-reduced-motion:reduce){.tz-tap{animation:none;opacity:0}}
+
+/* The home's hover motion tilts and scales the whole photo box (it would spill over the card's border); in the teaser the picture zooms inside its own box instead */
+.tz-listing .discovery-media{transform:none!important}
+.tz-listing .discovery-tags,.tz-listing .discovery-like{translate:none!important}
+.tz-listing .discovery-slide{transition:opacity 360ms cubic-bezier(.23,1,.32,1),scale 600ms cubic-bezier(.22,1,.36,1)}
+.tz-listing .discovery-card:hover .discovery-slide{scale:1.06}
+
+/* Mobile (Figma "mobile" frame, 562x501): rounded stage with the gradient, a wide phone that bleeds off the bottom under the soft fade, the notifications over its base (the next one cut by the stage), no floating elements, and the controls below the section. */
+.home-teaser[data-compact=true] .tz-controls{position:static;justify-content:center;margin-top:20px}

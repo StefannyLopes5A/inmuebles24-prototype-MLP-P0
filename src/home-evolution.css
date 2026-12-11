@@ -300,7 +300,7 @@
 body[data-home-motion=holofote] .home-evolution .home-discovery-reveal{display:flex;flex-direction:column;gap:0;padding-block:0}
 body[data-home-motion=holofote] .home-evolution .discovery-section{padding:0}
 /* Every home section carries 48px above and below (96px between two sections). */
-body[data-home-motion=holofote] .home-evolution .home-discovery-reveal>:is(.discovery-section,.home-blog,.home-brokers,.home-links){padding-block:48px}
+body[data-home-motion=holofote] .home-evolution .home-discovery-reveal>:is(.discovery-section,.home-support,.home-blog,.home-brokers,.home-links){padding-block:48px}
 /* The first row after the suggestions gets the same visual gap as every other pair of sections (the suggestions section has no bottom padding). */
 body[data-home-motion=holofote] .home-evolution .home-discovery-reveal>.home-popular-cities:first-child{padding-top:112px}
 /* Carousels with visit buttons: every card keeps the 56px button slot, and on pointer devices (where the button only shows on hover) the slot is pulled out of the gap, so the last line of any card sits 72px from the next section with or without the button. */
@@ -319,7 +319,7 @@ body[data-home-motion=holofote] .discovery-home.home-evolution .neighborhood-ite
 .home-evolution .idea-photo{--deal-x:18px;--deal-angle:6deg;--deal-delay:0ms}
 .home-evolution .idea-photo:nth-child(2){--deal-x:0px;--deal-angle:-4deg;--deal-delay:45ms}
 .home-evolution .idea-photo:last-child{--deal-x:-18px;--deal-angle:-6deg;--deal-delay:90ms}
-.home-evolution[data-intro-animate=true][data-intro-stage='3'] .home-discovery-reveal>:is(.discovery-section,.home-blog,.home-brokers,.home-links){animation:home-discovery-enter 600ms var(--home-motion) both}
+.home-evolution[data-intro-animate=true][data-intro-stage='3'] .home-discovery-reveal>:is(.discovery-section,.home-support,.home-blog,.home-brokers,.home-links){animation:home-discovery-enter 600ms var(--home-motion) both}
 @keyframes home-caret-blink{50%{opacity:0}}
 @keyframes home-caret-wake{0%{opacity:0;transform:scaleY(.3)}55%{opacity:1;transform:scaleY(1.08)}100%{opacity:1;transform:scaleY(1)}}
 @keyframes home-caret-breathe{0%,100%{opacity:1}50%{opacity:.35}}
@@ -391,7 +391,7 @@ body[data-home-motion=holofote] .home-evolution .home-city-guide .discovery-item
 @media(prefers-reduced-motion:reduce){.home-brokers-track{animation:none;width:auto;overflow-x:auto;padding-inline:var(--home-page-gutter)}.home-broker[data-clone]{display:none}}
 .home-links h2{margin:0;font-size:24px;font-weight:600;line-height:1.25;letter-spacing:-.02em;color:#111}
 .v2-catalog-note{margin:16px var(--home-page-gutter);font-size:14px;line-height:1.5;color:#555}
-@media(max-width:700px){body[data-home-motion=holofote] .home-evolution .home-discovery-reveal{gap:0;padding-block:0}body[data-home-motion=holofote] .home-evolution .home-discovery-reveal>.home-popular-cities:first-child{padding-top:64px}body[data-home-motion=holofote] .home-evolution .home-discovery-reveal>:is(.discovery-section,.home-blog,.home-brokers,.home-links){padding-block:32px}body[data-home-motion=holofote] .home-evolution .discovery-item,body[data-home-motion=holofote] .discovery-home.home-evolution .neighborhood-item{width:280px;flex-basis:280px}body[data-home-motion=holofote] .home-evolution .home-links .discovery-item{width:min(280px,100%);flex-basis:auto}.price-histogram-bars{gap:1px}}
+@media(max-width:700px){body[data-home-motion=holofote] .home-evolution .home-discovery-reveal{gap:0;padding-block:0}body[data-home-motion=holofote] .home-evolution .home-discovery-reveal>.home-popular-cities:first-child{padding-top:64px}body[data-home-motion=holofote] .home-evolution .home-discovery-reveal>:is(.discovery-section,.home-support,.home-blog,.home-brokers,.home-links){padding-block:32px}body[data-home-motion=holofote] .home-evolution .discovery-item,body[data-home-motion=holofote] .discovery-home.home-evolution .neighborhood-item{width:280px;flex-basis:280px}body[data-home-motion=holofote] .home-evolution .home-links .discovery-item{width:min(280px,100%);flex-basis:auto}.price-histogram-bars{gap:1px}}
 @media(forced-colors:active){.price-histogram-bar{background:GrayText}.price-histogram-bar.in-range{background:Highlight}.price-range-handle[data-keyboard-focus=true]:focus-visible{outline-color:Highlight}}
 
 /* Guest promo: four feature cards (photo + copy) beside the login card, after the Figma "Call to login" */
@@ -547,3 +547,23 @@ body[data-home-motion=holofote] .home-evolution .idea-rail>.idea-card{width:318p
 .home-links-grid.is-thumbs .home-city-media{background:#efefef}
 .home-links-grid.is-thumbs .home-city-media img{animation:home-link-photo-in 600ms ease backwards;animation-delay:calc(var(--i,0) * 80ms + 160ms)}
 @media(prefers-reduced-motion:reduce){.home-links-grid.is-thumbs>li,.home-links-grid.is-thumbs .home-city-media img{animation:none}}
+
+.home-support{display:flex;flex-direction:column;gap:24px;padding:0 var(--home-page-gutter)}
+.home-support h2{margin:0;font-size:24px;font-weight:600;line-height:normal;letter-spacing:.0703px;color:#111}
+.home-support-video{margin:0}
+.home-support-video video{display:block;width:100%;aspect-ratio:16/9;border-radius:24px;background:#111;object-fit:cover}
+.home-support-frame{position:relative;display:flex;flex-direction:column;justify-content:flex-end;box-sizing:border-box;aspect-ratio:16/9;min-height:280px;padding:24px;border:1px solid #ffffffb3;border-radius:24px;background:linear-gradient(135deg,#fff1e8,#ffd9c2 55%,#ffe9dc);overflow:hidden}
+.home-support-play{position:absolute;top:50%;left:50%;display:grid;place-items:center;width:72px;height:72px;margin:-52px 0 0 -36px;border-radius:50%;background:var(--glass-fill,#ffffffb3);-webkit-backdrop-filter:var(--glass-blur,blur(16px));backdrop-filter:var(--glass-blur,blur(16px));box-shadow:var(--glass-shadow,0 6px 16px #00000012);color:#f50}
+.home-support-scenes{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0}
+.home-support-scenes li{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:14px;background:#ffffffb3;font-size:13px;line-height:1.35;color:#111}
+.home-support-scenes b{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:#f50;font-size:12px;color:#fff}
+.home-support-list{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:24px 0 0;padding:0}
+.home-support-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:48px 20px 24px;border-radius:16px;background:#f3f7f8;text-align:center}
+.home-support-icon{position:absolute;top:-28px;left:50%;display:grid;place-items:center;width:64px;height:64px;margin-left:-32px;border-radius:50%;background:#fff;color:#222}
+.home-support-card h3{margin:0;font-size:20px;font-weight:600;line-height:1.2;color:#111}
+.home-support-card p{margin:0;font-size:15px;line-height:1.45;color:#333;text-wrap:balance}
+@media(max-width:1023px){.home-support-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 24px}}
+@media(max-width:899px){.home-support-scenes{grid-template-columns:minmax(0,1fr)}.home-support-frame{aspect-ratio:auto;min-height:360px;padding-top:120px}}
+@media(max-width:559px){.home-support-frame{padding:16px;padding-top:120px;border-radius:20px}.home-support-list{grid-template-columns:minmax(0,1fr);gap:44px}.home-support h2{font-size:20px}}
+@media(min-width:1024px){.home-support-video video,.home-support-frame{aspect-ratio:21/9}}
+@media(max-width:899px){.home-support-play{top:24px;margin-top:0}}

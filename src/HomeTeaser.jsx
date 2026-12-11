@@ -516,6 +516,12 @@ export function HomeTeaser() {
 
   const activeScene = scene;
 
+  /** The highlighted notification toggles pause/play; any other one jumps to its scene. */
+  function selectNote(n) {
+    if (n === activeScene && !reduced) togglePlay();
+    else goTo(n);
+  }
+
   return <figure className="home-teaser" ref={frame}
     data-compact={metrics.compact ? 'true' : undefined} data-playing={playing ? 'true' : 'false'} data-reduced={reduced ? 'true' : undefined}
     data-swap={swap || undefined} data-entered={entered ? 'true' : 'false'} data-ready={ready ? 'true' : 'false'} data-scene={activeScene}>
@@ -533,7 +539,7 @@ export function HomeTeaser() {
         {ready && <Floating key={cycle} say={say} list={list} search={search} clock={clock} reduced={reduced} compact={metrics.compact}/>}
       </div>
       <div className="tz-layer">
-        {ready && <Notices key={cycle} t={t} scene={activeScene} reduced={reduced} onSelect={goTo}/>}
+        {ready && <Notices key={cycle} t={t} scene={activeScene} reduced={reduced} onSelect={selectNote}/>}
       </div>
     </div>
     <div className="tz-controls">

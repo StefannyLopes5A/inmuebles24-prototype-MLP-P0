@@ -366,3 +366,8 @@
   html body .home-header .figma-header-links a.figma-publish{display:none}
   html body .home-header .figma-header-links a.figma-login{display:inline-flex;grid-column:3;grid-row:1;justify-self:end;height:44px}
 }
+
+/* Celular: linha cinza clara na base do cabeçalho. */
+@media(max-width:700px){
+  html body .home-header{border-bottom:1px solid #ededed}
+}

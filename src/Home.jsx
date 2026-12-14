@@ -396,7 +396,7 @@ export function Home({search,setSearch,onSearch,saved,onLike,onOpen,receipts=[],
     <div className="home-discovery-reveal" inert={stage<3}>
       <InspirationRail {...rails.recommended} search={search} {...common}/>
       <HomePopularCities search={search} onSearch={onSearch} signedIn={signedIn}/>
-      <NeighborhoodRail onSelect={openNeighborhood} signedIn={signedIn}/>
+      <NeighborhoodRail onSelect={openNeighborhood}/>
       <InspirationRail {...rails.viewed} compact search={search} {...common}/>
       <InspirationRail {...mostSearched} compact search={search} {...common}/>
       <HomeSupport/>

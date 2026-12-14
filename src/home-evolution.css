@@ -624,8 +624,16 @@ html body .home-evolution .home-city-guide .discovery-item:not(.has-visit) .disc
 
 /* Celular: "Retoma tu búsqueda" vira carrossel horizontal (antes era uma coluna de cartas), com a próxima carta à vista. */
 @media(max-width:700px){
-  html body .home-evolution .idea-section[data-idea-variant=recent] .idea-rail.idea-rail--static{display:flex;flex-wrap:nowrap;grid-template-columns:none;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-inline:var(--home-page-gutter);overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-inline:var(--home-page-gutter);touch-action:pan-x pan-y}
+  html body .home-evolution .idea-section[data-idea-variant=recent] .idea-rail.idea-rail--static{display:flex;flex-wrap:nowrap;grid-template-columns:none;gap:24px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-inline:var(--home-page-gutter);overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-inline:var(--home-page-gutter);touch-action:pan-x pan-y}
   html body .home-evolution .idea-section[data-idea-variant=recent] .idea-rail.idea-rail--static::-webkit-scrollbar{display:none}
   html body .home-evolution .idea-section[data-idea-variant=recent] .idea-rail.idea-rail--static>.idea-card{flex:0 0 min(280px,78vw);width:min(280px,78vw);scroll-snap-align:start}
-  html body .home-evolution .idea-section[data-idea-variant=recent] .idea-rail.idea-rail--static::after{content:'';flex:0 0 calc(var(--home-page-gutter) - 12px)}
+  html body .home-evolution .idea-section[data-idea-variant=recent] .idea-rail.idea-rail--static::after{content:'';flex:0 0 1px}
+}
+
+/* Checklist mobile da abertura da home, igual para visitante e logado: busca com 40 px em cima e 96 px embaixo, cartas das sugestões/buscas recentes com 24 px entre si, mesmo título e sem borda entre as sugestões e a seção seguinte. */
+@media(max-width:700px){
+  html body .home-evolution .home-search,html body .home-evolution[data-home-session] .home-search{padding-top:40px;padding-bottom:96px}
+  html body .home-evolution .idea-section,html body .home-evolution[data-home-session] .idea-section{padding-top:16px;padding-bottom:32px;border-bottom:0}
+  html body .home-evolution[data-home-session] .idea-section h2{margin-bottom:24px;font-size:20px;font-weight:600;line-height:28px;color:#111}
+  html body .home-evolution .idea-section .idea-rail,html body .home-evolution .idea-section[data-idea-variant] .idea-rail{gap:24px}
 }

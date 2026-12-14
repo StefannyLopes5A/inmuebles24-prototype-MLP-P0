@@ -16,15 +16,16 @@ export const CITY_PRICE_CARDS = [
   {id: 'qro', label: 'Querétaro', count: 4, averagePrice: 9_400_000},
 ];
 
+const GUEST_TITLE = 'Precio promedio por ciudad';
 const TITLE = 'Precio medio de los inmuebles en las principales ciudades de México';
 const COUNT_COPY = '{count} departamentos para comprar';
 
 const countLabel = (count, language) => new Intl.NumberFormat(language === 'pt-BR' ? 'pt-BR' : 'es-MX').format(count);
 
-export function NeighborhoodRail({onSelect}) {
+export function NeighborhoodRail({onSelect, signedIn = false}) {
   const {t, language, money} = useLanguage();
   const {rail, position, measure, move} = useRailScroll();
-  const title = t(TITLE);
+  const title = t(signedIn ? TITLE : GUEST_TITLE);
 
   return <section className="discovery-section neighborhood-section compact-rail" aria-labelledby="neighborhood-title">
     <RailHeading

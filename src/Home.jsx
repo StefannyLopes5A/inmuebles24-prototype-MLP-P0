@@ -353,23 +353,19 @@ export function Home({search,setSearch,onSearch,saved,onLike,onOpen,receipts=[],
   const mode=search.mode==='rent'?'rent':'buy';
   const collections=inspirationCollections(mode);
   const byId=Object.fromEntries(collections.map(collection=>[collection.id,collection]));
-  const places='Diez lugares para empezar a imaginar tu vida en CDMX.';
-  const wide='Explora los espacios más amplios de esta selección.';
   const city='Ciudad de México';
   const seen=recent.map(entry=>homes.find(home=>home.id===(entry.id||entry))).filter(home=>home&&home.mode===mode);
-  const guestRails=[
-    {...byId.discover,title:'Próximos lanzamientos inmobiliarios al máximo',subtitle:places},
-    {...byId.space,title:'Propiedades más vistas de la semana',subtitle:wide},
-  ];
-  const closingRail={...byId.city,title:'Casas y Departamentos en Ciudad de México',subtitle:wide};
-  const memberRails=[
-    {...byId.discover,title:'Apartamentos para ti en {city}',subtitle:places,titleValues:{city}},
-    {...byId.routine,title:'Continúa buscando {city}',subtitle:places,titleValues:{city}},
-  ];
-  const memberAfterPrice=[
-    {...byId.possibilities,title:'Casas en tendencia en {city}',subtitle:places,titleValues:{city}},
-    {...byId.space,title:'Visto recientemente',subtitle:wide,items:seen.length?seen:byId.space.items},
-  ];
+  const mostSearched={...byId.routine,title:'Propiedades más buscadas en {city}',subtitle:'Casas y apartamentos en venta que están generando más interés en {city}.',titleValues:{city}};
+  const justPublished={...byId.city,title:'Propiedades recién publicadas en {city}',subtitle:'Casas y apartamentos que acaban de llegar a la zona que buscas',titleValues:{city}};
+  const guestRails={
+    recommended:{...byId.discover,title:'Recomendaciones para ti',subtitle:'Propiedades que podrían interesarte'},
+    viewed:{...byId.space,title:'Propiedades más consultadas esta semana',subtitle:'Las opciones en venta que más interesan a otras personas en {city}',titleValues:{city}},
+  };
+  const memberRails={
+    recommended:{...byId.discover,title:'Recomendaciones para ti',subtitle:'Propiedades seleccionadas según tus búsquedas'},
+    viewed:{...byId.space,title:'Propiedades que consultaste recientemente',subtitle:'Continúa donde lo dejaste y agenda tu visita',items:seen.length?seen:byId.space.items},
+  };
+  const rails=signedIn?memberRails:guestRails;
   const suggestionCards=useMemo(()=>ideaSuggestionCards(mode, value=>t(value)),[mode,language]);
   const recentCards=useMemo(()=>{
     const saved=ideaCardsFromHistory(searchHistory,mode);
@@ -377,7 +373,7 @@ export function Home({search,setSearch,onSearch,saved,onLike,onOpen,receipts=[],
     return signedIn ? demoRecentIdeaCards(mode) : [];
   },[searchHistory,mode,signedIn]);
   const ideaCards=signedIn?recentCards:suggestionCards;
-  const ideaHeading=signedIn?say('Suas buscas recentes','Tus búsquedas recientes'):t('Sugerencia de búsquedas');
+  const ideaHeading=signedIn?say('Retome sua busca','Retoma tu búsqueda'):t('Búsquedas sugeridas para ti');
   const common={saved,onLike,onOpen,receipts};
   function runIdeaSearch(card){onSearch({...card.search,fromIdea:!!card.search.fromIdea});}
   function openNeighborhood(area,nextMode){onSearch({...search,mode:nextMode,propertyType:'apartment',criteria:[],minBudget:0,budget:nextMode==='rent'?28000:7500000,area,areas:[area],address:'',fromIdea:false});}
@@ -393,24 +389,15 @@ export function Home({search,setSearch,onSearch,saved,onLike,onOpen,receipts=[],
     </div>
     </div>
     <div className="home-discovery-reveal" inert={stage<3}>
-      {signedIn
-        ? <>
-          {memberRails.map((collection,index)=><InspirationRail key={collection.title} {...collection} compact={index>0} search={search} {...common}/>)}
-          <NeighborhoodRail onSelect={openNeighborhood}/>
-          {memberAfterPrice.map(collection=><InspirationRail key={collection.title} {...collection} compact search={search} {...common}/>)}
-          <HomePopularCities search={search} onSearch={onSearch}/>
-        </>
-        : <>
-          <HomePopularCities search={search} onSearch={onSearch}/>
-          {guestRails.map((collection,index)=><React.Fragment key={collection.title}>
-            <InspirationRail {...collection} compact={index>0} search={search} {...common}/>
-            {index===0&&<NeighborhoodRail onSelect={openNeighborhood}/>}
-          </React.Fragment>)}
-        </>}
+      <InspirationRail {...rails.recommended} search={search} {...common}/>
+      <HomePopularCities search={search} onSearch={onSearch} signedIn={signedIn}/>
+      <NeighborhoodRail onSelect={openNeighborhood} signedIn={signedIn}/>
+      <InspirationRail {...rails.viewed} compact search={search} {...common}/>
+      <InspirationRail {...mostSearched} compact search={search} {...common}/>
       <HomeSupport/>
       <HomeCityGuide search={search} onSearch={onSearch}/>
       <HomeBlog/>
-      <InspirationRail {...closingRail} compact search={search} {...common}/>
+      <InspirationRail {...justPublished} compact search={search} {...common}/>
       <HomeBrokers search={search} onSearch={onSearch}/>
       <HomeInternalLinks search={search} onSearch={onSearch}/>
     </div>

@@ -13,7 +13,7 @@ const STORIES = [
   {id: 'decor-wall', image: `${IMAGES}decor-wall.jpg`, title: 'Cómo combinar el negro con madera y luz natural'},
 ];
 
-const CAPTION = 'Guías, impuestos y consejos para comprar, rentar y vivir mejor tu casa.';
+const CAPTION = 'Noticias y novedades del mercado inmobiliario';
 const META = 'Agosto de 2026 · 10 min de lectura';
 
 const COPIES = 2;
@@ -78,7 +78,7 @@ export function HomeBlog() {
   return <section className="home-blog" aria-labelledby="home-blog-title">
     <div className="home-blog-intro">
       <div className="home-blog-heading">
-        <h2 id="home-blog-title">{t('Últimas noticias de real estate')}</h2>
+        <h2 id="home-blog-title">{t('Noticias del mercado inmobiliario')}</h2>
         <p>{t(CAPTION)}</p>
       </div>
       <button type="button" className="btn-secondary home-blog-more">{t('Ver todas las noticias')}<Icon name="arrow" size={16} className="home-blog-more-arrow"/></button>
@@ -88,7 +88,7 @@ export function HomeBlog() {
         <button className="icon-button" aria-label={t('Anterior')} onClick={() => go(-1)}><Icon name="back"/></button>
         <button className="icon-button" aria-label={t('Siguiente')} onClick={() => go(1)}><Icon name="arrow"/></button>
       </div>
-      <ul className="home-blog-list" ref={list} tabIndex={0} aria-label={t('Últimas noticias de real estate')}
+      <ul className="home-blog-list" ref={list} tabIndex={0} aria-label={t('Noticias del mercado inmobiliario')}
         onKeyDown={event => { if (event.key === 'ArrowRight') go(1); else if (event.key === 'ArrowLeft') go(-1); }}
         onPointerDown={event => { drag.current = event.clientX; }}
         onPointerUp={event => { if (drag.current === null) return; const dx = event.clientX - drag.current; drag.current = null; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); }}

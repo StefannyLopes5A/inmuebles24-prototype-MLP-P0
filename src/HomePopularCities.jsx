@@ -6,6 +6,8 @@ import {RailHeading} from './DiscoveryRail.jsx';
 
 const TITLE = 'Propiedades en las ciudades populares';
 const SUBTITLE = 'Diez lugares para empezar a imaginar tu vida en CDMX';
+const GUEST_TITLE = 'Casas y apartamentos en las ciudades más buscadas';
+const GUEST_SUBTITLE = 'Explora opciones en venta y alquiler en {city} y encuentra la que va contigo';
 
 const LINK_LABELS = {
   'houses-buy': 'Casas en venta',
@@ -18,12 +20,12 @@ const LINK_LABELS = {
   'budget-rent': 'Departamentos económicos en renta',
 };
 
-export function HomePopularCities({search, onSearch, onIntroDone, onChoose}) {
+export function HomePopularCities({search, onSearch, onIntroDone, onChoose, signedIn = false}) {
   const {t} = useLanguage();
   const tabs = useRef(null), list = useRef(null), first = useRef(true);
   const [cityId, setCityId] = useState(POPULAR_HOME_CITIES[0].id);
   const current = POPULAR_HOME_CITIES.find(city => city.id === cityId) || POPULAR_HOME_CITIES[0];
-  const title = t(TITLE);
+  const title = t(signedIn ? TITLE : GUEST_TITLE);
   const at = POPULAR_HOME_CITIES.indexOf(current);
 
   // A new tab brings its links in with the same entrance as the house cards; the first render keeps the section's own reveal.
@@ -66,7 +68,7 @@ export function HomePopularCities({search, onSearch, onIntroDone, onChoose}) {
     <RailHeading
       titleId="home-cities-title"
       title={title}
-      subtitle={t(SUBTITLE)}
+      subtitle={signedIn ? t(SUBTITLE) : t(GUEST_SUBTITLE, {city: current.label})}
       prevLabel={t('Anterior: ') + title}
       nextLabel={t('Siguiente: ') + title}
       position={{start: at <= 0, end: at >= POPULAR_HOME_CITIES.length - 1}}

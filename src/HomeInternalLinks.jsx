@@ -6,8 +6,8 @@ import {relatedLinkChanges, relatedSearches} from './relatedSearches.js';
 import {criterionLabel} from './searchCriteria.js';
 import {homes, propertyPhoto} from './data';
 
-const TITLE = 'Búsquedas en alza';
-const SUBTITLE = 'Diferentes distribuciones para una nueva rutina.';
+const TITLE = 'Búsquedas destacadas';
+const SUBTITLE = 'Descubre apartamentos y casas por habitaciones, amenidades y zonas';
 
 const CITIES = [
   ['Ciudad de México', 'Roma Norte'], ['Guadalajara', 'Providencia'], ['Monterrey', 'San Pedro Garza García'], ['Puebla', 'Angelópolis'],

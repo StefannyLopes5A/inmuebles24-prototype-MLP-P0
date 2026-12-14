@@ -2,8 +2,8 @@ import React, {useEffect, useRef, useState} from 'react';
 import {useLanguage} from './i18n.jsx';
 import {Icon} from './App.jsx';
 
-const TITLE = 'Nuestras inmobiliarias más destacadas';
-const CAPTION = 'Explora las mejores propiedades del mercado y encuentra tu hogar ideal.';
+const TITLE = 'Inmobiliarias mejor calificadas';
+const CAPTION = 'Conoce sus calificaciones y elige con confianza quién te acompaña';
 // Same star as the agency seal on the listing cards.
 const SEAL_PATH = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z';
 const LEVEL = 'Nivel {level} / {count} calificaciones';

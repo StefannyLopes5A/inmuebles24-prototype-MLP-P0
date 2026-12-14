@@ -677,10 +677,11 @@ html body .region-insights .region-about .region-about-toggle.icon-btn{display:n
 }
 @media(prefers-reduced-motion:reduce){.region-about-toggle img{transition:none}html body .region-insights .region-about .region-about-text,html body .region-insights .region-about .region-about-text>*,html body .region-insights .region-about .region-guide-slot,html body .region-insights .region-about .region-guide-slot-in{transition:none!important}}
 
-/* Celular: a modelo fica dentro da caixa (sem vazar por cima) e as duas seções de preço ficam mais próximas. */
+/* Celular: a modelo fica centralizada no quadro e a cabeça vaza acima do quadro; esse espaço aumenta a distância até a seção de faixa de preço. */
 @media(max-width:700px){
-  html body .price-insights{--i24-pop:0px}
-  html body .price-insights .price-insights-photo{top:0;overflow:hidden;clip-path:none;border-radius:31px}
+  html body .price-insights{--i24-pop:48px}
+  html body .price-insights .price-insights-photo{top:calc(var(--i24-pop) * -1);overflow:visible;border-radius:0;clip-path:inset(-400px 0 0 0 round 0 0 31px 31px)}
+  html body .price-insights .price-insights-photo img{top:0;left:0;right:auto;width:100%;height:100%;object-fit:cover;object-position:44% 0}
   html body .price-insights .price-insights-layout{gap:24px}
 }
 

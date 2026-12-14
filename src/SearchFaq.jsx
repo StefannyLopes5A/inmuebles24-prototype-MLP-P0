@@ -100,7 +100,6 @@ export function SearchFaq({search}) {
         <h2 id={titleId}>{buying
           ? say(`Perguntas frequentes sobre comprar em ${area}`, `Preguntas frecuentes sobre comprar en ${area}`)
           : say(`Perguntas frequentes sobre alugar em ${area}`, `Preguntas frecuentes sobre rentar en ${area}`)}</h2>
-        <p>{say('Toque uma carta para ver a resposta. Valores de referência.', 'Toca una carta para ver la respuesta. Cifras de referencia.')}</p>
       </div>
       <button type="button" className="search-faq-cta is-head" onClick={() => {const next = (active + 1) % cards.length; setActive(next); setFlipped(deck ? new Set() : new Set([cards[next].id]));}}>
         {say('Todas as perguntas', 'Todas las preguntas')}

@@ -109,7 +109,7 @@ function createHomeMotion(root) {
     // The data attribute is the live stage; `stage` can lag behind it while the sentence intro restarts.
     if (sections.has(section) || stage < 3 || Number(root.dataset.introStage) < 3) return;
     sections.add(section); delete section.dataset.motionPending;
-    const heading = section.querySelector('.discovery-heading, .home-blog-head, .idea-heading') || section.querySelector(':scope > h2');
+    const heading = section.querySelector('.discovery-heading, .home-blog-intro, .idea-heading') || section.querySelector(':scope > h2');
     play(heading,[{opacity:0,transform:'translateY(20px)'},{opacity:1,transform:'translateY(0)'}],550);
     // The whole list starts together. Cards past the fold still belong to this entrance.
     section.querySelectorAll(revealCardSelector).forEach((card,index) => revealCard(card,index));
@@ -241,7 +241,7 @@ function createHomeMotion(root) {
       }
       else if (card.matches('.home-blog-item')) {
         const photo = card.querySelector('.home-blog-thumb'), dx = x*9, dy = y*6;
-        photo.style.transform = `translate(${dx}px,${dy}px) scale(1.05)`;
+        if (photo) photo.style.transform = `translate(${dx}px,${dy}px) scale(1.05)`;
       }
       else if (card.matches('.neighborhood-item')) {
         const surface = card.querySelector('.neighborhood-card'), dx = x*9, dy = y*6;

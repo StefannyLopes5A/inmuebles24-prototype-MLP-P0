@@ -408,8 +408,8 @@ export function Home({search,setSearch,onSearch,saved,onLike,onOpen,receipts=[],
           </React.Fragment>)}
         </>}
       <HomeSupport/>
-      <HomeBlog/>
       <HomeCityGuide search={search} onSearch={onSearch}/>
+      <HomeBlog/>
       <InspirationRail {...closingRail} compact search={search} {...common}/>
       <HomeBrokers search={search} onSearch={onSearch}/>
       <HomeInternalLinks search={search} onSearch={onSearch}/>

@@ -41,7 +41,7 @@ export function listingCardTags(home, {search, pref = 'none', language = 'es-MX'
   if (isPerfectMatch(home, search, pref, language)) candidates.push({id:'match', priority:95, label:say('Match perfeito', 'Match perfecto')});
   if (signal) candidates.push({id:'signal', priority:98, label:signal});
   if (viewed) candidates.push({id:'viewed', priority:92, label:say('Visualizado', 'Visualizado')});
-  if (allowsVisitScheduling(home)) candidates.push({id:'visit', priority:1000, label:say('Visita online', 'Visita en línea')});
+  if (allowsVisitScheduling(home)) candidates.push({id:'visit', priority:1000, label:say('Agendar visita', 'Agenda visita')});
   if (returning && marketFacts(home).days <= NEW_LISTING_DAYS) candidates.push({id:'new', priority:72, label:say('Novo', 'Nuevo')});
 
   const others = candidates.sort((a, b) => b.priority - a.priority).slice(0, Math.max(0, limit - (placement ? 1 : 0)));

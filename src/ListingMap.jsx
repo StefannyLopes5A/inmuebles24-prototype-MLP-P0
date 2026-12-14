@@ -4,7 +4,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import mapWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import {Protocol} from 'pmtiles';
 import {buildMapStyle, MAP_BOUNDS} from './mapStyle';
-import {POI_CATEGORIES, POI_CATEGORY, NEARBY_RADIUS_M, nearbyCounts, poiLabel, poiCollection, poisNear} from './pois';
+import {POI_CATEGORIES, POI_CATEGORY, nearbyCounts, poiLabel, poiCollection, poisNear} from './pois';
 import {PoiGlyph} from './PoiGlyph.jsx';
 import {ensurePoiLayers, PIN_BOX, POI_NEAR_SOURCE, pinUrls, revealNear} from './poiLayers';
 import {MapPlaceSearch, TRIP_MODES, modeIcon} from './MapPlaceSearch';
@@ -30,7 +30,7 @@ function circle([lng, lat], meters, steps = 64) {
 }
 
 const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
-const HOME_ZOOM = 15.4, PLACE_ZOOM = 16.5, SAME_KIND_RADIUS_M = 2500;
+const HOME_ZOOM = 15.4, PLACE_ZOOM = 16.5, SAME_KIND_RADIUS_M = APPROX_M;
 const PIN_AT = 250, WAVE_AT = 520, WAVE_SPREAD = 560, POP = 320;
 
 /**
@@ -81,7 +81,7 @@ export default function ListingMap({center, language, say, preview = false}) {
   const [picked, setPicked] = useState(null);
   const pickedRef = useRef(picked);
   pickedRef.current = picked;
-  const counts = useMemo(() => nearbyCounts(center, {radius:NEARBY_RADIUS_M}), [center[0], center[1]]); // eslint-disable-line react-hooks/exhaustive-deps
+  const counts = useMemo(() => nearbyCounts(center, {radius:APPROX_M}), [center[0], center[1]]); // eslint-disable-line react-hooks/exhaustive-deps
   const applyHidden = map => {
     if (!map?.getLayer('poi-near')) return;
     map.setFilter('poi-near', pickedRef.current ? ['==', ['get', 'categoria'], pickedRef.current] : null);
@@ -130,13 +130,13 @@ export default function ListingMap({center, language, say, preview = false}) {
       map.addLayer({id:'approx-line', type:'line', source:'approx', paint:{'line-color':'#222222', 'line-opacity':0.24, 'line-width':1.5}});
       ensurePoiLayers(map);
       applyHidden(map);
-      const near = poiCollection(poisNear(center, POI_CATEGORIES.map(category => category.id), {radius:NEARBY_RADIUS_M}));
+      const near = poiCollection(poisNear(center, POI_CATEGORIES.map(category => category.id), {radius:APPROX_M}));
       const urls = await pinUrls().catch(() => null);
       if (cancelled) return;
       if (!urls || reduce) {
         host.current?.classList.add('is-ready');
         dot.animate([{opacity:0}, {opacity:1}], {duration:200, easing:'ease-out', fill:'forwards'});
-        cancel = revealNear(map, near, NEARBY_RADIUS_M, {reduce:true});
+        cancel = revealNear(map, near, APPROX_M, {reduce:true});
         return;
       }
       map.getSource(POI_NEAR_SOURCE).setData(near);
@@ -185,7 +185,7 @@ export default function ListingMap({center, language, say, preview = false}) {
       }
       // With a place picked the map keeps only places of its kind around it; cleared, it shows everything around the home again.
       const kind = place ? poiCollection(poisNear(place.coordinates, [place.categoria], {radius:SAME_KIND_RADIUS_M}))
-        : poiCollection(poisNear(center, POI_CATEGORIES.map(category => category.id), {radius:NEARBY_RADIUS_M}));
+        : poiCollection(poisNear(center, POI_CATEGORIES.map(category => category.id), {radius:APPROX_M}));
       map.getSource(POI_NEAR_SOURCE)?.setData(kind);
       if (!place) {
         map.getSource('trip').setData({type:'FeatureCollection', features:[]});

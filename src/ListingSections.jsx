@@ -50,7 +50,7 @@ export function Host({advertiser, onReviews, say}) {
         <p className="pp-host-name">{developer ? say('Empreendimento de', 'Desarrollo de') : say('Anunciado por', 'Publicado por')} <span className="pp-host-who"><strong>{advertiser.name}</strong>{advertiser.verified && <span className="pp-host-verified" aria-label={developer ? say('Incorporadora verificada', 'Desarrolladora verificada') : say('Imobiliária verificada', 'Inmobiliaria verificada')}><Icon name="check" size={12}/></span>}</span></p>
         <p className="pp-host-meta">
           <button type="button" className="pp-host-rating" onClick={onReviews}>★ {advertiser.rating.toFixed(1).replace('.', ',')} · {advertiser.reviews} {say('avaliações no Google', 'reseñas en Google')}</button>
-          <span className="pp-host-reply"> · {reply}</span>
+          <span className="pp-host-reply"><span className="pp-host-sep"> · </span>{reply}</span>
         </p>
       </div>
     </div>
@@ -230,7 +230,6 @@ export function Location({home, location, neighborhood, language, money, currenc
     <Suspense fallback={<div className="pp-map is-loading" aria-hidden="true"/>}>
       <ListingMap center={location.center} language={language} say={say}/>
     </Suspense>
-    <p className="pp-map-note">{say('Localização aproximada: o endereço exato é compartilhado quando a visita é confirmada.', 'Ubicación aproximada: la dirección exacta se comparte al confirmar la visita.')}</p>
 
   </>;
 }

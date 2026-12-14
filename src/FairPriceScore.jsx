@@ -38,7 +38,8 @@ export function FairPriceScore({home, money, currency, say}) {
     </div>
     <div className="pp-fair-rule" role="img" aria-label={summary}>
       <div className="pp-fair-track" aria-hidden="true"><i/><i/><i/></div>
-      <span className="pp-fair-marker" style={{'--x':`${fair.position}%`}} aria-hidden="true"><em>{unit(fair.ppm2)}</em></span>
+      <span className="pp-fair-marker" style={{'--x':`${fair.position}%`}} aria-hidden="true"/>
+      <em className="pp-fair-value" data-edge={fair.position < 25 ? 'start' : fair.position > 75 ? 'end' : undefined} style={{'--x':`${fair.position}%`}} aria-hidden="true">{unit(fair.ppm2)}</em>
       <span className="pp-fair-median" aria-hidden="true"/>
     </div>
     <div className="pp-fair-scale" aria-hidden="true">

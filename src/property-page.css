@@ -486,7 +486,6 @@
 .pp-map-zoom{position:absolute;right:16px;bottom:16px;z-index:2;display:flex;flex-direction:column;overflow:hidden;border-radius:20px;background:#fff;box-shadow:0 2px 6px #00000026,0 0 0 1px #0000000d}
 .pp-map-zoom button{display:grid;place-items:center;width:var(--icon-action);height:var(--icon-action);color:#222;transition:background-color 150ms ease}
 .pp-map-zoom button+button{border-top:1px solid #0000001a}
-.pp-map-note{margin:12px 0 0;font-size:14px;line-height:20px;color:var(--pp-muted)}
 .pp-map-search{position:absolute;top:16px;left:16px;z-index:4;width:min(380px,calc(100% - 96px))}
 .pp-map-search-field{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 8px 0 16px;border:1px solid #0000001a;border-radius:999px;background:#fff;box-shadow:0 2px 8px #00000029;transition:border-color 150ms ease,box-shadow 150ms ease}
 .pp-map-search-field:focus-within{border-color:#222;box-shadow:0 0 0 1px #222,0 2px 8px #00000029}
@@ -892,14 +891,17 @@ html[data-gallery-morph="back"]::view-transition-group(gallery-photo){animation-
 .pp-fair-track i:nth-child(3){flex:1;background:#e6e6e6}
 .pp-fair-median{position:absolute;left:50%;bottom:2px;width:2px;height:16px;margin-left:-1px;border-radius:1px;background:#222;opacity:0}
 .pp-fair-marker{position:absolute;left:var(--x);bottom:0;width:20px;height:20px;margin-left:-10px;border:3px solid #fff;border-radius:50%;background:#ff553b;box-shadow:0 0 0 1px #0000002e,0 2px 6px #00000033;animation:pp-fair-in .7s cubic-bezier(.22,1,.36,1) both}
-.pp-fair-marker em{position:absolute;bottom:calc(100% + 6px);left:50%;translate:-50% 0;font-style:normal;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pp-fair-value{position:absolute;bottom:26px;left:var(--x);translate:-50% 0;max-width:100%;font-style:normal;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;animation:pp-fair-in .7s cubic-bezier(.22,1,.36,1) both}
+.pp-fair-value[data-edge=start]{left:0;translate:0 0;animation:none}
+.pp-fair-value[data-edge=end]{left:auto;right:0;translate:0 0;animation:none}
 .pp-fair[data-band=review] .pp-fair-marker,.pp-fair[data-band=below] .pp-fair-marker{background:#07358f}
 .pp-fair-scale{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px;line-height:16px;color:var(--pp-muted)}
 .pp-fair-scale span:nth-child(2){font-variant-numeric:tabular-nums;text-align:center}
 .pp-fair-note{margin:12px 0 0;font-size:12px;line-height:16px;color:var(--pp-muted)}
 @keyframes pp-fair-in{from{left:50%;opacity:0}to{left:var(--x);opacity:1}}
-@media(prefers-reduced-motion:reduce){.pp-fair-marker{animation:none}}
+@media(prefers-reduced-motion:reduce){.pp-fair-marker,.pp-fair-value{animation:none}}
 @media(max-width:480px){.pp-fair{padding:16px}.pp-fair-score{font-size:32px;line-height:36px}.pp-fair-scale span:nth-child(2){flex:1}}
+@media(max-width:480px){.pp-fair-head{gap:12px}.pp-fair-copy span{overflow-wrap:anywhere}.pp-fair-scale{gap:4px;font-size:11px;line-height:14px}.pp-fair-scale span{min-width:0}.pp-fair-scale span:nth-child(2){text-wrap:balance}}
 /* Closed price card: orange "Solicitar visita", outlined WhatsApp button, 10px terms. */
 .pp-card-whatsapp{gap:8px;font-size:16px;font-weight:600}
 .pp-card-whatsapp svg{flex:none}

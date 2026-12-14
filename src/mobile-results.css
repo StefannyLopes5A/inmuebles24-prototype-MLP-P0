@@ -292,7 +292,7 @@
 /* Régua: azul → laranja Mora, marcador na cor do ponto da régua, textos pretos */
 .pp-fair-track{background:linear-gradient(90deg,#3f9a55 0%,#9fcba5 33%,#fbb740 66%,#c0432a 100%)}
 .pp-fair .pp-fair-marker,.pp-fair[data-band] .pp-fair-marker{background:var(--fair-color)!important}
-.pp-fair-score,.pp-fair-score small,.pp-fair-copy b,.pp-fair-copy span,.pp-fair-marker em,.pp-fair-scale,.pp-fair-note{color:#000}
+.pp-fair-score,.pp-fair-score small,.pp-fair-copy b,.pp-fair-copy span,.pp-fair-value,.pp-fair-scale,.pp-fair-note{color:#000}
 
 /* % em negrito 600 na cor da régua; mais respiro antes e depois da régua */
 .pp-fair-copy .pp-fair-pct{font-weight:600;color:var(--fair-color)}
@@ -370,4 +370,25 @@
 /* Celular: linha cinza clara na base do cabeçalho. */
 @media(max-width:700px){
   html body .home-header{border-bottom:1px solid #ededed}
+}
+
+/* Mobile: as perguntas do card de dúvidas quebram linha em vez de rolar, e a pergunta na resposta da Mora fica em peso normal */
+@media(max-width:700px){
+  html body .me-card .me-chips{flex-wrap:wrap;overflow:visible;scroll-snap-type:none;padding:0;margin:0}
+  html body .me-card .me-chip{flex:0 1 auto;max-width:100%;white-space:normal;text-align:left}
+  html body .me-card .me-qa-q{font-weight:400}
+}
+
+/* Mobile: a resposta do anunciante vai para a linha de baixo, sem o separador */
+@media(max-width:700px){
+  html body .pp-host-reply{display:block}
+  html body .pp-host-sep{display:none}
+}
+
+/* Mobile: mapa do imóvel mais alto; filtros e zoom sobem 28px para não cobrir a marca d'água do mapa */
+@media(max-width:700px){
+  html body .pp-map:not(.is-preview){height:508px;--pp-map-h:508px}
+  html body .pp-map.has-place:not(.is-preview){height:660px;--pp-map-h:660px}
+  html body .pp-map-poi-filters{bottom:44px}
+  html body .pp-map:not(.has-place) .pp-map-zoom{bottom:44px}
 }

@@ -621,3 +621,11 @@ body[data-home-motion=holofote] .home-evolution .idea-rail>.idea-card{width:318p
 
 /* Guia de cidades: os cards não são imóveis, então não reservam a faixa dos botões; o espaço entre linhas é o mesmo das colunas. */
 html body .home-evolution .home-city-guide .discovery-item:not(.has-visit) .discovery-card{padding-bottom:0}
+
+/* Celular: "Retoma tu búsqueda" vira carrossel horizontal (antes era uma coluna de cartas), com a próxima carta à vista. */
+@media(max-width:700px){
+  html body .home-evolution .idea-section[data-idea-variant=recent] .idea-rail.idea-rail--static{display:flex;flex-wrap:nowrap;grid-template-columns:none;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-inline:var(--home-page-gutter);overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-inline:var(--home-page-gutter);touch-action:pan-x pan-y}
+  html body .home-evolution .idea-section[data-idea-variant=recent] .idea-rail.idea-rail--static::-webkit-scrollbar{display:none}
+  html body .home-evolution .idea-section[data-idea-variant=recent] .idea-rail.idea-rail--static>.idea-card{flex:0 0 min(280px,78vw);width:min(280px,78vw);scroll-snap-align:start}
+  html body .home-evolution .idea-section[data-idea-variant=recent] .idea-rail.idea-rail--static::after{content:'';flex:0 0 calc(var(--home-page-gutter) - 12px)}
+}

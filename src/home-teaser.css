@@ -117,24 +117,27 @@ body[data-home-motion] .home-evolution .tz-listing .discovery-item,.tz-listing .
 .home-teaser :is(b,strong,h1,h2,h3,h4,h5,h6,output){font-weight:600}
 
 /* The listing card pops in over the open map and everything floats gently */
-.tz-o.tz-pop-in{animation:tz-card-pop 520ms cubic-bezier(.2,.9,.3,1.3) both}
+.tz-o.tz-pop-in{animation:tz-card-pop 520ms cubic-bezier(.2,.9,.3,1.3) both,tz-frame-bob 6s ease-in-out 520ms infinite}
 @keyframes tz-card-pop{from{opacity:0;scale:calc(var(--k)*var(--s)*.7)}to{opacity:1;scale:calc(var(--k)*var(--s))}}
-.home-teaser[data-compact=true] .tz-o.tz-pop-in{animation-name:tz-card-pop-c}
+.home-teaser[data-compact=true] .tz-o.tz-pop-in{animation-name:tz-card-pop-c,tz-frame-bob}
 @keyframes tz-card-pop-c{from{opacity:0;scale:calc(var(--k)*var(--cs)*.7)}to{opacity:1;scale:calc(var(--k)*var(--cs))}}
 .tz-listing{background:#fff;border-color:#fff}
 .tz-o>*{animation:tz-bob 6s ease-in-out infinite}
 .tz-beds.tz-o>*{animation-delay:-1.5s}.tz-notice.tz-o>*{animation-delay:-3s}
-@keyframes tz-bob{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@keyframes tz-bob{0%,100%{translate:0 0 0}50%{translate:0 -6px 0}}
+/* The listing card floats together with its glass frame: the bob moves the whole frame (transform), never the card inside it, so the margin around the photo stays equal on every side */
+.tz-o.tz-listing>*{animation:none}
+@keyframes tz-frame-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @media(prefers-reduced-motion:reduce){.tz-o>*{animation:none}}
 
 /* No steppers on the budget; bedrooms are chips; the map has no frame and fills the height with soft edges */
 .tz-beds-pop{padding:30px 40px}
 .tz-beds-pop{padding:30px 40px}
 .tz-beds-pop .room-stepper{min-height:56px}
-.tz-beds-pop .room-stepper-label{font-size:30px;font-weight:400;color:#111}
+.tz-beds-pop .room-stepper-label{font-size:24px;font-weight:400;color:#111}
 .tz-beds-pop .room-stepper-controls{gap:28px}
 .tz-beds-pop .room-step{width:50px;height:50px;border:1px solid #0000000f;border-radius:50%;background:#ffffffb3;box-shadow:0 1px 2px #0000000d,0 7.5px 20px #00000012,inset 0 1px 0 #ffffffcc;color:#111;font-size:38px;font-weight:300;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
-.tz-beds-pop .room-stepper output{min-width:60px;font-size:50px;line-height:50px;font-weight:600;color:#111}
+.tz-beds-pop .room-stepper output{min-width:52px;font-size:40px;line-height:40px;font-weight:600;color:#111}
 .tz-map-spot .tz-glass{padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:linear-gradient(90deg,#0000,#000 40%);mask-image:linear-gradient(90deg,#0000,#000 40%)}
 .tz-map-spot .tz-map{width:280px;height:468px;border-radius:0;background:none}
 
@@ -168,19 +171,35 @@ body[data-home-motion] .home-evolution .tz-listing .discovery-item,.tz-listing .
 @keyframes tz-wrap-in{from{opacity:0}}
 .tz-note:focus-visible{outline:3px solid #111;outline-offset:3px}
 .tz-notif-logo{display:grid;place-items:center;flex:none;width:29px;height:29px;transition:width .6s var(--ease),height .6s var(--ease)}
-.tz-note[data-offset='0'] .tz-notif-logo{width:40px;height:40px}
-.tz-notif-logo img{display:block;width:100%;height:100%}
-.tz-notif-body{display:flex;flex-direction:column;min-width:0}
+.tz-note[data-offset='0'] .tz-notif-logo{width:48px;height:48px}
+.tz-notif-logo img{display:block;width:100%;height:100%;object-fit:contain;transform:translateY(12.5%)}
+.tz-notif-logo{align-self:center;aspect-ratio:1}
+.tz-notif-body{display:flex;flex-direction:column;justify-content:center;align-self:center;min-width:0}
 .tz-notif-body b{display:block;font-size:11.7px;line-height:1.25;font-weight:600;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:font-size .6s var(--ease)}
 .tz-note[data-offset='0'] .tz-notif-body b{font-size:13.3px;color:#111;white-space:normal}
 .tz-notif-body p{margin:0;max-height:0;overflow:hidden;font-size:11.7px;line-height:1.45;color:#5c5c5c;opacity:0;transition:max-height .6s var(--ease),opacity .5s ease,margin-top .6s ease}
-.tz-note[data-offset='0'] .tz-notif-body p{max-height:36px;margin-top:5px;opacity:1;transition-delay:.08s}
+.tz-note[data-offset='0'] .tz-notif-body p{line-height:1.45;max-height:36px;margin-top:5px;opacity:1;transition-delay:.08s}
 .home-teaser[data-ready=false] .tz-notes-layer{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.tz-note,.tz-notif-logo,.tz-notif-body b,.tz-notif-body p{transition:none}.tz-note[data-wrap]{animation:none}}
 
 /* Scroll area of the notification wheel: the cards plus the space around them (the wheel box itself has no height) */
 .tz-notes::before{content:'';position:absolute;left:-30px;right:-30px;top:-160px;height:320px;pointer-events:auto}
 .tz-notes{touch-action:none}
+/* Same card styles as the guest benefits of the v3 home (desktop): 56/100 px cards, 20 px radius, 16 px title, 14 px text, blur and hover */
+.tz-notes{--ch:56px;--ah:80px;--gap:10px;width:400px;margin-left:-25px}
+.tz-note{gap:14px;padding:8px;border-radius:20px;border-color:#ffffffa6;background:linear-gradient(135deg,#ffffff8f,#ffffff3d);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);box-shadow:0 12px 32px -20px #5a3c6a59,inset 0 1px 0 #ffffffe6,inset 0 -1px 0 #ffffff59;opacity:.55;filter:blur(.6px)}
+.tz-note[data-offset='0']{gap:14px;padding:16px;border-radius:20px;background:linear-gradient(135deg,#ffffffd9,#ffffff8c);box-shadow:0 28px 56px -28px #5a3c6a73,inset 0 1px 0 #fff,inset 0 -1px 0 #ffffff80}
+.tz-note[data-offset='1'],.tz-note[data-offset='-1']{opacity:.6}
+.tz-note[data-offset='2']{opacity:0;filter:blur(1.6px)}
+.tz-note:not([data-offset='0']):hover{background:linear-gradient(135deg,#ffffffb3,#ffffff66)}
+.tz-notif-logo{width:40px;height:40px}
+.tz-note[data-offset='0'] .tz-notif-logo{width:48px;height:48px}
+.tz-notif-body{gap:6px}
+.tz-notif-body b,.tz-note[data-offset='0'] .tz-notif-body b{font-size:16px;line-height:1.25;letter-spacing:-.015em}
+.tz-notif-body p{font-size:14px;color:#5c5c5c;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.tz-note[data-offset='0'] .tz-notif-body p{max-height:40px;margin-top:0;white-space:nowrap}
+.tz-note[data-offset='0'] .tz-notif-body b{white-space:nowrap}
+.tz-note:not([data-offset='0']) .tz-notif-body p{margin-top:-6px}
 
 /* The visitor's mouse over the section drives the circle, so the native arrow is hidden */
 .home-teaser[data-user=true] .tz-stage,.home-teaser[data-user=true] .tz-stage *{cursor:none!important}
@@ -192,14 +211,15 @@ body[data-home-motion] .home-evolution .tz-listing .discovery-item,.tz-listing .
 .home-teaser[data-user=true] .tz-listing .discovery-like,.home-teaser[data-user=true] .tz-listing .discovery-visit,.home-teaser[data-user=true] .tz-listing .discovery-chat{pointer-events:auto}
 
 /* The photo zooms (hover slideshow) inside its own rounded box: the clip keeps the border and corners */
-.tz-listing .discovery-media{isolation:isolate;clip-path:inset(0 round 16px)}
+.tz-listing .discovery-media{isolation:isolate;border-radius:16px;overflow:hidden;clip-path:inset(0 round 16px)}
+.tz-listing .discovery-media>.discovery-slides,.tz-listing .discovery-slide{border-radius:inherit}
 
 /* Scripted taps: a ripple on the element itself (the circle is only ever the visitor's pointer) */
 .tz-tap{position:absolute;z-index:5;box-sizing:border-box;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:#ffffff80;border:2px solid #fff;box-shadow:0 0 0 1px #ff55003d;pointer-events:none;animation:tz-ripple 650ms ease-out both}
 @media(prefers-reduced-motion:reduce){.tz-tap{animation:none;opacity:0}}
 
 /* The home's hover motion tilts and scales the whole photo box (it would spill over the card's border); in the teaser the picture zooms inside its own box instead */
-.tz-listing .discovery-media{transform:none!important}
+.tz-listing .discovery-media{transform:none!important;translate:none!important;scale:none!important;rotate:none!important;margin:0!important}
 .tz-listing .discovery-tags,.tz-listing .discovery-like{translate:none!important}
 .tz-listing .discovery-slide{transition:opacity 360ms cubic-bezier(.23,1,.32,1),scale 600ms cubic-bezier(.22,1,.36,1)}
 .tz-listing .discovery-card:hover .discovery-slide{scale:1.06}

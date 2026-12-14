@@ -134,8 +134,8 @@ function Card({home, search, saved = false, onLike = noop}) {
 
 /** Notifications that follow the four scenes (one per scene). */
 const NOTES = [
-  {title: 'Nuevos inmuebles para tu búsqueda', body: 'Encontramos opciones que coinciden con tu presupuesto.'},
-  {title: 'Inmueble guardado en tu carpeta de favoritos', body: 'Lo encuentras cuando quieras en Favoritos.'},
+  {title: 'Nuevos inmuebles para tu búsqueda', body: 'Opciones que coinciden con tu presupuesto.'},
+  {title: 'Inmueble guardado en favoritos', body: 'Lo encuentras cuando quieras en Favoritos.'},
   {title: 'Visita solicitada', body: 'Enviamos tu solicitud a la inmobiliaria.'},
   {title: 'Propuesta aceptada', body: 'La inmobiliaria aceptó tu propuesta.'},
 ];

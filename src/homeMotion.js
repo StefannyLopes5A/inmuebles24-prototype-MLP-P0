@@ -231,7 +231,7 @@ function createHomeMotion(root) {
   function move(event) {
     if (!enabled() || !finePointer.matches) return;
     const card = event.target.closest('.idea-card,.home-guest-promo-fan,.region-fan,.home-evolution .discovery-item,.home-evolution .neighborhood-item,.home-evolution .home-blog-item,.region-about');
-    if (card && root.contains(card)) {
+    if (card && root.contains(card) && !card.closest('.tz-listing')) {
       const bounds = card.getBoundingClientRect();
       if (!bounds.width || !bounds.height) return;
       const x = (event.clientX-bounds.left)/bounds.width-.5, y = (event.clientY-bounds.top)/bounds.height-.5;

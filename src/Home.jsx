@@ -1,6 +1,6 @@
 import React, {useEffect, useId, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
-import {AccountMenu,AccountList,AccountLogout,AVATAR_SRC} from './Account';
+import {AccountMenu,AccountList,AccountLogout} from './Account';
 import {FavoriteHeart} from './FavoriteHeart';
 import {listingPrice,areaLabel, propertyPhoto, inspirationCollections, homes} from './data';
 import {demoRecentIdeaCards, ideaCardsFromHistory, ideaSuggestionCards} from './searchHistory.js';
@@ -34,6 +34,16 @@ import {markViewed, wasViewed} from './viewedListings.js';
 
 const asset = name => `/assets/figma-home/${name}`;
 
+/** Page offset where the second row of result cards ends; beyond it the header stays away and only the filter bar is sticky. */
+function resultsHeaderGate(){
+  const items=[...document.querySelectorAll('.flow-listings>.flow-grid:first-child .flow-result-item')];
+  if(!items.length)return Infinity;
+  const tops=[...new Set(items.map(item=>Math.round(item.getBoundingClientRect().top+window.scrollY)))].sort((a,b)=>a-b);
+  const secondTop=tops[Math.min(1,tops.length-1)];
+  const row=items.find(item=>Math.round(item.getBoundingClientRect().top+window.scrollY)===secondTop);
+  return secondTop+(row?row.offsetHeight:0);
+}
+
 export function HomeHeader({onHome,onAction,onLogin,onAccount,signedIn=false,name='',inert=false,results=false}) {
   const [currencyInfo,setCurrencyInfo]=useState(false);
   const [openMenu,setOpenMenu]=useState(null);
@@ -42,7 +52,6 @@ export function HomeHeader({onHome,onAction,onLogin,onAccount,signedIn=false,nam
   const [headerHidden,setHeaderHidden]=useState(false);
   const currencyControl=useRef(null);
   const headerRef=useRef(null);
-  const burgerRef=useRef(null);
   const closeMenuTimer=useRef(null);
   const lastScrollY=useRef(typeof window!=='undefined'?window.scrollY:0);
   const panelId=useId();
@@ -61,9 +70,10 @@ export function HomeHeader({onHome,onAction,onLogin,onAccount,signedIn=false,nam
         lastScrollY.current=y;
         return;
       }
-      // Phone results page: the header scrolls away with the page and the search bar sticks at the top.
-      if(window.matchMedia('(max-width:700px)').matches&&!document.documentElement.classList.contains('is-listing-route')){
-        setHeaderHidden(false);
+      // Results page: past the second row of cards only the filter bar stays; the header does not come back on a scroll up.
+      if(results&&y>resultsHeaderGate()){
+        setHeaderHidden(true);
+        setOpenMenu(null);
         lastScrollY.current=y;
         return;
       }
@@ -72,6 +82,7 @@ export function HomeHeader({onHome,onAction,onLogin,onAccount,signedIn=false,nam
       }else if(delta>6){
         setHeaderHidden(true);
         setOpenMenu(null);
+        setMobileOpen(false);
         setCurrencyInfo(false);
       }else if(delta<-2){
         setHeaderHidden(false);
@@ -80,7 +91,7 @@ export function HomeHeader({onHome,onAction,onLogin,onAccount,signedIn=false,nam
     };
     window.addEventListener('scroll',onScroll,{passive:true});
     return()=>window.removeEventListener('scroll',onScroll);
-  },[]);
+  },[results]);
 
   useEffect(()=>{
     if(!currencyInfo)return;
@@ -89,21 +100,17 @@ export function HomeHeader({onHome,onAction,onLogin,onAccount,signedIn=false,nam
     return()=>{document.removeEventListener('pointerdown',close);document.removeEventListener('focusin',close);document.removeEventListener('keydown',close)};
   },[currencyInfo]);
 
-  // The phone drawer locks page scroll while open and closes with Escape; the portal backdrop handles outside taps.
+  useEffect(()=>{
+    if(!signedIn)setMobileOpen(false);
+  },[signedIn]);
+
   useEffect(()=>{
     if(!mobileOpen)return;
-    const onKey=e=>{if(e.key==='Escape'){setMobileOpen(false);burgerRef.current?.focus();}};
-    const previous=document.body.style.overflow;
-    document.body.style.overflow='hidden';
-    document.addEventListener('keydown',onKey);
-    return()=>{document.body.style.overflow=previous;document.removeEventListener('keydown',onKey)};
+    const close=e=>{if(e.key==='Escape'){setMobileOpen(false);headerRef.current?.querySelector('.header-burger')?.focus();}};
+    document.addEventListener('keydown',close);
+    const overflow=document.body.style.overflow;document.body.style.overflow='hidden';
+    return()=>{document.removeEventListener('keydown',close);document.body.style.overflow=overflow};
   },[mobileOpen]);
-  useEffect(()=>{
-    const wide=window.matchMedia('(min-width:701px)');
-    const close=()=>{if(wide.matches)setMobileOpen(false)};
-    wide.addEventListener('change',close);
-    return()=>wide.removeEventListener('change',close);
-  },[]);
 
   useEffect(()=>{
     if(!openMenu)return;
@@ -153,7 +160,6 @@ export function HomeHeader({onHome,onAction,onLogin,onAccount,signedIn=false,nam
     onMouseLeave={closeFromHover}
   >
     <div className="home-header-bar">
-      <button ref={burgerRef} type="button" className="header-burger" aria-expanded={mobileOpen} aria-controls={`${panelId}-mobile`} aria-label={t(mobileOpen?'Cerrar menú':'Menú')} onClick={()=>setMobileOpen(open=>!open)}><span aria-hidden="true"/></button>
       <button className="brand" onClick={onHome} onMouseEnter={closeFromHover} aria-label={t('Inmuebles24, inicio')}><img src={asset('d0d59.svg')} alt="Inmuebles24"/></button>
       <nav className="figma-header-links" aria-label={t('Navegación principal')}>
         <div className="figma-header-nav">
@@ -181,30 +187,29 @@ export function HomeHeader({onHome,onAction,onLogin,onAccount,signedIn=false,nam
           <a href="#imobiliarias" onMouseEnter={closeFromHover} onClick={event=>{event.preventDefault();onAction?.('agencies');}}>{t('Buscar imobiliárias')}</a>
         </div>
         <div className={'figma-header-actions'+(signedIn?' is-signed-in':'')} onMouseEnter={closeFromHover}>
-          {signedIn && <div className="header-currency" ref={currencyControl}><button type="button" aria-expanded={currencyInfo} aria-label={`${t('Moneda de visualización')}: ${currency}`} onClick={()=>setCurrencyInfo(!currencyInfo)}>${currency}<img src="/assets/figma-results/currency-chevron.svg" alt=""/></button>{currencyInfo&&<div className="currency-info"><strong>{t('Moneda de visualización')}</strong><div className="currency-options" role="group" aria-label={t('Moneda de visualización')}><button type="button" aria-pressed={currency==='USD'} onClick={()=>{setCurrency('USD');setCurrencyInfo(false)}}>{t('Dólar estadounidense (USD)')}</button><button type="button" aria-pressed={currency==='MXN'} onClick={()=>{setCurrency('MXN');setCurrencyInfo(false)}}>{t('Peso mexicano (MXN)')}</button></div>{currency==='USD'&&<p>{t('Conversión ilustrativa: 1 USD = 20 MXN. Confirma el precio en el anuncio original.')}</p>}</div>}</div>}
+          {signedIn && <div className="header-currency" ref={currencyControl}><button type="button" aria-expanded={currencyInfo} aria-label={`${t('Moneda de visualización')}: ${currency}`} onClick={()=>setCurrencyInfo(!currencyInfo)}>${currency}<img src="/assets/figma-results/currency-chevron.svg" alt=""/></button>{currencyInfo&&<div className="currency-info"><strong>{t('Moneda de visualización')}</strong><div className="currency-options" role="group" aria-label={t('Moneda de visualización')}>{['MXN','USD'].map(code=><button key={code} type="button" aria-pressed={currency===code} onClick={()=>{setCurrency(code);setCurrencyInfo(false)}}>${code}</button>)}</div>{currency==='USD'&&<p>{t('Conversión ilustrativa: 1 USD = 20 MXN. Confirma el precio en el anuncio original.')}</p>}</div>}</div>}
           {!signedIn && <a className="figma-publish" href="#publicar" onClick={event=>{event.preventDefault();onAction?.('publish');}}>{t('Anunciar')}</a>}
           {signedIn
             ? <AccountMenu onSelect={action=>onAccount?.(action)}/>
             : <a className="figma-login" href="#entrar" onClick={event=>{event.preventDefault();onLogin?.();}}>{t('Entrar')}</a>}
+          <button type="button" className="header-burger" aria-expanded={mobileOpen} aria-controls={`${panelId}-mobile`} aria-label={t('Menú')} onClick={()=>setMobileOpen(!mobileOpen)}><span aria-hidden="true"/></button>
         </div>
       </nav>
     </div>
-    {createPortal(<div className={'header-drawer'+(mobileOpen?' is-open':'')} data-header-drawer>
-      <div className="header-drawer-backdrop" onClick={()=>setMobileOpen(false)} aria-hidden="true"/>
-      <div className="header-drawer-panel" id={`${panelId}-mobile`} role="dialog" aria-modal="true" aria-label={t('Navegación principal')} inert={!mobileOpen}>
-        <div className="header-drawer-head">
-          {signedIn
-            ? <div className="header-drawer-user"><img src={AVATAR_SRC} alt=""/><div><strong>{name||'Alex'}</strong><span>{t('Mi cuenta')}</span></div></div>
-            : <div className="header-drawer-auth"><a className="figma-login" href="#entrar" onClick={event=>{event.preventDefault();setMobileOpen(false);onLogin?.();}}>{t('Entrar')}</a><a className="figma-publish" href="#publicar" onClick={event=>{event.preventDefault();setMobileOpen(false);onAction?.('publish');}}>{t('Anunciar')}</a></div>}
-          <button type="button" className="header-drawer-close" aria-label={t('Cerrar menú')} onClick={()=>{setMobileOpen(false);burgerRef.current?.focus();}}><span aria-hidden="true"/></button>
-        </div>
+    {createPortal(<>
+      <div className={'header-drawer-backdrop'+(mobileOpen?' is-open':'')} onClick={()=>setMobileOpen(false)} aria-hidden="true"/>
+      <aside className={'header-drawer'+(mobileOpen?' is-open':'')} id={`${panelId}-mobile`} role="dialog" aria-modal="true" aria-label={t('Navegación principal')} inert={!mobileOpen||undefined}>
+        <div className="header-drawer-top"><button type="button" className="header-drawer-close" aria-label={t('Cerrar')} onClick={()=>{setMobileOpen(false);headerRef.current?.querySelector('.header-burger')?.focus();}}><Icon name="close" size={20}/></button></div>
         <div className="header-drawer-body">
-          {signedIn&&<AccountList onSelect={action=>{setMobileOpen(false);onAccount?.(action);}}/>}
-          <div className="header-drawer-currency" role="group" aria-label={t('Moneda de visualización')}>
-            <button type="button" aria-pressed={currency==='MXN'} onClick={()=>setCurrency('MXN')}>$MXN</button>
-            <button type="button" aria-pressed={currency==='USD'} onClick={()=>setCurrency('USD')}>$USD</button>
-          </div>
-          {currency==='USD'&&<p className="header-drawer-note">{t('Conversión ilustrativa: 1 USD = 20 MXN. Confirma el precio en el anuncio original.')}</p>}
+          {signedIn
+            ? <AccountList name={name} onSelect={action=>onAccount?.(action)} onDone={()=>setMobileOpen(false)}/>
+            : <div className="header-drawer-guest"><div className="account-list-head header-drawer-guest-head"><img src="/assets/account/guest-avatar.png" alt="" width="48" height="48"/><span><b>{t('Hola, bienvenido')}</b><small>{t('Accede a tu cuenta')}</small></span></div><button type="button" className="figma-login" onClick={()=>{setMobileOpen(false);onLogin?.();}}>{t('Entrar')}</button><button type="button" className="figma-publish" onClick={()=>{setMobileOpen(false);onAction?.('publish');}}>{t('Anunciar')}</button></div>}
+          {signedIn&&<div className="header-drawer-currency" role="group" aria-label={t('Moneda de visualización')}>
+            <div className="header-drawer-currency-options">
+              {['MXN','USD'].map(code=><button key={code} type="button" aria-pressed={currency===code} onClick={()=>setCurrency(code)}>${code}</button>)}
+            </div>
+            {currency==='USD'&&<p>{t('Conversión ilustrativa: 1 USD = 20 MXN. Confirma el precio en el anuncio original.')}</p>}
+          </div>}
           <ul className="header-drawer-nav">
             {headerMenus.map(menu=>{
               const expanded=mobileSection===menu.id;
@@ -223,10 +228,10 @@ export function HomeHeader({onHome,onAction,onLogin,onAccount,signedIn=false,nam
             })}
             <li><a className="header-mobile-link" href="#imobiliarias" onClick={event=>{event.preventDefault();setMobileOpen(false);onAction?.('agencies');}}>{t('Buscar imobiliárias')}</a></li>
           </ul>
-          {signedIn&&<AccountLogout onSelect={action=>{setMobileOpen(false);onAccount?.(action);}}/>}
+          {signedIn&&<AccountLogout onSelect={action=>onAccount?.(action)} onDone={()=>setMobileOpen(false)}/>}
         </div>
-      </div>
-    </div>,document.body)}
+      </aside>
+    </>,document.body)}
     {activeMenu&&<div className="header-mega" id={panelId} role="region" aria-label={t(activeMenu.labelKey)} onMouseEnter={()=>openFromHover(activeMenu.id)} onMouseLeave={leaveMenuZone}>
       <div className="header-mega-grid">
         {padMenuColumns(activeMenu.columns).map((column,index)=>column

@@ -1,50 +1,41 @@
 /* Mobile redesign (<= 700px). Loaded last, after mobile-polish.css. `html body` lifts these over older, more specific rules. */
 
 /* ---- 1. Header and drawer ---- */
-.header-burger,.header-drawer{display:none}
-@media(max-width:700px){
-  html body .home-header .home-header-bar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;min-height:72px;padding:14px var(--home-page-gutter)}
-  html body .home-header nav.figma-header-links{display:none}
-  html body .home-header .brand{justify-self:center;grid-column:2;min-width:0;flex:none}
-  html body .home-header .brand img{width:auto;max-width:100%;height:28px}
-  html body .home-header .header-burger{grid-column:1;grid-row:1;display:inline-grid;place-items:center;justify-self:start;width:44px;height:44px;padding:0;border:1px solid #ededed;border-radius:50%;background:#fff;cursor:pointer}
-  html body .home-header .header-burger span,html body .home-header .header-burger span::before,html body .home-header .header-burger span::after{display:block;width:15px;height:1.25px;border-radius:2px;background:#000;content:'';transition:transform 200ms ease,background-color 200ms ease}
-  html body .home-header .header-burger span{position:relative}
-  html body .home-header .header-burger span::before{position:absolute;top:-5px}
-  html body .home-header .header-burger span::after{position:absolute;top:5px}
-  html body .home-header .header-burger[aria-expanded=true] span{background:transparent}
-  html body .home-header .header-burger[aria-expanded=true] span::before{transform:translateY(5px) rotate(45deg)}
-  html body .home-header .header-burger[aria-expanded=true] span::after{transform:translateY(-5px) rotate(-45deg)}
+.header-drawer,.header-drawer-backdrop{display:none}
+.flow-h1-short,.flow-results-sub,.flow-results-crumbs.is-bottom,.flow-sort-icon,.mora-summary{display:none}
 
-  .header-drawer{display:block;position:fixed;inset:0;z-index:200;visibility:hidden;pointer-events:none;transition:visibility 0s linear 300ms}
-  .header-drawer.is-open{visibility:visible;pointer-events:auto;transition-delay:0s}
-  .header-drawer-backdrop{position:absolute;inset:0;background:#000;opacity:0;transition:opacity 300ms ease}
-  .header-drawer.is-open .header-drawer-backdrop{opacity:.45}
-  .header-drawer-panel{position:absolute;inset:0 auto 0 0;display:flex;flex-direction:column;width:min(86vw,360px);background:#fff;color:#111;font-family:var(--app-font);transform:translateX(-100%);transition:transform 300ms cubic-bezier(.32,.72,0,1);box-shadow:0 0 32px #0003}
-  .header-drawer.is-open .header-drawer-panel{transform:translateX(0)}
-  .header-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border:0}
-  .header-drawer-user{display:flex;align-items:center;gap:12px;min-width:0}
-  .header-drawer-user img{width:44px;height:44px;border:0;border-radius:50%;box-shadow:none;object-fit:cover;flex:none}
-  .header-drawer-user div{display:grid;min-width:0}
-  .header-drawer-user strong{font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .header-drawer-user span{font-size:12px;color:#6a6a6a}
-  .header-drawer-auth{display:flex;gap:8px;flex:1;min-width:0}
-  .header-drawer-auth a{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:1 1 0;min-height:44px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:600;text-decoration:none}
-  .header-drawer-auth a.figma-login{border:1px solid #ff925c;background:linear-gradient(180deg,#f50,#ff9f70);color:#fff}
-  .header-drawer-auth a.figma-publish{border:1px solid #00000024;background:#fff;color:#111}
-  .header-drawer-close{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #ededed;border-radius:50%;background:#fff;cursor:pointer}
-  .header-drawer-close span,.header-drawer-close span::before,.header-drawer-close span::after{display:block;width:15px;height:1.25px;background:#000;content:''}
-  .header-drawer-close span{position:relative;background:transparent}
-  .header-drawer-close span::before{position:absolute;transform:rotate(45deg)}
-  .header-drawer-close span::after{position:absolute;transform:rotate(-45deg)}
-  .header-drawer-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 20px calc(24px + env(safe-area-inset-bottom,0px))}
-  .account-list,.header-drawer-nav{list-style:none;margin:0;padding:0}
-  .account-list-item{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0;border:0;background:none;color:#111;font:inherit;font-size:15px;text-align:left;cursor:pointer}
-  .account-list{padding-bottom:8px;border-bottom:1px solid #ededed}
-  .header-drawer-currency{display:flex;gap:8px;padding:16px 0 8px}
-  .header-drawer-currency button{min-height:40px;padding:0 16px;border:1px solid #00000024;border-radius:999px;background:#fff;color:#111;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-  .header-drawer-currency button[aria-pressed=true]{border-color:#111;box-shadow:inset 0 0 0 1px #111}
-  .header-drawer-note{margin:0 0 8px;color:#6a6a6a;font-size:12px}
+@media(max-width:700px){
+  /* 1 · Header: burger, centered logo, currency. No avatar, no Entrar/Anunciar (they live in the drawer). */
+  .home-header .home-header-bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:16px;row-gap:8px;min-height:72px;padding:14px var(--home-page-gutter)}
+  .home-header nav.figma-header-links,.home-header .figma-header-actions{display:contents}
+  .home-header .header-burger{grid-column:1;grid-row:1;justify-self:start;display:inline-grid}
+  .home-header .brand{grid-column:2;grid-row:1;justify-self:start;width:100%;max-width:163px;min-width:0;flex:none}
+  .home-header .brand img{width:100%;max-width:163px;min-width:110px;height:auto}
+  .home-header .header-currency{grid-column:3;grid-row:1;justify-self:end}
+  .home-header .figma-login,.home-header .figma-publish,.home-header .account-menu-root{display:none}
+  .home-header .header-mobile-menu{display:none}
+
+  /* 2 · Drawer */
+  .header-drawer-backdrop{display:block;position:fixed;inset:0;z-index:210;background:#0000006b;opacity:0;visibility:hidden;transition:opacity 260ms ease,visibility 0s 260ms}
+  .header-drawer-backdrop.is-open{opacity:1;visibility:visible;transition:opacity 260ms ease,visibility 0s}
+  .header-drawer{display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;z-index:220;width:min(86vw,360px);background:#fff;box-shadow:8px 0 32px #00000033;transform:translateX(-102%);visibility:hidden;transition:transform 300ms cubic-bezier(.32,.72,0,1),visibility 0s 300ms;padding-top:env(safe-area-inset-top,0px)}
+  .header-drawer.is-open{transform:none;visibility:visible;transition:transform 300ms cubic-bezier(.32,.72,0,1),visibility 0s}
+  .header-drawer-top{flex:none;display:flex;justify-content:flex-end;padding:14px 16px 0}
+  .header-drawer-close{display:grid;place-items:center;width:44px;height:44px;border:1px solid #ededed;border-radius:50%;background:#fff;color:#111;cursor:pointer}
+  .header-drawer-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 24px calc(24px + env(safe-area-inset-bottom,0px))}
+  .account-list{padding:8px 0 12px;border-bottom:1px solid #ebebeb;margin-bottom:4px}
+  .account-list-head{display:flex;align-items:center;gap:12px;padding:4px 0 12px}
+  .account-list-head img{width:48px;height:48px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px #0000001a}
+  .account-list-head b{font-size:18px;font-weight:600;color:#111}
+  .account-list-item{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0;border:0;background:none;color:#222;font:inherit;font-size:15px;text-align:left;cursor:pointer}
+  .account-list .account-menu-divider{margin:6px 0}
+  .header-drawer-guest{display:flex;flex-direction:column;gap:12px;padding:8px 0 16px}
+  .header-drawer-guest-head{padding-bottom:12px}
+  .header-drawer-guest button{width:100%;min-height:48px;font-size:15px}
+  html body .header-drawer-guest button{border-radius:999px}
+  html body .header-drawer-guest .figma-login{background:linear-gradient(180deg,#f50,#ffad85);border:1px solid #ff925c;box-shadow:inset 0 0 0 1px #ffffffa0;color:#fff;font-weight:600}
+  html body .header-drawer-guest .figma-publish{background:#fff0;border:1px solid #222;color:#222;font-weight:600}
+  .header-drawer-nav{list-style:none;margin:0;padding:0}
   .header-drawer-nav>li{border-bottom:1px solid #f0f0f0}
   .header-drawer-nav .header-mobile-trigger,.header-drawer-nav .header-mobile-link{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0;border:0;background:none;color:#000;font:inherit;font-size:16px;font-weight:600;text-align:left;text-decoration:none;cursor:pointer}
   .header-drawer-nav .header-mobile-trigger[aria-expanded=true] .header-menu-chevron{transform:rotate(180deg)}
@@ -52,10 +43,6 @@
   .header-drawer-nav .header-mobile-columns p{margin:0 0 8px;font-size:14px;font-weight:600;color:#111}
   .header-drawer-nav .header-mobile-columns ul{list-style:none;margin:0;padding:0}
   .header-drawer-nav .header-mobile-columns li a{display:block;padding:6px 0;color:#555;font-size:14px;text-decoration:none}
-  .account-logout{margin-top:16px;padding-top:4px;border-top:1px solid #ededed}
-}
-@media(prefers-reduced-motion:reduce){
-  .header-drawer,.header-drawer-backdrop,.header-drawer-panel,.header-burger span,.header-burger span::before,.header-burger span::after{transition:none!important}
 }
 
 /* ---- 2. Results page ---- */
@@ -334,4 +321,48 @@
 /* Phones: the gap from the location section to the price section equals the one from the price section to the FAQ (32px of each section's padding, 64px in all). The location section's extra bottom margin is dropped. */
 @media(max-width:700px){
   html body .search-flow-page .flow-listings .region-insights{margin-bottom:0}
+}
+
+/* Burger e moeda no estilo do v3: botão de 44 px com três linhas de 15 px; a moeda vai do cabeçalho para o menu. */
+/* Burger per Figma "Button - Menú": 44px circle, #ededed border, 20px three-line icon. */
+@media(max-width:700px){
+  .home-header .header-burger{width:44px;height:44px;border:1px solid #ededed;border-radius:22px;background:#fff}
+  .home-header .header-burger span,.home-header .header-burger span::before,.home-header .header-burger span::after{width:15px;height:1.25px;border-radius:0}
+  .home-header .header-burger span::before{top:-3.75px}
+  .home-header .header-burger span::after{top:3.75px}
+  .home-header .header-burger[aria-expanded=true] span::before{transform:translateY(3.75px) rotate(45deg)}
+  .home-header .header-burger[aria-expanded=true] span::after{transform:translateY(-3.75px) rotate(-45deg)}
+}
+
+/* The currency moves from the header into the drawer; the account head shows the user's name. */
+@media(max-width:700px){
+  html body .home-header .header-currency{display:none}
+  .account-list-head span{display:grid;gap:2px;min-width:0}
+  .account-list-head b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .account-list-head small{font-size:13px;line-height:18px;color:#6a6a6a}
+  .header-drawer-currency{display:grid;gap:8px;padding:16px 0;border-bottom:1px solid #ebebeb}
+  .header-drawer-currency>b{font-size:14px;line-height:20px;font-weight:600;color:#111}
+  .header-drawer-currency-options{display:flex;gap:12px}
+  .header-drawer-currency-options button{min-height:48px;padding:8px 24px;border:1px solid rgba(0,0,0,.14);border-radius:999px;background:#fff;color:#222;font:inherit;font-size:16px;line-height:24px;font-weight:600;letter-spacing:-.31px;cursor:pointer}
+  .header-drawer-currency-options button[aria-pressed=true]{border:2px solid #222;padding:7px 23px}
+  .header-drawer-currency-options button:focus-visible{outline:2px solid #b43c00;outline-offset:2px}
+  .header-drawer-currency p{margin:0;font-size:14px;line-height:20px;color:#6a6a6a}
+}
+
+@media(max-width:700px){
+  .header-drawer-currency{padding:12px 0}
+  .account-logout{padding:8px 0 0}
+  html:not(.is-listing-route) body .home-header.results-header{position:relative;transition:none}
+  html:not(.is-listing-route) body .home-header.results-header.is-header-hidden{transform:none;pointer-events:auto}
+  html:has(.home-header.is-header-hidden) body .pp-nav{top:0}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .header-drawer,.header-drawer-backdrop,.header-burger span,.header-burger span::before,.header-burger span::after{transition:none!important}
+}
+
+/* Celular: Anunciar fica só no menu lateral; Entrar continua no cabeçalho para quem não está logado (terceira coluna, ao lado da logo). */
+@media(max-width:700px){
+  html body .home-header .figma-header-links a.figma-publish{display:none}
+  html body .home-header .figma-header-links a.figma-login{display:inline-flex;grid-column:3;grid-row:1;justify-self:end;height:44px}
 }

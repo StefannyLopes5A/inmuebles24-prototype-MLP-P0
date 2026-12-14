@@ -581,6 +581,8 @@ const portuguese = {
   'Idioma':'Idioma',
   'Cerrar aviso':'Fechar aviso',
   'Cerrar':'Fechar',
+  'Hola, bienvenido':'Olá, bem-vindo',
+  'Accede a tu cuenta':'Acesse sua conta',
   'Ajusta tu búsqueda':'Ajuste sua busca',
   'Búsqueda actualizada con tus límites.':'Busca atualizada com seus limites.',
   '¿Empezar una nueva búsqueda?':'Começar uma nova busca?',

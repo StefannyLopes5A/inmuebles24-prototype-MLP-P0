@@ -153,22 +153,23 @@ const MENU = [
 ];
 
 /** The account entries as a plain list, for the phone drawer. Sign-out lives apart, at the end of the drawer. */
-export function AccountList({onSelect}) {
+export function AccountList({onSelect, onDone, name = ''}) {
   const say = useSay();
-  const items = MENU.slice(0, 2).flat();
-  return <ul className="account-list" aria-label={say('Cuenta', 'Conta')}>
-    {items.map(item => <li key={item.id}><button type="button" className="account-list-item" onClick={() => onSelect(item.id)}>
-      <Icon name={item.icon} size={20}/>{say(item.es, item.br)}
-    </button></li>)}
-  </ul>;
+  return <div className="account-list">
+    <div className="account-list-head"><img src={AVATAR_SRC} alt=""/><span><b>{name || say('Mi cuenta', 'Minha conta')}</b>{name && <small>{say('Mi cuenta', 'Minha conta')}</small>}</span></div>
+    {MENU.slice(0, -1).map((group, groupIndex) => <React.Fragment key={groupIndex}>
+      {groupIndex > 0 && <div className="account-menu-divider" role="separator"/>}
+      {group.map(item => <button key={item.id} type="button" className="account-list-item" onClick={() => {onDone?.(); onSelect(item.id);}}>
+        <Icon name={item.icon} size={20}/>{say(item.es, item.br)}
+      </button>)}
+    </React.Fragment>)}
+  </div>;
 }
 
-export function AccountLogout({onSelect}) {
+export function AccountLogout({onSelect, onDone}) {
   const say = useSay();
-  const item = MENU[2][0];
-  return <button type="button" className="account-list-item account-logout" onClick={() => onSelect(item.id)}>
-    <Icon name={item.icon} size={20}/>{say(item.es, item.br)}
-  </button>;
+  const item = MENU[MENU.length - 1][0];
+  return <div className="account-logout"><button type="button" className="account-list-item" onClick={() => {onDone?.(); onSelect(item.id);}}><Icon name={item.icon} size={20}/>{say(item.es, item.br)}</button></div>;
 }
 
 export function AccountMenu({onSelect}) {

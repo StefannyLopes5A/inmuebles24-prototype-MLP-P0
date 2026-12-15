@@ -59,3 +59,60 @@
 .msg-reaction.is-dislike[aria-checked="true"] svg{fill:currentColor}
 .msg-reaction:focus-visible{outline:2px solid #b43c00;outline-offset:3px}
 @media(hover:hover) and (pointer:fine){.msg-reaction:hover{background:#f7f7f7}}
+
+/* Property the follow-up dialog is about */
+.msg-property{display:flex;flex-direction:column;gap:16px;padding-bottom:20px;border-bottom:1px solid #ececec}
+.msg-property-main{display:flex;align-items:center;gap:16px}
+.msg-property-photo{flex:none;display:block;width:96px;height:72px;padding:0;border:0;border-radius:8px;overflow:hidden;background:#ebe8e1}
+button.msg-property-photo{cursor:pointer}
+button.msg-property-photo:focus-visible{outline:2px solid #b43c00;outline-offset:3px}
+.msg-property-photo{object-fit:cover}
+button.msg-property-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.msg-property-main>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.msg-property strong{font-size:18px;line-height:1.3;font-weight:600}
+.msg-property strong small{font-size:13px;font-weight:400;color:#666}
+.msg-property-main span{font-size:14px;line-height:1.4;color:#555}
+.msg-property-broker{display:flex;align-items:center;gap:16px}
+.msg-property .msg-property-broker .msg-agency{width:96px;height:72px;border-radius:8px}
+.msg-property-broker .msg-agency img{padding:8px;box-sizing:border-box}
+.msg-property-broker>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.msg-property-broker strong{font-size:15px;line-height:1.3}
+.msg-property-broker span:not(.msg-agency){font-size:13px;line-height:1.4;color:#555}
+.msg-property-sent{display:flex;align-items:center;gap:6px;margin:0;font-size:13px;line-height:1.4;font-weight:600;color:#0a7a3a}
+
+/* Notifications page: full-width rows with hairline dividers, a small thumbnail and the unread dot beside the date */
+.notif-filters{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0 8px;padding:4px}
+.notif-filter{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border:0;border-radius:999px;background:#fff;box-shadow:0 0 0 1px #0000000a,0 2px 8px #0000000f;color:#222;font-family:inherit;font-size:14px;font-weight:600;line-height:1.3;white-space:nowrap;cursor:pointer;transition:box-shadow 140ms ease}
+.notif-filter-n{font-weight:600;color:#666;font-variant-numeric:tabular-nums}
+.notif-filter[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #111,0 2px 8px #0000000f}
+.notif-filter:focus-visible{outline:2px solid #b43c00;outline-offset:2px}
+@media(hover:hover) and (pointer:fine){.notif-filter[aria-pressed="false"]:hover{box-shadow:0 0 0 1px #00000014,0 4px 12px #00000017}}
+.notif-empty{margin:24px 0;color:#666;font-size:15px;line-height:20px}
+.notif-rows{display:flex;flex-direction:column;gap:0;width:100%;margin:0;padding:0;list-style:none}
+.notif-rows>li+li{border-top:1px solid #ececec}
+.notifications-page .notif-card{position:relative;display:flex;align-items:center;gap:20px;width:100%;padding:16px 8px;border:0;border-radius:12px;background:none;color:#222;font-weight:400;text-align:left;transition:background-color .16s ease}
+@media(hover:hover) and (pointer:fine){.notifications-page .notif-card:hover{background:#f6f6f6}}
+.notifications-page .notif-card:focus-visible{outline:2px solid #b43c00;outline-offset:-2px}
+.notif-row-photo{flex:none;width:96px;height:72px;border-radius:8px;object-fit:cover;background:#ebe8e1}
+.notif-row-body{display:flex;flex-direction:column;gap:4px;min-width:0}
+.notif-card-dot{display:inline-block;flex:none;width:8px;height:8px;margin-right:8px;border-radius:50%;background:#f50;vertical-align:middle}
+.notifications-page .notif-date{display:flex;align-items:center;font-size:13px;line-height:1.4;font-weight:400;color:#666}
+.notifications-page .notif-text{font-size:16px;line-height:1.4;font-weight:400;text-wrap:pretty}
+.notifications-page .notif-card:has(.notif-card-dot) .notif-text{font-weight:600}
+@media(max-width:700px){
+  .notifications-page .notif-card{gap:14px;padding:12px 0}
+  .notif-row-photo{width:80px;height:60px}
+  .notifications-page .notif-text{font-size:15px}
+}
+
+/* Follow-up dialog: a global button color washed these out; selected options keep black text and icon. */
+.msg-panel .msg-answer,.msg-panel .msg-reaction{color:#222}
+.msg-panel .msg-answer[aria-pressed="true"],.msg-panel .msg-reaction[aria-checked="true"]{color:#000}
+.msg-panel .msg-reaction.is-love[aria-checked="true"] svg{color:#000}
+.msg-panel .msg-reactions{gap:10px}
+.msg-panel .msg-reaction{gap:8px;min-height:48px;padding:0 22px}
+.msg-panel .msg-reaction.is-love[aria-checked="true"] svg{fill:none;stroke-width:2.4}
+
+/* Bold in the follow-up dialog and the notifications page is always 600, never heavier. */
+.msg-panel :is(h2,strong,.msg-answer,.msg-reaction,.msg-property-sent),.notifications-page h1{font-weight:600}
+.msg-panel .msg-property strong small{font-weight:400}

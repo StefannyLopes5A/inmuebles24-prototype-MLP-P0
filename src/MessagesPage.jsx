@@ -8,7 +8,7 @@ import {advertiserFor} from './listingAdvertiser.js';
 import {listingPrice, propertyPhoto} from './data';
 
 const pad = value => String(value).padStart(2, '0');
-const shortDate = iso => { const date = new Date(iso); return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${String(date.getFullYear()).slice(2)}`; };
+export const shortDate = iso => { const date = new Date(iso); return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${String(date.getFullYear()).slice(2)}`; };
 
 function Answer({name, label, value, onChange, say}) {
   return <div className="msg-question" role="group" aria-label={label}>
@@ -54,13 +54,65 @@ function PropertyReaction({label, value, onChange, say}) {
   </div>;
 }
 
+/** Answers to the contact follow-up. Changing an answer clears the questions that depended on it. */
+export function useFeedbackState(initial) {
+  const [feedback, setState] = useState({replied:null, visited:null, stars:0, reaction:null, ...initial});
+  const change = patch => setState(current => {
+    const next = {...current, ...patch};
+    if ('replied' in patch && patch.replied !== true) { next.visited = null; next.stars = 0; next.reaction = null; }
+    if ('visited' in patch && patch.visited !== true) next.reaction = null;
+    return next;
+  });
+  return [feedback, change];
+}
+
+/** The follow-up dialog, with the property it is about (photo, price, place) above the questions. */
+export function ContactFeedbackModal({home, titleId, feedback, onChange, onClose, onOpen, sentLabel, money, say}) {
+  const {replied, visited, stars, reaction} = feedback;
+  const advertiser = advertiserFor(home);
+  const reply = advertiser.domi ? say('Responde en minutos', 'Responde em minutos') : say(`Responde en ~${advertiser.replyHours} h`, `Responde em ~${advertiser.replyHours} h`);
+  return <ModalShell labelledBy={titleId} panelClassName="msg-panel" onClose={onClose}>{close => <>
+    <header className="folder-panel-header">
+      <span aria-hidden="true"/>
+      <h2 id={titleId}>{say('¿Cómo te fue con esta inmobiliaria?', 'Como foi com esta imobiliária?')}</h2>
+      <button type="button" className="folder-icon-button" onClick={close} aria-label={say('Cerrar', 'Fechar')}><Icon name="close" size={16}/></button>
+    </header>
+    <div className="folder-panel-body msg-modal-body">
+      <div className="msg-property">
+        <div className="msg-property-main">
+          {onOpen
+            ? <button type="button" className="msg-property-photo" onClick={event => {const target = event.currentTarget; close(); setTimeout(() => onOpen(home, {currentTarget: target}), 0);}} aria-label={say('Ver el inmueble completo: ', 'Ver o imóvel completo: ') + home.street}>
+              <img src={propertyPhoto(home)} alt="" width="96" height="72"/>
+            </button>
+            : <img className="msg-property-photo" src={propertyPhoto(home)} alt="" width="96" height="72"/>}
+          <div>
+            <strong>{money(listingPrice(home))}{home.mode === 'rent' ? <small> /{say('mes', 'mês')}</small> : null}</strong>
+            <span>{home.street} · {home.area}</span>
+          </div>
+        </div>
+        <div className="msg-property-broker">
+          <span className="msg-agency" aria-hidden="true">{advertiser.logo ? <img src={advertiser.logo} alt=""/> : advertiser.initials}</span>
+          <div>
+            <strong>{advertiser.name}</strong>
+            <span>{reply}</span>
+          </div>
+        </div>
+        {sentLabel && <p className="msg-property-sent"><Icon name="check" size={12}/>{sentLabel}</p>}
+      </div>
+      <Answer label={say('¿La inmobiliaria te contactó?', 'A imobiliária entrou em contato?')} value={replied} say={say} onChange={value => onChange({replied:value})}/>
+      {replied === true && <StarRating label={say('¿Cómo calificas la atención de la inmobiliaria?', 'Como você avalia o atendimento da imobiliária?')} value={stars} onChange={value => onChange({stars:value})} say={say}/>}
+      {replied === true && <Answer label={say('¿Ya visitaste el inmueble?', 'Você já visitou o imóvel?')} value={visited} say={say} onChange={value => onChange({visited:value})}/>}
+      {replied === true && visited === true && <PropertyReaction label={say('¿Qué te pareció el inmueble?', 'O que você achou do imóvel?')} value={reaction} onChange={value => onChange({reaction:value})} say={say}/>}
+    </div>
+  </>}</ModalShell>;
+}
+
+
 function MessageCard({receipt, home, saved, onLike, onOpen, language, money, say}) {
   const titleId = useId();
   const [open, setOpen] = useState(false);
-  const [replied, setReplied] = useState(null);
-  const [visited, setVisited] = useState(null);
-  const [stars, setStars] = useState(0);
-  const [reaction, setReaction] = useState(null);
+  const [feedback, setFeedback] = useFeedbackState();
+  const {replied, visited} = feedback;
   const advertiser = advertiserFor(home);
   const visit = receipt.intent === 'visit';
   // Confirming the agency answered turns the request into a done contact; confirming the visit turns it into a done visit.
@@ -94,19 +146,7 @@ function MessageCard({receipt, home, saved, onLike, onOpen, language, money, say
         <span>{pill}</span>
       </button>
     </div>
-    {open && <ModalShell labelledBy={titleId} panelClassName="msg-panel" onClose={() => setOpen(false)}>{close => <>
-      <header className="folder-panel-header">
-        <span aria-hidden="true"/>
-        <h2 id={titleId}>{say('¿Cómo te fue con esta inmobiliaria?', 'Como foi com esta imobiliária?')}</h2>
-        <button type="button" className="folder-icon-button" onClick={close} aria-label={say('Cerrar', 'Fechar')}><Icon name="close" size={16}/></button>
-      </header>
-      <div className="folder-panel-body msg-modal-body">
-        <Answer label={say('¿La inmobiliaria te contactó?', 'A imobiliária entrou em contato?')} value={replied} say={say} onChange={value => { setReplied(value); if (value !== true) { setVisited(null); setStars(0); setReaction(null); } }}/>
-        {replied === true && <StarRating label={say('¿Cómo calificas la atención de la inmobiliaria?', 'Como você avalia o atendimento da imobiliária?')} value={stars} onChange={setStars} say={say}/>}
-        {replied === true && <Answer label={say('¿Ya visitaste el inmueble?', 'Você já visitou o imóvel?')} value={visited} say={say} onChange={value => { setVisited(value); if (value !== true) setReaction(null); }}/>}
-        {replied === true && visited === true && <PropertyReaction label={say('¿Qué te pareció el inmueble?', 'O que você achou do imóvel?')} value={reaction} onChange={setReaction} say={say}/>}
-      </div>
-    </>}</ModalShell>}
+    {open && <ContactFeedbackModal home={home} titleId={titleId} feedback={feedback} onChange={setFeedback} onClose={() => setOpen(false)} onOpen={onOpen} sentLabel={say(`Contacto enviado el ${shortDate(receipt.createdAt)}`, `Contato enviado em ${shortDate(receipt.createdAt)}`)} money={money} say={say}/>}
   </article>;
 }
 

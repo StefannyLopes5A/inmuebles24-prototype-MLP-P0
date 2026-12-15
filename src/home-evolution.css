@@ -637,3 +637,26 @@ html body .home-evolution .home-city-guide .discovery-item:not(.has-visit) .disc
   html body .home-evolution[data-home-session] .idea-section h2{margin-bottom:24px;font-size:20px;font-weight:600;line-height:28px;color:#111}
   html body .home-evolution .idea-section .idea-rail,html body .home-evolution .idea-section[data-idea-variant] .idea-rail{gap:24px}
 }
+
+/* Desktop: o botão do guia de cidades é terciário (link de texto, sem borda nem fundo); no celular vira secundário. */
+@media(min-width:700px){
+  .home-city-guide .home-blog-more.btn-secondary{min-height:56px;padding:14px 0;border:0;border-radius:0;background:transparent;box-shadow:none;font-size:15px;line-height:1.6;letter-spacing:normal}
+}
+
+/* Desktop: imobiliárias sem animação, só os 9 itens fixos (sem cópias), distribuídos na largura do conteúdo. */
+@media(min-width:701px){
+  .home-brokers-carousel{--gap:16px;--card:calc((100cqi - 8 * var(--gap)) / 9);overflow:visible;padding-inline:var(--home-page-gutter)}
+  .home-brokers-track,.home-brokers-carousel:hover .home-brokers-track{width:100%;justify-content:space-between;animation:none;transform:none;will-change:auto;overflow:visible;padding-inline:0}
+  .home-broker{margin-right:0}
+  .home-broker[data-clone]{display:none}
+}
+
+/* Telas abaixo de 1500 px: as cidades viram carrossel de uma linha (sem quebrar em 2 linhas); o card mantém a proporção pequena. */
+@media(min-width:701px) and (max-width:1499px){
+  .home-popular-cities .home-city-links{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--home-page-gutter);overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .home-popular-cities .home-city-links::-webkit-scrollbar{display:none}
+  .home-popular-cities .home-city-links>li{flex:0 0 168px;scroll-snap-align:start}
+  .home-popular-cities .home-city-links::after{content:'';flex:0 0 calc(var(--home-page-gutter) - 16px)}
+  .home-popular-cities .home-city-copy strong{font-size:15px}
+  .home-popular-cities .home-city-copy span{font-size:13px}
+}

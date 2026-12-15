@@ -12,6 +12,7 @@ import {NeighborhoodRail} from './NeighborhoodRail.jsx';
 import {HomePopularCities} from './HomePopularCities.jsx';
 import {HomeBlog} from './HomeBlog.jsx';
 import {HomeSupport} from './HomeSupport.jsx';
+import {Notifications} from './Notifications.jsx';
 import {HomeCityGuide} from './HomeCityGuide.jsx';
 import {HomeBrokers} from './HomeBrokers.jsx';
 import {HomeInternalLinks} from './HomeInternalLinks.jsx';
@@ -28,6 +29,7 @@ import {useHoverIntent} from './listingPreload';
 import {listingCardTags} from './listingCardTags';
 import {HighlightPill, HighlightTip, ListingAgencyLogo, ListingTagList} from './ListingCardChrome';
 import {highlightCopy, listingAge, listingHighlights, listingSeo} from './listingHighlights.js';
+import {useIsNewArrival} from './newArrivals.js';
 import {allowsVisitScheduling, propertyTypeLabel} from './listingServices.js';
 import {isReturningVisitor} from './seekerVisit.js';
 import {markViewed, wasViewed} from './viewedListings.js';
@@ -44,7 +46,7 @@ function resultsHeaderGate(){
   return secondTop+(row?row.offsetHeight:0);
 }
 
-export function HomeHeader({onHome,onAction,onLogin,onAccount,signedIn=false,name='',inert=false,results=false}) {
+export function HomeHeader({onHome,onAction,onLogin,onAccount,onNotification,feedbackHome,feedbackSentAt,onOpenListing,signedIn=false,name='',inert=false,results=false}) {
   const [currencyInfo,setCurrencyInfo]=useState(false);
   const [openMenu,setOpenMenu]=useState(null);
   const [mobileOpen,setMobileOpen]=useState(false);
@@ -190,7 +192,7 @@ export function HomeHeader({onHome,onAction,onLogin,onAccount,signedIn=false,nam
           {signedIn && <div className="header-currency" ref={currencyControl}><button type="button" aria-expanded={currencyInfo} aria-label={`${t('Moneda de visualización')}: ${currency}`} onClick={()=>setCurrencyInfo(!currencyInfo)}>${currency}<img src="/assets/figma-results/currency-chevron.svg" alt=""/></button>{currencyInfo&&<div className="currency-info"><strong>{t('Moneda de visualización')}</strong><div className="currency-options" role="group" aria-label={t('Moneda de visualización')}>{['MXN','USD'].map(code=><button key={code} type="button" aria-pressed={currency===code} onClick={()=>{setCurrency(code);setCurrencyInfo(false)}}>${code}</button>)}</div>{currency==='USD'&&<p>{t('Conversión ilustrativa: 1 USD = 20 MXN. Confirma el precio en el anuncio original.')}</p>}</div>}</div>}
           {!signedIn && <a className="figma-publish" href="#publicar" onClick={event=>{event.preventDefault();onAction?.('publish');}}>{t('Anunciar')}</a>}
           {signedIn
-            ? <AccountMenu onSelect={action=>onAccount?.(action)}/>
+            ? <><Notifications onResults={onNotification} feedbackHome={feedbackHome} feedbackSentAt={feedbackSentAt} onOpenListing={onOpenListing}/><AccountMenu onSelect={action=>onAccount?.(action)}/></>
             : <a className="figma-login" href="#entrar" onClick={event=>{event.preventDefault();onLogin?.();}}>{t('Entrar')}</a>}
           <button type="button" className="header-burger" aria-expanded={mobileOpen} aria-controls={`${panelId}-mobile`} aria-label={t('Menú')} onClick={()=>setMobileOpen(!mobileOpen)}><span aria-hidden="true"/></button>
         </div>
@@ -277,7 +279,8 @@ export function HouseCard({home, saved, onLike, onOpen, contacted=false, search,
   const {t,language,money}=useLanguage();
   const videoRef=useRef(null);
   const [viewed,setViewed]=useState(()=>wasViewed(home.id));
-  const tags=useMemo(()=>listingCardTags(home,{search,pref,language,contacted,signal,viewed,visitFirst,returning:isReturningVisitor()}),[home,search,pref,language,contacted,signal,viewed,visitFirst]);
+  const fresh=useIsNewArrival(home.id);
+  const tags=useMemo(()=>listingCardTags(home,{search,pref,language,contacted,signal,viewed,visitFirst,fresh,returning:isReturningVisitor()}),[home,search,pref,language,contacted,signal,viewed,visitFirst,fresh]);
   const openListing=event=>{markViewed(home.id);setTimeout(()=>setViewed(true),900);onOpen(home,event);};
   const highlights=useMemo(()=>pills?highlightCopy(listingHighlights(home),{say:(br,es)=>language==='pt-BR'?br:es,money}):{},[home,language,money,pills]);
   const intent=useHoverIntent(home);

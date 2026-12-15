@@ -239,6 +239,7 @@ export function readJourney(locationLike = {}) {
   const page = params.get('view') === 'favorites' ? 'favorites'
     : params.get('view') === 'saved' ? 'saved'
     : params.get('view') === 'messages' ? 'messages'
+    : params.get('view') === 'notifications' ? 'notifications'
     : params.get('view') === 'history' ? 'history'
     : params.get('view') === 'hidden' ? 'hidden'
     : params.get('view') === 'listing' ? 'listing'
@@ -273,6 +274,7 @@ export function journeyUrl({page = 'home', search = DEFAULT_SEARCH, pref = 'none
   const current = normalizeSearch(search);
   const view = page === 'saved' ? 'saved'
     : page === 'messages' ? 'messages'
+    : page === 'notifications' ? 'notifications'
     : page === 'history' ? 'history'
     : page === 'hidden' ? 'hidden'
     : page === 'favorites' ? 'favorites'

@@ -32,7 +32,7 @@ function isPerfectMatch(home, search, pref, language) {
  * outranks the others, so each card with scheduling shows it plus its tier.
  * No tag describes the property: characteristics stay in the facts.
  */
-export function listingCardTags(home, {search, pref = 'none', language = 'es-MX', contacted = false, max = LISTING_TAG_LIMIT, signal = null, returning = false, viewed = false, visitFirst = false} = {}) {
+export function listingCardTags(home, {search, pref = 'none', language = 'es-MX', contacted = false, max = LISTING_TAG_LIMIT, signal = null, returning = false, viewed = false, visitFirst = false, fresh = false} = {}) {
   const say = (br, es) => (language === 'pt-BR' ? br : es);
   const limit = Math.max(0, contacted ? max - 1 : max);
   const placement = tierTag(home, say);
@@ -41,8 +41,9 @@ export function listingCardTags(home, {search, pref = 'none', language = 'es-MX'
   if (isPerfectMatch(home, search, pref, language)) candidates.push({id:'match', priority:95, label:say('Match perfeito', 'Match perfecto')});
   if (signal) candidates.push({id:'signal', priority:98, label:signal});
   if (viewed) candidates.push({id:'viewed', priority:92, label:say('Visualizado', 'Visualizado')});
+  if (fresh) candidates.push({id:'new', priority:99, label:say('Novo', 'Nuevo')});
   if (allowsVisitScheduling(home)) candidates.push({id:'visit', priority:1000, label:say('Agendar visita', 'Agenda visita')});
-  if (returning && marketFacts(home).days <= NEW_LISTING_DAYS) candidates.push({id:'new', priority:72, label:say('Novo', 'Nuevo')});
+  if (!fresh && returning && marketFacts(home).days <= NEW_LISTING_DAYS) candidates.push({id:'new', priority:72, label:say('Novo', 'Nuevo')});
 
   const others = candidates.sort((a, b) => b.priority - a.priority).slice(0, Math.max(0, limit - (placement ? 1 : 0)));
   return placement && limit > 0 ? [...others, placement] : others;

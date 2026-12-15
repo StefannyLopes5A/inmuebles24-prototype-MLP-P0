@@ -14,7 +14,7 @@
 .catalog-badge{display:block;padding:0;border:0;background:none;cursor:pointer;line-height:0}
 .catalog-badge img{display:block;width:auto;height:auto}
 .catalog-wordmark{margin:0;height:14.18cqw;overflow:hidden;color:#e64d00}
-.catalog-wordmark span{display:block;margin-top:-4.05cqw;margin-left:-0.66cqw;font-size:19.92cqw;font-weight:600;line-height:1.2;letter-spacing:.003em;white-space:nowrap}
+.catalog-wordmark span{display:block;margin-top:-3.3cqw;margin-left:-0.54cqw;font-size:16.3cqw;font-weight:600;line-height:1.2;letter-spacing:.003em;white-space:nowrap}
 .catalog-legal{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;margin:0;padding:24px 0 calc(24px + env(safe-area-inset-bottom,0px));background:transparent;flex-wrap:wrap}
 .catalog-group{margin:0;line-height:0}
 .catalog-group img{display:block;width:151px;height:40px}

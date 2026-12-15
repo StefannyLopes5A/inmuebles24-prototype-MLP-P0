@@ -17,7 +17,9 @@ function words(line, offset) {
 /** Short on purpose: the line is a beat of "thinking" before Bianca types the answer in word by word. */
 const THINK_MS = 900;
 
-function Answer({text, say}) {
+const AI_MARK = <img className="me-ai" src="/assets/mora-entry/ai-assistant-mark.svg" alt="" width="20" height="20"/>;
+
+function Answer({text, say, bare = false}) {
   const reduce = useReducedMotion();
   const [ready, setReady] = useState(!!reduce);
   useEffect(() => {
@@ -26,7 +28,7 @@ function Answer({text, say}) {
     return () => clearTimeout(timer);
   }, [reduce]);
   return <div className="me-answer" role="status" aria-live="polite">
-    <MoraSignature working={!ready}/>
+    {!bare && <MoraSignature working={!ready}/>}
     {ready ? <MoraWords text={text} animate={!reduce}/> : <MoraThinking text={say('Revisando o anúncio…', 'Revisando el anuncio…')}/>}
   </div>;
 }
@@ -51,11 +53,11 @@ export function MoraEntry({id, title, questions = [], qa = [], say, className = 
   if (variant === 'card') return <div className={`me me-card ${className}`.trim()}>
     <div className="me-main">
       <div className="me-top">
-        <h2 className="me-title" id={id} style={{'--me-n': title.split(/\s+/).filter(Boolean).length}}><span>{words(title, 0)}</span></h2>
+        <h2 className="me-title" id={id} style={{'--me-n': title.split(/\s+/).filter(Boolean).length}}>{AI_MARK}<span>{words(title, 0)}</span></h2>
         {stacked.length > 0 && <div className="me-stack">
           {stacked.map(item => <div key={item.id} className="me-qa">
             <p className="me-qa-q">{say(...item.question)}</p>
-            <Answer text={item.answer} say={say}/>
+            <Answer text={item.answer} say={say} bare/>
           </div>)}
         </div>}
         {chips.some(item => !stack.includes(item)) && <div className="me-chips" role="group" aria-labelledby={id}>
@@ -63,7 +65,7 @@ export function MoraEntry({id, title, questions = [], qa = [], say, className = 
         </div>}
       </div>
       <div className="me-foot">
-        <p className="me-more">{say('Quer saber mais? Fale com a Mora.', '¿Quieres saber más? Habla con Mora.')}</p>
+        <p className="me-more">{say('Quer saber mais? Fale com a Bianca.', '¿Quieres saber más? Habla con Bianca.')}</p>
         <div className="me-actions">
           <button type="button" className="me-button me-whatsapp" onClick={() => setChannel('whatsapp')}><img src="/assets/mora-entry/whatsapp.svg" alt="" width="20" height="20"/>WhatsApp</button>
         </div>

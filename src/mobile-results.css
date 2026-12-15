@@ -376,7 +376,7 @@
 @media(max-width:700px){
   html body .me-card .me-chips{flex-wrap:wrap;overflow:visible;scroll-snap-type:none;padding:0;margin:0}
   html body .me-card .me-chip{flex:0 1 auto;max-width:100%;white-space:normal;text-align:left}
-  html body .me-card .me-qa-q{font-weight:400}
+  html body .me-card .me-qa-q{font-weight:600}
 }
 
 /* Mobile: a resposta do anunciante vai para a linha de baixo, sem o separador */

@@ -11,9 +11,9 @@ const EXPLORE = [
 
 const COLUMNS = [
   {title: 'Soluciones para', links: ['Corredores', 'Inmobiliarias', 'Constructoras', 'Desarrolladoras', 'Nuestros socios', 'Compradores', 'Inquilinos']},
-  {title: 'Productos', links: ['Zonaprop · Argentina', 'QuintoAndar · Brasil', 'CasaMineira · Brasil', 'Wimoveis · Brasil', 'Urbania · Peru', 'Adondevivir · Peru', 'Plusvalia · Ecuador', 'Compreoalquile · Panamá']},
-  {title: 'Institucional', links: ['Blog', 'Centro de ayuda', 'Materiales gratuitos', 'Guía para comprar un inmueble', 'Guía para rentar un inmueble', 'Valuador', 'Índice de renta', 'Mapa del sitio']},
-  {title: 'Anuncia tu inmueble', links: ['Anunciar para vender', 'Anunciar para rentar', 'Cómo anunciar', 'Planes de anuncios', 'Mis anuncios']},
+  {title: 'Anuncia tu inmueble', links: ['Anunciar para vender', 'Anunciar para alquilar', 'Cómo anunciar', 'Planes de anuncios', 'Mis anuncios']},
+  {title: 'Institucional', links: ['Blog', 'Centro de ayuda', 'Materiales gratuitos', 'Guía para comprar un inmueble', 'Guía para alquilar un inmueble', 'Valuador', 'Índice de alquiler', 'Mapa del sitio']},
+  {title: 'Productos', links: ['Zonaprop · Argentina', 'QuintoAndar · Brasil', 'CasaMineira · Brasil', 'Wimoveis · Brasil', 'Urbania · Peru', 'Adondevivir · Peru', 'Plusvalía · Ecuador', 'Compreoalquile · Panamá']},
 ];
 
 const SOCIAL = [
@@ -56,12 +56,12 @@ export function CatalogFooter() {
         </div>
       </div>
     </div>
-    <p className="catalog-wordmark" aria-hidden="true"><span>imovelweb</span></p>
+    <p className="catalog-wordmark" aria-hidden="true"><span>inmuebles24</span></p>
     <div className="catalog-legal">
       <p className="catalog-group"><img src="/assets/footer/grupo-quintoandar.svg" alt="Grupo QuintoAndar" width="151" height="40"/></p>
       <div className="catalog-legal-end">
         <p className="catalog-legal-links">
-          <span>© Copyright 2026 imovelweb.com.br</span>
+          <span>© Copyright 2026 inmuebles24.com</span>
           <button type="button">{t('Términos y condiciones generales de contratación')}</button>
           <button type="button">{t('Aviso de privacidad')}</button>
         </p>

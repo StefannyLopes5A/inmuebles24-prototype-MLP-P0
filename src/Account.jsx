@@ -57,6 +57,10 @@ export function LoginNudge({titleId, homes, onLogin, onDismiss}) {
   </div>;
 }
 
+/* Font Awesome "google" brand glyph (Font Awesome Free, CC BY 4.0), one colour so it follows the button's text. */
+const GoogleGlyph = () => <svg width="20" height="20" viewBox="0 0 488 512" fill="currentColor" aria-hidden="true"><path d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 123 24.5 166.3 64.9l-67.5 64.9C258.5 52.6 94.3 116.6 94.3 256c0 86.5 69.1 156.6 153.7 156.6 98.2 0 135-70.4 140.8-106.9H248v-85.3h236.1c2.3 12.7 3.9 24.9 3.9 41.4z"/></svg>;
+const PhoneGlyph = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>;
+const MexicoFlag = () => <svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="2" fill="#fff"/><rect width="9.4" height="20" rx="2" fill="#006847"/><rect x="18.6" width="9.4" height="20" rx="2" fill="#ce1126"/><rect x="9" width="1" height="20" fill="#fff"/><circle cx="14" cy="10" r="2.2" fill="#8c6a2a" opacity=".8"/></svg>;
 const GoogleMark = () => <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
   <path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.57-5.17 3.57-8.81Z"/>
   <path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.92l-3.88-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.28v3.1A12 12 0 0 0 12 24Z"/>
@@ -109,27 +113,57 @@ export function LoginDialog({onSignIn, onClose, reason = null}) {
     favorite: say('Para guardar este inmueble en favoritos, inicia sesión o crea tu cuenta', 'Para salvar este imóvel nos favoritos, entre ou crie sua conta'),
     search: say('Para guardar esta búsqueda, inicia sesión o crea tu cuenta', 'Para salvar esta busca, entre ou crie sua conta'),
     personalize: say('Para personalizar tu experiencia, inicia sesión o crea tu cuenta', 'Para personalizar sua experiência, entre ou crie sua conta'),
+    favorites: say('Para guardar y compartir tus favoritos, inicia sesión o crea tu cuenta', 'Para salvar e compartilhar seus favoritos, entre ou crie sua conta'),
+    searches: say('Para guardar tus búsquedas, inicia sesión o crea tu cuenta', 'Para salvar suas buscas, entre ou crie sua conta'),
+    recommend: say('Para recibir recomendaciones, inicia sesión o crea tu cuenta', 'Para receber recomendações, entre ou crie sua conta'),
+    share: say('Para compartir tu lista, inicia sesión o crea tu cuenta', 'Para compartilhar sua lista, entre ou crie sua conta'),
   }[reason] || say('Inicia sesión o regístrate', 'Entrar ou cadastrar-se');
   const titleId = useId();
   const present = useIsPresent();
   const signIn = () => {if (present) onSignIn();};
 
-  return <ModalShell labelledBy={titleId} panelClassName="account-panel" onClose={onClose}>{close =>
-    <form className="account-login" onSubmit={event => {event.preventDefault(); signIn();}}>
+  const [step, setStep] = useState('options');
+  const [phone, setPhone] = useState('');
+  const [code, setCode] = useState('');
+  const phoneId = useId();
+
+  return <ModalShell labelledBy={titleId} panelClassName="account-panel" rise onClose={onClose}>{close =>
+    <form className="account-login" key={step} onSubmit={event => {
+      event.preventDefault();
+      if (step === 'phone' && phone.length === 10) setStep('code');
+      else if (step === 'code' && code.length === 4) signIn();
+    }}>
       <button type="button" className="folder-icon-button account-close" onClick={close} aria-label={say('Cerrar', 'Fechar')}><Icon name="close" size={16}/></button>
+      {step !== 'options' && <button type="button" className="folder-icon-button account-back" onClick={() => setStep(step === 'code' ? 'phone' : 'options')} aria-label={say('Volver', 'Voltar')}><Icon name="back" size={18}/></button>}
       <BrandMark className="account-logo"/>
-      <h2 id={titleId}>{heading}</h2>
-      <label className="account-field">
-        <span className="sr-only">{say('Teléfono o correo electrónico', 'Telefone ou e-mail')}</span>
-        <input type="text" inputMode="email" autoComplete="off" spellCheck={false} placeholder={say('Teléfono o correo electrónico', 'Telefone ou e-mail')} autoFocus data-autofocus/>
-      </label>
-      <button type="submit" className="account-continue">{say('Continuar', 'Continuar')}</button>
-      <div className="account-divider" role="separator"><span>{say('o', 'ou')}</span></div>
-      <div className="account-providers">
-        <button type="button" className="account-provider" onClick={signIn} aria-label={say('Continuar con Google', 'Continuar com Google')}><GoogleMark/></button>
-        <button type="button" className="account-provider" onClick={signIn} aria-label={say('Continuar con Apple', 'Continuar com Apple')}><AppleMark/></button>
-      </div>
-      <p className="account-note">{say('Inicio de sesión simulado: no se envía ningún dato.', 'Login simulado: nenhum dado é enviado.')}</p>
+      {step === 'options' && <>
+        <h2 id={titleId}>{heading}</h2>
+        <div className="account-options">
+          <button type="button" className="account-option is-primary" onClick={signIn} autoFocus data-autofocus><GoogleGlyph/>{say('Continuar con Google', 'Continuar com o Google')}</button>
+          <button type="button" className="account-option" onClick={signIn}><AppleMark/>{say('Continuar con Apple', 'Continuar com a Apple')}</button>
+          <button type="button" className="account-option" onClick={() => setStep('phone')}><PhoneGlyph/>{say('Entrar con teléfono', 'Entrar com telefone')}</button>
+        </div>
+      </>}
+      {step === 'phone' && <>
+        <h2 id={titleId}>{say('Ingresa tu número', 'Informe seu número')}</h2>
+        <p className="account-lead">{say('Para proteger tu cuenta, te enviaremos un código de confirmación por SMS.', 'Para sua conta ficar mais segura, vamos enviar um código de confirmação por SMS.')} <b>{say('Solo lo necesitas una vez.', 'Você só precisa fazer isso uma vez.')}</b></p>
+        <div className="account-phone">
+          <span className="account-country"><MexicoFlag/><span className="sr-only">{say('México', 'México')}</span></span>
+          <span className="account-dial" aria-hidden="true">+52</span>
+          <input id={phoneId} type="tel" inputMode="numeric" autoComplete="off" value={phone} placeholder="55 1234 5678" aria-label={say('Número de teléfono (México, +52)', 'Número de telefone (México, +52)')} autoFocus data-autofocus
+            onChange={event => setPhone(event.target.value.replace(/\D/g, '').slice(0, 10))}/>
+        </div>
+        <button type="submit" className="account-continue" disabled={phone.length !== 10}>{say('Enviar código', 'Enviar código')}</button>
+      </>}
+      {step === 'code' && <>
+        <h2 id={titleId}>{say('Escribe el código', 'Digite o código')}</h2>
+        <p className="account-lead">{say('Enviamos un código de 4 dígitos por SMS a +52 ', 'Enviamos um código de 4 dígitos por SMS para +52 ')}{phone}.</p>
+        <label className="account-field account-code"><span className="sr-only">{say('Código de 4 dígitos', 'Código de 4 dígitos')}</span>
+          <input inputMode="numeric" autoComplete="one-time-code" maxLength={4} value={code} placeholder="0000" autoFocus data-autofocus onChange={event => setCode(event.target.value.replace(/\D/g, '').slice(0, 4))}/>
+        </label>
+        <button type="submit" className="account-continue" disabled={code.length !== 4}>{say('Entrar', 'Entrar')}</button>
+      </>}
+      <p className="account-note">{say('Inicio de sesión simulado: no se envía ningún dato ni código.', 'Login simulado: nenhum dado ou código é enviado.')}</p>
     </form>}
   </ModalShell>;
 }
@@ -218,7 +252,7 @@ export function AccountMenu({onSelect}) {
         {MENU.map((group, groupIndex) => <React.Fragment key={groupIndex}>
           {groupIndex > 0 && <div className="account-menu-divider" role="separator"/>}
           {group.map(item => <button key={item.id} type="button" role="menuitem" tabIndex={-1} className="account-menu-item"
-            onClick={() => {dismiss(!['favorites', 'saved', 'messages', 'history', 'hidden'].includes(item.id)); onSelect(item.id);}}>
+            onClick={() => {dismiss(!['favorites', 'saved', 'messages', 'notifications', 'history', 'hidden'].includes(item.id)); onSelect(item.id);}}>
             <Icon name={item.icon} size={20}/>{say(item.es, item.br)}
           </button>)}
         </React.Fragment>)}

@@ -65,3 +65,88 @@
 @media(prefers-reduced-motion:reduce){
   .account-avatar,.account-continue,.account-provider{transition:none}
 }
+
+/* Notification center (simulated), signed-in header */
+.notif-root{position:relative;flex:none}
+.home-header .notif-root .notif-button{position:relative;color:#000;display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid #00000014;border-radius:50%;background:#fff;transition:background-color .16s ease,transform .16s ease}
+.notif-button:hover{background:#f6f6f6}
+.notif-button:active{transform:scale(.96)}
+.notif-button:focus-visible{outline:2px solid #222;outline-offset:3px}
+.notif-dot{position:absolute;top:12px;right:13px;width:8px;height:8px;border-radius:50%;background:#f50;box-shadow:0 0 0 2px #fff}
+.notif-panel{position:absolute;top:calc(100% + 8px);right:0;z-index:60;width:min(420px,calc(100vw - 32px));max-height:min(560px,calc(100dvh - 96px));overflow-y:auto;overscroll-behavior:contain;padding:20px 12px 12px;border-radius:16px;background:#fff;color:#222;box-shadow:0 6px 24px #0000002e;transform-origin:top right;font-family:var(--flow-font,var(--app-font))}
+.notif-head{display:flex;align-items:center;gap:8px;margin:0 8px 16px;padding-bottom:0}
+.notif-panel .notif-title{margin:0;font-size:20px;line-height:1.3;font-weight:600}
+.notif-list{display:flex;flex-direction:column;margin:0;padding:0;list-style:none}
+.notif-panel .notif-item{position:relative;display:flex;gap:12px;align-items:flex-start;width:100%;padding:14px 28px 14px 8px;border:0;border-radius:12px;background:none;color:#222;font-weight:400;text-align:left;transition:background-color .16s ease}
+.notif-panel .notif-item:hover{background:#f6f6f6}
+.notif-panel .notif-item:focus-visible{outline:2px solid #222;outline-offset:-2px}
+.notif-photo{flex:none;width:80px;height:56px;border-radius:8px;object-fit:cover;background:#ebe8e1}
+.notif-body{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.notif-date{font-weight:400;font-size:13px;line-height:1.4;color:#666}
+.notif-text{font-weight:400;font-size:15px;line-height:1.4;text-wrap:pretty}
+.notif-unread{position:absolute;top:20px;right:10px;width:8px;height:8px;border-radius:50%;background:#f50}
+.notif-back{display:grid;place-items:center;flex:none;width:44px;height:44px;margin-left:-8px;padding:0;border:0;border-radius:50%;background:none;color:#000}
+.notif-back:focus-visible{outline:2px solid #222;outline-offset:-2px}
+@media(max-width:700px){
+  .home-header .notif-root .notif-button{width:44px;height:44px}
+  .notif-dot{top:11px;right:12px}
+  .notif-panel.is-page{position:fixed;inset:0;z-index:2147483000;width:auto;max-height:none;border-radius:0;box-shadow:none;padding:0 var(--home-page-gutter,16px) 24px;transform-origin:center}
+  .notif-panel.is-page .notif-head{position:sticky;top:0;z-index:1;margin:0 0 8px;padding:12px 0;min-height:64px;background:#fff}
+  .notif-panel.is-page .notif-item{padding-inline:0 20px}
+  .notif-panel.is-page .notif-unread{right:0}
+  .notif-panel.is-page .notif-photo{width:96px;height:68px}
+}
+
+/* Login: bold text is 600, never heavier. The field inherited 650 from the global label rule. */
+.account-login :is(h2,strong,b,button,label,.account-field input){font-weight:600}
+.account-field input::placeholder{font-weight:600}
+
+/* Abertura do login: o fundo desfoca, um o logo salta e os itens entram em sequência; um brilho passa uma vez pelo botão. */
+.folder-dialog:has(.account-login) .folder-dialog-backdrop{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.account-login{isolation:isolate}
+.account-login>:not(.account-close,.account-back){animation:account-rise 520ms cubic-bezier(.22,1,.36,1) both}
+.account-login>:nth-child(3){animation-delay:200ms}.account-login>:nth-child(4){animation-delay:260ms}.account-login>:nth-child(5){animation-delay:320ms}.account-login>:nth-child(6){animation-delay:380ms}.account-login>:nth-child(7){animation-delay:440ms}
+.account-login .account-continue{position:relative;overflow:hidden}
+@keyframes account-rise{from{opacity:0;transform:translateY(14px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@keyframes account-sheen{from{translate:-120% 0}to{translate:120% 0}}
+@media(prefers-reduced-motion:reduce){
+  .account-login .account-logo,.account-login>*,.account-login .account-continue::after{animation:none!important}
+  .folder-dialog:has(.account-login) .folder-dialog-backdrop{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+
+/* Login: logo, personalized line and options aligned to the left; phone step with the prototype's country. */
+.account-login{align-items:stretch;text-align:left;padding:40px 40px 32px}
+.account-login .account-logo{align-self:flex-start;margin-top:0;height:34px}
+.account-login h2{margin:28px 0 28px;text-align:left}
+.account-lead{margin:-12px 0 24px;font-size:16px;line-height:1.5;color:#444}
+.account-lead b{display:block;color:var(--folder-ink)}
+.account-note{text-align:left}
+.account-options{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+.account-option{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:0 20px;border:0;border-radius:999px;background:#f0f0f1;color:var(--folder-ink);font:inherit;font-size:16px;font-weight:600;cursor:pointer;transition:background-color .16s ease}
+.account-option.is-primary{background:#f50;color:#fff}
+.account-option:focus-visible{outline:2px solid var(--folder-ink);outline-offset:2px}
+.account-back{position:absolute;top:16px;left:16px;z-index:4}
+.account-phone{display:flex;align-items:stretch;width:100%;border:1px solid var(--folder-field);border-radius:10px;background:#fff;overflow:hidden;transition:border-color .16s ease,box-shadow .16s ease}
+.account-phone:focus-within{border-color:#f50;box-shadow:0 0 0 3px #ff550033}
+.account-country{display:grid;place-items:center;flex:none;width:64px;background:#f0f0f1}
+.account-dial{display:flex;align-items:center;padding:0 4px 0 14px;font-size:16px;font-weight:600;color:var(--folder-ink)}
+.account-phone input{flex:1;min-width:0;height:56px;padding:0 14px 0 6px;border:0;background:transparent;font:inherit;font-size:16px;color:var(--folder-ink)}
+.account-phone input:focus{outline:none}
+.account-login .account-continue{min-height:56px;margin-top:24px;border-radius:999px}
+html body .folder-dialog .account-login .account-continue:disabled{background:#ffc4a8!important;color:#fff!important;opacity:1;cursor:default}
+.account-code{margin:0}
+@media(hover:hover) and (pointer:fine){.account-option:hover{background:#e6e6e8}.account-option.is-primary:hover{background:#e04c00}}
+@media(max-width:700px){.account-login{padding:32px 24px calc(28px + env(safe-area-inset-bottom,0px))}.account-login h2{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.account-option{transition:none}}
+
+/* Login actions (back, close): glass buttons, with room between them and the logo. */
+html .account-login :is(.account-close,.account-back){top:20px;border:1px solid var(--glass-edge,#0000000f);background:linear-gradient(135deg,#ffffffd9,#f1efec8c);-webkit-backdrop-filter:var(--glass-blur,saturate(180%) blur(16px));backdrop-filter:var(--glass-blur,saturate(180%) blur(16px));box-shadow:var(--glass-shadow,inset 0 1px 0 #ffffffcc,0 1px 2px #0000000d,0 6px 16px #00000012);transition:background-color .15s ease,transform .12s ease}
+html .account-login .account-close{right:20px}
+html .account-login .account-back{left:20px}
+html .account-login :is(.account-close,.account-back):active{transform:scale(.94)}
+html .account-login :is(.account-close,.account-back):focus-visible{outline:2px solid #b43c00;outline-offset:2px}
+@media(hover:hover) and (pointer:fine){html .account-login :is(.account-close,.account-back):hover{background:linear-gradient(135deg,#fff,#f6f4f1)}}
+html .account-login{padding-top:88px}
+@media(max-width:700px){html .account-login{padding-top:80px}}
+@media(prefers-reduced-motion:reduce){html .account-login :is(.account-close,.account-back){transition:none}html .account-login :is(.account-close,.account-back):active{transform:none}}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active){html .account-login :is(.account-close,.account-back){background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}

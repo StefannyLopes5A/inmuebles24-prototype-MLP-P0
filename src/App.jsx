@@ -4,6 +4,8 @@ import {PropertyDetail} from './PropertyDetail';
 import {FavoritesPage} from './FavoritesPage.jsx';
 import {SavedSearches} from './SavedSearches.jsx';
 import {MessagesPage} from './MessagesPage.jsx';
+import {NotificationsPage} from './NotificationsPage.jsx';
+import {setNewArrivals} from './newArrivals.js';
 import {HistoryPage} from './HistoryPage.jsx';
 import {HiddenPage} from './HiddenPage.jsx';
 import {AccountToast,LoginDialog} from './Account';
@@ -70,7 +72,7 @@ const [saved,setSaved]=useState(()=>normalizeSaved(stored().saved,KNOWN_HOMES));
  useEffect(()=>{if(propertyId)setRecent(current=>recordView(current,propertyId))},[propertyId]);
  useEffect(()=>{writeContactProfile(profile)},[profile]);
  useEffect(()=>{if(history.state?.scroll)requestAnimationFrame(()=>window.scrollTo(0,history.state.scroll))},[]);
- function updateSearch(next,label){const normalized=normalizeSearch(next);if(JSON.stringify(normalized)===JSON.stringify(search))return;const keys=Object.keys(normalized).filter(key=>JSON.stringify(normalized[key])!==JSON.stringify(search[key])).sort().join('|');const time=performance.now();const continuous=keys===lastSearchChange.current.keys&&time-lastSearchChange.current.time<600;const nextPage=page==='listing'||page==='favorites'||page==='saved'||page==='messages'||page==='history'?'results':page;navigate({...route,page:nextPage,propertyId:null,search:normalized},{replace:continuous});lastSearchChange.current={time,keys};if(label)announce(label)}
+ function updateSearch(next,label){const normalized=normalizeSearch(next);if(JSON.stringify(normalized)===JSON.stringify(search))return;const keys=Object.keys(normalized).filter(key=>JSON.stringify(normalized[key])!==JSON.stringify(search[key])).sort().join('|');const time=performance.now();const continuous=keys===lastSearchChange.current.keys&&time-lastSearchChange.current.time<600;const nextPage=page==='listing'||page==='favorites'||page==='saved'||page==='messages'||page==='notifications'||page==='history'?'results':page;navigate({...route,page:nextPage,propertyId:null,search:normalized},{replace:continuous});lastSearchChange.current={time,keys};if(label)announce(label)}
  function changePref(next){navigate({...route,pref:next});announce(say('Listo, reordené por lo que prefieres. Tus filtros siguen igual.','Pronto, reordenei pelo que você prefere. Seus filtros continuam iguais.'))}
  function begin(next){const normalized=normalizeSearch(next);if(account.signedIn)setSearchHistory(current=>recordSearchHistory(current,normalized));captureHomeTransition();navigate({page:'results',search:normalized,pref:'none',propertyId:null},{scroll:0})}
  function returnFromListing(){const id=routeRef.current.propertyId;if(history.state?.layer==='listing')morphFromListing(id,()=>history.back(),{viaHistory:true});else morphFromListing(id,()=>navigate({...route,page:'results',propertyId:null},{replace:true,scroll:0}));}
@@ -81,6 +83,8 @@ const [saved,setSaved]=useState(()=>normalizeSaved(stored().saved,KNOWN_HOMES));
  function returnFromFavorites(){if(history.state?.layer==='favorites')history.back();else navigate({...route,page:'results',propertyId:null},{replace:true,scroll:0});}
  function openMessages(){hideToasts();navigate({...routeRef.current,page:'messages',propertyId:null},{layer:'messages',scroll:0})}
  function returnFromMessages(){if(history.state?.layer==='messages')history.back();else navigate({...route,page:'results',propertyId:null},{replace:true,scroll:0});}
+ function openNotifications(){hideToasts();navigate({...routeRef.current,page:'notifications',propertyId:null},{layer:'notifications',scroll:0})}
+ function returnFromNotifications(){if(history.state?.layer==='notifications')history.back();else navigate({...route,page:'results',propertyId:null},{replace:true,scroll:0});}
  function openHidden(){hideToasts();navigate({...routeRef.current,page:'hidden',propertyId:null},{layer:'hidden',scroll:0})}
  function returnFromHidden(){if(history.state?.layer==='hidden')history.back();else navigate({...route,page:'results',propertyId:null},{replace:true,scroll:0});}
  function openHistory(){hideToasts();navigate({...routeRef.current,page:'history',propertyId:null},{layer:'history',scroll:0})}
@@ -173,10 +177,19 @@ const [saved,setSaved]=useState(()=>normalizeSaved(stored().saved,KNOWN_HOMES));
    }
  }
 
+ /** A simulated notification opens the results with its listings tagged "Nuevo". */
+ function openNotificationResults(kind,count=3){
+  const base=kind==='match'&&alerts[0]?.search?alerts[0].search:routeRef.current.search;
+  const next=normalizeSearch(base);
+  const ids=prototypeResults(next).filter(home=>!hiddenListings.includes(home.id)).slice(0,count).map(home=>home.id);
+  setNewArrivals(ids);hideToasts();
+  navigate({...routeRef.current,page:'results',search:next,propertyId:null},{scroll:0});
+ }
  function accountAction(action){
    if(action==='favorites'){openFavorites();return;}
    if(action==='saved'){openSavedSearches();return;}
    if(action==='messages'){openMessages();return;}
+   if(action==='notifications'){openNotifications();return;}
    if(action==='history'){openHistory();return;}
    if(action==='hidden'){openHidden();return;}
    if(action==='logout'){setAccount(current=>({...current,signedIn:false}));return;}
@@ -187,10 +200,10 @@ const [saved,setSaved]=useState(()=>normalizeSaved(stored().saved,KNOWN_HOMES));
  const visible=prototypeResults(search).filter(home=>!hiddenListings.includes(home.id)).sort((a,b)=>Number(exactIds.has(b.id))-Number(exactIds.has(a.id))||((pref==='extra'||pref==='separate')?Number(b.beds>=3)-Number(a.beds>=3):0)||(exactIds.has(a.id)?listingPrice(a)-listingPrice(b):0));
  const addReceipt=receipt=>setReceipts(current=>[receipt,...current.filter(r=>r.id!==receipt.id)]);
 
-const showResults=page!=='home'&&page!=='listing'&&page!=='favorites'&&page!=='saved'&&page!=='messages'&&page!=='history'&&page!=='hidden';
- return <div className="app-shell"><HomeHeader results={page!=='home'} signedIn={account.signedIn} name={account.name} onAction={headerAction} onLogin={openLogin} onAccount={accountAction} onHome={()=>navigate({...routeRef.current,page:'home',propertyId:null},{scroll:0})}/>
+const showResults=page!=='home'&&page!=='listing'&&page!=='favorites'&&page!=='saved'&&page!=='messages'&&page!=='notifications'&&page!=='history'&&page!=='hidden';
+ return <div className="app-shell"><HomeHeader results={page!=='home'} onNotification={openNotificationResults} feedbackHome={lookupHome(receipts[0]?.propertyId)} feedbackSentAt={receipts[0]?.createdAt} onOpenListing={open} signedIn={account.signedIn} name={account.name} onAction={headerAction} onLogin={openLogin} onAccount={accountAction} onHome={()=>navigate({...routeRef.current,page:'home',propertyId:null},{scroll:0})}/>
  <main>{page==='home'?<div><Home search={search} setSearch={next=>{const updated={...route,search:typeof next==='function'?next(search):next};history.replaceState(history.state,'',journeyUrl(updated));setRoute(updated)}} onSearch={begin} saved={saved} receipts={receipts} onOpen={open} onLike={requestSave} signedIn={account.signedIn} searchHistory={searchHistory} recent={recent} onLogin={openLogin}/></div>:page==='listing'&&selected?<div className="search-flow-page home-evolution listing-route"><div><PropertyDetail key={selected.id} home={selected} search={search} pref={pref} sort={sort} saved={saved} receipts={receipts} onLike={requestSave} hidden={hiddenListings.includes(selected.id)} onHide={hideListing} onOpenListing={open} onMore={()=>navigate({...routeRef.current,page:'results',propertyId:null},{scroll:0})} onSearch={next=>navigate({...routeRef.current,page:'results',search:next,propertyId:null},{scroll:0})} receipt={receipts.find(r=>r.propertyId===selected.id)} onClose={returnFromListing} profile={profile} onProfile={setProfile} onReceipt={addReceipt} onMessages={account.signedIn?openMessages:undefined}/></div></div>
- :page==='hidden'?<HiddenPage hidden={hiddenListings} homeFor={lookupHome} saved={saved} receipts={receipts} search={search} onLike={requestSave} onOpen={open} onRestore={hideListing} onBack={returnFromHidden}/>:page==='history'?<HistoryPage recent={recent} homeFor={lookupHome} saved={saved} receipts={receipts} search={search} onLike={requestSave} onOpen={open} onBack={returnFromHistory}/>:page==='messages'?<MessagesPage receipts={receipts} homeFor={lookupHome} saved={saved} onLike={requestSave} onOpen={open} onBack={returnFromMessages}/>:page==='saved'?<SavedSearches entries={alerts} onOpen={next=>navigate({...route,page:'results',search:next,propertyId:null},{scroll:0})} onRemove={key=>setAlerts(current=>current.filter(item=>savedKey(item)!==key))} onBack={returnFromSaved}/>:page==='favorites'?<FavoritesPage homes={homesFor(saved)} search={search} receipts={receipts} onLike={requestSave} onOpen={open} onBack={returnFromFavorites}/>:showResults?<div className="results-layout"><div className="results-main"><ResultsFlowPage search={search} onChange={updateSearch} visible={visible} saved={saved} onSave={requestSave} onOpen={open} sort={sort} onSort={changeSort} alert={{on:alertOn,onToggle:toggleAlert}} receipts={receipts} onOpenMap={openMap} mapOpen={mapView==='full'} onCloseMap={closeMap} onOpenFromMap={openFromMap} assistantProps={{search,pref,onPref:changePref,onChange:updateSearch}}/></div></div>:null}</main>
+ :page==='hidden'?<HiddenPage hidden={hiddenListings} homeFor={lookupHome} saved={saved} receipts={receipts} search={search} onLike={requestSave} onOpen={open} onRestore={hideListing} onBack={returnFromHidden}/>:page==='history'?<HistoryPage recent={recent} homeFor={lookupHome} saved={saved} receipts={receipts} search={search} onLike={requestSave} onOpen={open} onBack={returnFromHistory}/>:page==='notifications'?<NotificationsPage feedbackHome={lookupHome(receipts[0]?.propertyId)} feedbackSentAt={receipts[0]?.createdAt} onOpenListing={open} onResults={openNotificationResults} onBack={returnFromNotifications}/>:page==='messages'?<MessagesPage receipts={receipts} homeFor={lookupHome} saved={saved} onLike={requestSave} onOpen={open} onBack={returnFromMessages}/>:page==='saved'?<SavedSearches entries={alerts} onOpen={next=>navigate({...route,page:'results',search:next,propertyId:null},{scroll:0})} onRemove={key=>setAlerts(current=>current.filter(item=>savedKey(item)!==key))} onBack={returnFromSaved}/>:page==='favorites'?<FavoritesPage homes={homesFor(saved)} search={search} receipts={receipts} onLike={requestSave} onOpen={open} onBack={returnFromFavorites}/>:showResults?<div className="results-layout"><div className="results-main"><ResultsFlowPage search={search} onChange={updateSearch} visible={visible} saved={saved} onSave={requestSave} onOpen={open} sort={sort} onSort={changeSort} alert={{on:alertOn,onToggle:toggleAlert}} receipts={receipts} onOpenMap={openMap} mapOpen={mapView==='full'} onCloseMap={closeMap} onOpenFromMap={openFromMap} assistantProps={{search,pref,onPref:changePref,onChange:updateSearch}}/></div></div>:null}</main>
  {(page==='home'||page==='listing'||showResults)?<CatalogFooter/>:<footer className="site-footer"><BrandMark/><p>{say('Prototipo V2 · Contacto simulado','Protótipo V2 · Contato simulado')}</p><div className="footer-controls"><select className="footer-language" aria-label={t('Idioma')} value={language} onChange={e=>changeLanguage(e.target.value)}>{languages.map(o=><option key={o.code} value={o.code}>{o.label}</option>)}</select></div></footer>}
  {toast&&<div className="toast" role="status"><span>{toast.text}</span>{toast.undo&&<button type="button" className="toast-action" onClick={()=>{toast.undo();setToast(null)}}>{say('Deshacer','Desfazer')}</button>}<button className="icon-button" onClick={()=>setToast(null)} aria-label={t('Cerrar aviso')}><Icon name="close" size={16}/></button></div>}
  <AnimatePresence>{accountToast&&<AccountToast key="account-toast" text={accountToast.text} onHold={()=>clearTimeout(toastTimer.current)} onRelease={()=>armToast(3000)}/>}</AnimatePresence>

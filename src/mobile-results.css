@@ -174,10 +174,12 @@
   html body .pp-codes .pp-code::before,html body .pp-codes .pp-code::after{content:none!important}
   /* Breadcrumb goes to the end of the page */
   html body .pp-intro-crumbs.is-top{display:none}
-  html body .pp-intro-crumbs.is-end{display:flex;padding:24px var(--home-page-gutter)}
+  html body .pp-intro-crumbs.is-end{display:flex;padding:0}
   /* Floating visit button */
-  html body .pp-float-cta{display:inline-flex;align-items:center;justify-content:center;position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:80;min-height:48px;padding:0 28px;border:0;border-radius:999px;background:linear-gradient(180deg,#ff5500 0%,#ffad85 100%);color:#fff;font:600 16px/1 var(--app-font,inherit);box-shadow:0 6px 20px #00000040;opacity:0;transform:translate(-50%,16px);pointer-events:none;transition:opacity 200ms ease,transform 240ms cubic-bezier(.22,1,.36,1);cursor:pointer}
-  html body .pp-float-cta.is-visible{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  html body .pp-float-cta{display:flex;align-items:center;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:80;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid #ebebeb;background:#fff;box-shadow:0 -4px 16px rgba(0,0,0,.06);opacity:0;transform:translateY(100%);pointer-events:none;transition:opacity 200ms ease,transform 240ms cubic-bezier(.22,1,.36,1)}
+  html body .pp-float-cta.is-visible{opacity:1;transform:translateY(0);pointer-events:auto}
+  html body .pp-float-wa{flex:none;display:inline-flex;align-items:center;justify-content:center;width:48px;min-height:48px;padding:0;border:1px solid #111;border-radius:999px;background:#fff;color:#111;font-family:var(--app-font,inherit);font-size:15px;line-height:1;font-weight:600;cursor:pointer}
+  html body .pp-float-visit{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border:0;border-radius:999px;background:linear-gradient(180deg,#ff5500 0%,#ff874d 100%);color:#fff;font-family:var(--app-font,inherit);font-size:15px;line-height:1;font-weight:600;cursor:pointer}
 }
 @media(max-width:700px) and (prefers-reduced-motion:reduce){html body .pp-float-cta{transition:none}}
 

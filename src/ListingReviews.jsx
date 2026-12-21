@@ -233,3 +233,31 @@ export function ListingReviews({home, advertiser, language, say, compact = false
         </>}
   </div>;
 }
+
+/** Customer messages only: the review cards and the button that shows the rest. The rating itself is the agency showcase above. */
+export function ReviewCards({home, advertiser, language, say}) {
+  const [all, setAll] = useState(false);
+  const phone = usePhone();
+  const preview = phone ? PHONE_PREVIEW : PREVIEW;
+  const reduce = useReducedMotion();
+  const n = seed(`${advertiser.name.toLowerCase()}:aspects`);
+  const reviews = useMemo(() => advertiserReviews(advertiser, home.mode, TOTAL).map((review, i) => ({...review, source:(i + n) % 3 === 1 ? 'mora' : 'google'})), [advertiser, home.mode, n]);
+  const shown = all ? reviews : reviews.slice(0, preview);
+  return <>
+    <h2 id="pp-reviews-title" className="sr-only">{say('Avaliações de clientes', 'Reseñas de clientes')}</h2>
+    <Expandable>
+      <div className="pp-reviews" id="pp-review-list">
+        <AnimatePresence initial={false}>
+          {shown.map((review, i) => <motion.div key={review.name + i} className="pp-review-cell"
+            initial={reduce ? {opacity:0} : {opacity:0, y:8}} animate={{opacity:1, y:0}} exit={{opacity:0, transition:{duration:0.12}}}
+            transition={reduce ? {duration:0.15} : {duration:0.2, ease:EASE_FADE, delay:(i - preview) * 0.05}}>
+            <Review review={review} language={language} say={say}/>
+          </motion.div>)}
+        </AnimatePresence>
+      </div>
+    </Expandable>
+    {reviews.length > preview && <button type="button" className="pp-pill pp-reviews-more" aria-expanded={all} aria-controls="pp-review-list" onClick={() => setAll(!all)}>
+      {all ? say('Mostrar menos avaliações', 'Mostrar menos reseñas') : say(`Mostrar as ${reviews.length - preview} avaliações`, `Mostrar las ${reviews.length - preview} reseñas`)}
+    </button>}
+  </>;
+}

@@ -13,31 +13,35 @@ import {shortMoney} from './moraAnalysis';
 import {MoraOpening} from './MoraInsight';
 import {detailReading} from './moraDetail';
 import {ListingGallery} from './ListingGallery';
-import {Amenities, Description, Host, Location, Neighborhood, Specs} from './ListingSections';
-import {ListingReviews} from './ListingReviews';
+import {AdvertiserProfile, AgencyRatingShowcase, Amenities, Description, Host, ListingCodes, Location, Neighborhood, Specs} from './ListingSections';
 import {SimilarListings} from './SimilarListings';
 import {HomeInternalLinks} from './HomeInternalLinks';
-import {ListingContactCard} from './ListingContact';
+import {ListingContactCard, WHATSAPP_ICON} from './ListingContact';
 import {MoraEntry} from './MoraEntry.jsx';
+import {ReviewCards} from './ListingReviews';
 import {ListingFeedback} from './ListingFeedback.jsx';
 import {listingQuestions} from './listingQuestions.js';
 import {sortSignal} from './resultSort';
 import './property-page.css';
+import './listing-port.css';
 import {IconButton} from './IconButton.jsx';
 import {AnimatePresence} from 'motion/react';
 import {ShareDialog} from './ShareDialog.jsx';
+import {RailHeading, useRailScroll} from './DiscoveryRail.jsx';
+import {readListingNote, writeListingNote} from './listingNotes.js';
 
 const ListingMap = lazy(() => import('./ListingMap'));
 const MORA_MARK = '/assets/mora-entry/ai-assistant-mark.svg';
 
 const Heart = ({filled}) => <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" className={`pp-save-heart${filled ? ' is-on' : ''}`}><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>;
+const NoteIcon = () => <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>;
 const ShareIcon = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>;
 const HideIcon = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 12S6.2 6.5 12 6.5 21.5 12 21.5 12 17.8 17.5 12 17.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.2"/><path d="M4 20 20 4"/></svg>;
 const NAV_SECTIONS = [
   {id:'pp-photos', pt:'Fotos', es:'Fotos'},
   {id:'pp-amenities', pt:'Comodidades', es:'Comodidades'},
   {id:'pp-location', pt:'Localização', es:'Ubicación'},
-  {id:'pp-reviews', pt:'Avaliações', es:'Reseñas'},
+  {id:'pp-agency-rating', pt:'Avaliações', es:'Reseñas'},
 ];
 const headerHeight = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--flow-header-height')) || 0;
 
@@ -89,20 +93,190 @@ function ListingNav({intro, card, price, advertiser, onContact, say, fee, money,
   </div>;
 }
 
+const DEVELOPMENT_UNITS = {
+  2: [
+    {id:'c2', model:'Modelo C²', available:4, price:3548000, area:72, baths:2, parking:2, image:'/assets/developments/torre-olmo/estar.webp'},
+    {id:'d2', model:'Modelo D²', available:3, price:3284000, area:62, baths:2, parking:2, image:'/assets/developments/torre-olmo/estar-2.webp'},
+    {id:'d1', model:'Modelo D¹', available:2, price:3244000, area:62, baths:2, parking:2, image:'/assets/developments/torre-olmo/salao.webp'},
+  ],
+  3: [
+    {id:'a1', model:'Modelo A¹', available:3, price:4960000, area:112, baths:3, parking:2, image:'/assets/developments/torre-olmo/salao-2.webp'},
+    {id:'b2', model:'Modelo B²', available:2, price:5510000, area:128, baths:3, parking:2, image:'/assets/developments/torre-olmo/rooftop.webp'},
+    {id:'a2', model:'Modelo A²', available:4, price:5120000, area:116, baths:3, parking:2, image:'/assets/developments/torre-olmo/salao-3.webp'},
+    {id:'b1', model:'Modelo B¹', available:1, price:5380000, area:122, baths:3, parking:2, image:'/assets/developments/torre-olmo/piscina.webp'},
+    {id:'ph1', model:'Modelo PH', available:2, price:6450000, area:148, baths:3, parking:3, image:'/assets/developments/torre-olmo/rooftop-2.webp'},
+  ],
+};
+
+const UNIT_GALLERY = [
+  '/assets/developments/torre-olmo/estar.webp',
+  '/assets/developments/torre-olmo/estar-2.webp',
+  '/assets/developments/torre-olmo/salao.webp',
+  '/assets/developments/torre-olmo/salao-2.webp',
+  '/assets/developments/torre-olmo/rooftop.webp',
+  '/assets/developments/torre-olmo/piscina.webp',
+  '/assets/developments/torre-olmo/lobby.webp',
+  '/assets/developments/torre-olmo/salao-3.webp',
+];
+
+function UnitCard({unit, index, target, videoSrc, money, currency, say, onOpenUnit}) {
+  const videoRef = useRef(null);
+  const mediaRef = useRef(null);
+  const tagsRef = useRef(null);
+  const slides = useMemo(() => [unit.image, ...UNIT_GALLERY.filter(src => src !== unit.image)].slice(0, 8), [unit.image]);
+  const playVideo = () => {
+    const el = videoRef.current;
+    if (!el || !videoSrc) return;
+    el.muted = true;
+    if (el.paused) el.play()?.catch(() => {});
+  };
+  const stopVideo = () => {
+    const el = videoRef.current;
+    if (el) {
+      el.pause();
+      try { el.currentTime = 0; } catch { /* video may still be loading */ }
+    }
+    if (mediaRef.current) mediaRef.current.style.transform = '';
+    if (tagsRef.current) tagsRef.current.style.translate = '';
+  };
+  const trackPointer = event => {
+    if (event.pointerType === 'touch') return;
+    const media = mediaRef.current;
+    if (!media) return;
+    const box = media.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    const x = (event.clientX - box.left) / box.width - 0.5;
+    const y = (event.clientY - box.top) / box.height - 0.5;
+    const dx = x * 9, dy = y * 6;
+    const side = media.offsetWidth * 0.05 * 0.5;
+    const top = media.offsetHeight * 0.05 * 0.6;
+    media.style.transform = `translate(${dx}px,${dy}px) scale(1.05)`;
+    if (tagsRef.current) tagsRef.current.style.translate = `${dx - side}px ${dy - top}px`;
+  };
+  const availLabel = unit.available === 1
+    ? say('1 unidade disponível', '1 unidad disponible')
+    : say(`${unit.available} unidades disponíveis`, `${unit.available} unidades disponibles`);
+  return <article className="pp-unit-card discovery-card" style={{'--unit-delay':`${Math.min(index, 4) * 65}ms`}}
+    onMouseEnter={playVideo}
+    onMouseLeave={stopVideo}
+    onPointerMove={trackPointer}
+    onPointerLeave={stopVideo}
+    onFocus={playVideo}
+    onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) stopVideo(); }}>
+    <button type="button" className="pp-unit-open" onClick={() => target && onOpenUnit?.(target)} aria-label={`${say('Ver', 'Ver')} ${unit.model}`}>
+      <span ref={mediaRef} className={'pp-unit-media' + (videoSrc ? ' has-video' : '')}>
+        <span className="discovery-slides">
+          {slides.map((src, i) => <img key={src} className="discovery-slide" src={src} alt={i ? '' : `${unit.model} · ${unit.area} m²`} loading="lazy"/>)}
+        </span>
+        {videoSrc && <video ref={videoRef} className="pp-unit-video discovery-video" src={videoSrc} muted loop playsInline preload="auto" aria-hidden="true"
+          onPlaying={e => e.currentTarget.parentElement.classList.add('is-playing')}
+          onPause={e => e.currentTarget.parentElement.classList.remove('is-playing')}/>}
+        <span ref={tagsRef} className="discovery-tags"><span className="discovery-tag">{availLabel}</span></span>
+        <span className="pp-unit-overlay">
+          <span className="pp-unit-kind">{say('Apartamento', 'Apartamento')}</span>
+          <strong>{money(unit.price)} {currency}</strong>
+        </span>
+      </span>
+      <span className="pp-unit-info">
+        <b className="pp-unit-model">{unit.model}</b>
+        <span className="pp-unit-facts">{unit.area} m² · {unit.baths} {say('banheiros', 'baños')} · {unit.parking} {say('vagas', 'estac.')}</span>
+      </span>
+    </button>
+  </article>;
+}
+
+function DevelopmentUnits({money, currency, say, onOpenUnit}) {
+  const [beds, setBeds] = useState(2);
+  const rail = useRef(null);
+  const [pos, setPos] = useState({start:true, end:false});
+  const units = DEVELOPMENT_UNITS[beds] || [];
+  const isCarousel = units.length > 3;
+  const pool = useMemo(() => homes.filter(item => !item.development && item.mode === 'buy' && item.beds === beds), [beds]);
+  const videoPool = useMemo(() => homes.filter(item => item.video).map(item => item.video), []);
+  const measure = () => {
+    const el = rail.current;
+    if (!el) return;
+    setPos({start: el.scrollLeft <= 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4});
+  };
+  useEffect(() => {
+    if (rail.current) rail.current.scrollLeft = 0;
+    measure();
+  }, [beds]);
+  const move = dir => {
+    const el = rail.current;
+    if (!el) return;
+    el.scrollBy({left: dir * Math.max(260, el.clientWidth * 0.75), behavior: 'smooth'});
+  };
+  return <section className="pp-section pp-units" aria-labelledby="pp-units-title">
+    <h2 id="pp-units-title" className="pp-section-title">{say('Unidades disponíveis', 'Unidades disponibles')}</h2>
+    <div className="pp-units-bar">
+      <div className="pp-unit-tabs" role="group" aria-label={say('Quartos', 'Habitaciones')}>
+        {[2, 3].map(count => <button key={count} type="button" className="home-pill home-city-tab" aria-pressed={beds === count} onClick={() => setBeds(count)}>
+          {count} {say('Quartos', 'Habitaciones')}
+        </button>)}
+      </div>
+      {isCarousel && <div className="rail-controls">
+        <button type="button" className="icon-button" disabled={pos.start} onClick={() => move(-1)} aria-label={say('Anterior: Unidades disponíveis', 'Anterior: Unidades disponibles')}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+        <button type="button" className="icon-button" disabled={pos.end} onClick={() => move(1)} aria-label={say('Próximo: Unidades disponíveis', 'Siguiente: Unidades disponibles')}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>}
+    </div>
+    <div key={beds} className={'pp-unit-grid' + (isCarousel ? ' is-carousel' : '')} ref={rail} onScroll={isCarousel ? measure : undefined}>
+      {units.map((unit, index) => {
+        const target = pool[index % Math.max(pool.length, 1)];
+        const videoSrc = target?.video || videoPool[index % Math.max(videoPool.length, 1)] || null;
+        return <UnitCard key={unit.id} unit={unit} index={index} target={target} videoSrc={videoSrc} money={money} currency={currency} say={say} onOpenUnit={onOpenUnit}/>;
+      })}
+    </div>
+  </section>;
+}
+
 /** The full listing: Airbnb-style page built from the catalog plus a stable invented story. Contact grows inside the price card. */
-export function PropertyDetail({home, search, pref = 'none', sort = 'recommended', saved = [], receipts = [], hidden = false, onLike, onHide, onOpenListing, onMore, onSearch, onClose, onAskSection, profile, onProfile, onReceipt, receipt, onMessages}) {
+export function PropertyDetail({home, fromProject = false, priceAlert = false, onTogglePriceAlert, search, pref = 'none', sort = 'recommended', saved = [], receipts = [], hidden = false, onLike, onHide, onOpenListing, onMore, onSearch, onClose, onAskSection, profile, onProfile, onReceipt, receipt, onMessages}) {
   const {language, money, compactMoney, currency} = useLanguage(), pt = language === 'pt-BR';
   const say = (br, es) => pt ? br : es;
   const short = amount => shortMoney(currency === 'USD' ? amount / DEMO_MXN_PER_USD : amount);
   const title = useRef(null), intro = useRef(null), card = useRef(null), openGallery = useRef(null);
   const [contact, setContact] = useState(null);
   const [sharing, setSharing] = useState(false);
+  const [alertToast, setAlertToast] = useState(null);
+  const toastTimer = useRef(null);
+  const handlePriceAlert = () => {
+    const nextActive = !priceAlert;
+    onTogglePriceAlert?.();
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    setAlertToast(nextActive
+      ? say('Alerta ativado. Avisaremos por e-mail e em Buscas e alertas se o preço baixar.', 'Alerta activada. Te avisaremos por correo y en Búsquedas y alertas si baja el precio.')
+      : say('Alerta de preço desativado.', 'Alerta de precio desactivada.'));
+    toastTimer.current = setTimeout(() => setAlertToast(null), 4200);
+  };
+  useEffect(() => () => { if (toastTimer.current) clearTimeout(toastTimer.current); }, []);
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [noteText, setNoteText] = useState(() => readListingNote(home.id));
+  const [noteDraft, setNoteDraft] = useState(() => readListingNote(home.id));
+  useEffect(() => {
+    const savedNote = readListingNote(home.id);
+    setNoteText(savedNote);
+    setNoteDraft(savedNote);
+    setNoteOpen(false);
+  }, [home.id]);
+  useEffect(() => {
+    if (!noteOpen) return undefined;
+    const onKey = event => { if (event.key === 'Escape') setNoteOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [noteOpen]);
   const [stuck, setStuck] = useState(false);
   const [arrival] = useState(() => document.documentElement.dataset.heroMorph === 'forward' ? 'morph' : 'plain');
   const story = useMemo(() => listingStory(home, search?.propertyType), [home, search?.propertyType]);
   const advertiser = useMemo(() => advertiserFor(home, agencies.logos), [home]);
   const qa = useMemo(() => listingQuestions(home, say), [home, language]);
   const similar = useMemo(() => similarListings(home, homes), [home]);
+  const similarRail = useRailScroll([similar.length]);
+  const stagePill = home.development ? <span className="discovery-pill is-demand pp-stage-pill" data-kind="demand"><span className="discovery-pill-label">{say('Em construção · Entrega imediata', 'En construcción · Entrega inmediata')}</span></span> : null;
   const linkSearch = useMemo(() => ({...search, mode:home.mode === 'rent' ? 'rent' : 'buy', area:home.area, areas:home.area ? [home.area] : [], address:'', propertyType:'apartment'}), [search, home.mode, home.area]);
   const signal = sortSignal(home, sort, language, {long:true});
   const reading = useMemo(() => ({
@@ -195,7 +369,14 @@ export function PropertyDetail({home, search, pref = 'none', sort = 'recommended
     if (el && getComputedStyle(el).position !== 'sticky' && el.getBoundingClientRect().top < 0) el.scrollIntoView({behavior:reduce ? 'instant' : 'smooth', block:'start'});
   }
 
-  const toReviews = () => document.getElementById('pp-reviews')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth', block:'start'});
+  const toReviews = () => document.getElementById('pp-agency-rating')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth', block:'start'});
+  const toAgency = () => {
+    const el = document.getElementById('pp-advertiser');
+    if (!el) return;
+    const header = document.querySelector('.home-header-bar, .home-header')?.offsetHeight || 0;
+    const top = el.getBoundingClientRect().top + window.scrollY - header - (document.querySelector('.pp-nav')?.offsetHeight || 0) - 24;
+    window.scrollTo({top, behavior:reduce ? 'instant' : 'smooth'});
+  };
   const toMap = () => {
     const el = document.getElementById('pp-location');
     if (!el) return;
@@ -212,7 +393,7 @@ export function PropertyDetail({home, search, pref = 'none', sort = 'recommended
     home.street,
     say(`Imóvel ${home.listingId}`, `Inmueble ${home.listingId}`),
   ];
-  const reviewsFromContact = () => { toReviews(); document.getElementById('pp-reviews')?.focus({preventScroll:true}); };
+  const reviewsFromContact = () => { toReviews(); document.getElementById('pp-agency-rating')?.focus({preventScroll:true}); };
 
 
   function contactFromNav() {
@@ -235,14 +416,24 @@ export function PropertyDetail({home, search, pref = 'none', sort = 'recommended
     <ListingNav intro={intro} card={card} advertiser={advertiser} say={say} onContact={contactFromNav} fee={facts.fee} money={money} currency={currency}
       price={<>{money(price)} {currency}{home.mode === 'rent' && <small> / {say('mês', 'mes')}</small>}</>}/>
     <div className="pp-top">
-      <IconButton icon="back" className="compare-back" onClick={onClose} label={say('Voltar à busca', 'Volver a la búsqueda')}/>
+      <div className="pp-top-back">
+        <IconButton icon="back" className="compare-back" onClick={onClose} label={fromProject ? say('Voltar ao empreendimento', 'Volver al proyecto') : say('Voltar à busca', 'Volver a la búsqueda')}/>
+        {fromProject && <button type="button" className="pp-back-label" onClick={onClose}>{say('Voltar ao empreendimento', 'Volver al proyecto')}</button>}
+      </div>
       <div className="pp-top-actions">
         <IconButton className="compare-back pp-share" onClick={() => setSharing(true)} label={say('Compartilhar', 'Compartir')}><ShareIcon/></IconButton>
         {onLike && <IconButton className="compare-back pp-save" aria-pressed={isSaved} onClick={() => onLike(home)} label={isSaved ? say('Salvo nos favoritos', 'Guardado en favoritos') : say('Salvar nos favoritos', 'Guardar en favoritos')}><Heart filled={isSaved}/></IconButton>}
         <IconButton className="compare-back pp-hide" aria-pressed={hidden} onClick={() => onHide?.(home)} label={hidden ? say('Mostrar anúncio', 'Mostrar anuncio') : say('Ocultar anúncio', 'Ocultar anuncio')}><HideIcon/></IconButton>
+        <IconButton
+          className={`compare-back pp-note${noteText ? ' has-note' : ''}`}
+          aria-pressed={Boolean(noteText)}
+          onClick={() => { setNoteDraft(noteText); setNoteOpen(true); }}
+          label={noteText ? say('Editar nota sobre este imóvel', 'Editar nota sobre este inmueble') : say('Adicionar nota sobre este imóvel', 'Agregar nota sobre este inmueble')}
+        >
+          <NoteIcon/>
+        </IconButton>
       </div>
     </div>
-    <p className="pp-intro-crumbs is-top">{crumbs.map((item, index) => <span key={`${item}-${index}`}>{index > 0 && <span className="pp-intro-dot" aria-hidden="true">·</span>}{item}</span>)}</p>
     <div id="pp-photos" className="pp-gallery"><ListingGallery home={home} gallery={story.gallery} say={say} language={language} opener={openGallery}/></div>
 
     <div className="pp-layout">
@@ -251,7 +442,7 @@ export function PropertyDetail({home, search, pref = 'none', sort = 'recommended
           <div className="pp-intro-copy">
             <div className="pp-intro-heading">
               <h1 ref={title} tabIndex={-1} className="pp-intro-title">{say(home.mode === 'rent' ? `${kindName} para alugar em ${home.area}` : `${kindName} à venda em ${home.area}`, home.mode === 'rent' ? `${kindName} en renta en ${home.area}` : `${kindName} en venta en ${home.area}`)}</h1>
-              <p className="pp-intro-facts">{facts.usable} m² {say('úteis', 'útiles')} · {facts.beds} {say(facts.beds === 1 ? 'quarto' : 'quartos', facts.beds === 1 ? 'recámara' : 'recámaras')} · {facts.baths} {say(facts.baths === 1 ? 'banheiro' : 'banheiros', facts.baths === 1 ? 'baño' : 'baños')} · {facts.parking} {say(facts.parking === 1 ? 'vaga' : 'vagas', facts.parking === 1 ? 'estacionamiento' : 'estacionamientos')}</p>
+              <p className="pp-intro-facts">{home.development ? say('96 unidades · 2 a 3 quartos · 62 a 148 m²', '96 unidades · 2 a 3 recámaras · 62 a 148 m²') : <>{facts.usable} m² {say('úteis', 'útiles')} · {facts.beds} {say(facts.beds === 1 ? 'quarto' : 'quartos', facts.beds === 1 ? 'recámara' : 'recámaras')} · {facts.baths} {say(facts.baths === 1 ? 'banheiro' : 'banheiros', facts.baths === 1 ? 'baño' : 'baños')} · {facts.parking} {say(facts.parking === 1 ? 'vaga' : 'vagas', facts.parking === 1 ? 'estacionamiento' : 'estacionamientos')}</>}</p>
             </div>
           </div>
           <button type="button" className="pp-intro-map" onClick={toMap} aria-label={say(`Ver o mapa de ${home.area}`, `Ver el mapa de ${home.area}`)}>
@@ -264,38 +455,58 @@ export function PropertyDetail({home, search, pref = 'none', sort = 'recommended
           <div className="pp-intro-price" ref={priceRow}>
             <p className="pp-intro-amount">{money(price)} {currency}{home.mode === 'rent' && <small> / {say('mês', 'mes')}</small>}</p>
             {!pillBelow && <button type="button" className="pp-mora-pill" aria-expanded={openInsights.has('price')} onClick={event => toggleInsight('price')}><img src={MORA_MARK} alt="" width="16" height="16"/><span>{priceQuestion}</span></button>}
+            {onTogglePriceAlert && (
+              <button type="button" className={`pp-price-alert-pill${priceAlert ? ' is-active' : ''}`} aria-pressed={priceAlert} onClick={handlePriceAlert}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill={priceAlert ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+                <span>{priceAlert ? say('Alerta de preço ativo', 'Alerta de precio activa') : say('Avisar se o preço baixar', 'Avisarme si baja de precio')}</span>
+              </button>
+            )}
           </div>
-          <p className="pp-intro-fees"><span>{say('Condomínio', 'Mantenimiento')} {local(facts.fee)}</span><span className="pp-intro-fee-dot" aria-hidden="true">·</span><span>{say('IPTU', 'Predial')} {local(tax)}</span></p>
+          {stagePill}
+          {!home.development && <p className="pp-intro-fees"><span>{say('Condomínio', 'Mantenimiento')} {local(facts.fee)}</span><span className="pp-intro-fee-dot" aria-hidden="true">·</span><span>{say('IPTU', 'Predial')} {local(tax)}</span></p>}
           {pillBelow && <button type="button" className="pp-mora-pill" aria-expanded={openInsights.has('price')} onClick={event => toggleInsight('price')}><img src={MORA_MARK} alt="" width="16" height="16"/><span>{priceQuestion}</span></button>}
           {openInsights.has('price') && <FairPriceScore home={home} money={money} currency={currency} say={say}/>}
         </div>
-        <Host advertiser={advertiser} onReviews={toReviews} say={say}/>
+        <Host advertiser={advertiser} onReviews={toReviews} onOpen={toAgency} say={say}/>
       </section>
 
       <section className="pp-section pp-mora-section" aria-labelledby="pp-mora-title">
         <h2 id="pp-mora-title" className="sr-only">{say('Análise da Mora', 'Análisis de Mora')}</h2>
         <MoraOpening home={home} reading={reading} detail={detail} short={short} say={say} onAsk={question => openContact('message', question)}
-          note={say('A Mora lê o anúncio, o preço e a sua busca. Confirme os detalhes com a imobiliária.', 'Mora lee el anuncio, el precio y tu búsqueda. Confirma los detalles con la inmobiliaria.')}
+          note={<ListingCodes home={home} advertiser={advertiser} say={say}/>}
           onPhoto={(index, element) => openGallery.current?.(index, element)}/>
       </section>
 
       <section className="pp-section" aria-labelledby="pp-specs-title">
-        <h2 id="pp-specs-title" className="pp-section-title">{say('Ficha do imóvel', 'Ficha del inmueble')}</h2>
-        <Specs facts={facts} money={money} currency={currency} say={say}/>
+        <h2 id="pp-specs-title" className="pp-section-title">{home.development ? say('Ficha do empreendimento', 'Ficha del proyecto') : say('Ficha do imóvel', 'Ficha del inmueble')}</h2>
+        <Specs facts={facts} money={money} currency={currency} say={say} development={home.development}/>
       </section>
+
+      {home.development && <DevelopmentUnits money={money} currency={currency} say={say} onOpenUnit={item => onOpenListing?.(item, null, home.id)}/>}
 
       <aside ref={card} className="pp-aside" aria-label={say('Preço e contato', 'Precio y contacto')}>
         <ListingContactCard home={home} advertiser={advertiser} search={search} language={language} contact={contact} stuck={stuck}
           onContact={openContact} onClose={() => setContact(null)} onReviews={reviewsFromContact} onMessages={onMessages} profile={profile} onProfile={onProfile} onReceipt={onReceipt} receipt={receipt} say={say}
           price={<><p className="pp-card-price">{money(price)} {currency}{home.mode === 'rent' && <small> / {say('mês', 'mes')}</small>}</p>{signal && <p className="pp-card-signal">{signal}</p>}</>}
-          fee={<p className="pp-card-fee">{say('Condomínio', 'Mantenimiento')} {local(facts.fee)} · {say('IPTU', 'Predial')} {local(tax)}{home.mode === 'rent' && <><br/>{say(`${local(price + facts.fee)} por mês no total`, `${local(price + facts.fee)} al mes en total`)}</>}</p>}/>
+          fee={home.development ? null : <p className="pp-card-fee">{say('Condomínio', 'Mantenimiento')} {local(facts.fee)} · {say('IPTU', 'Predial')} {local(tax)}{home.mode === 'rent' && <><br/>{say(`${local(price + facts.fee)} por mês no total`, `${local(price + facts.fee)} al mes en total`)}</>}</p>}/>
+        {noteText && (
+          <div className="pp-note-banner">
+            <p className="pp-note-banner-text">{noteText}</p>
+            <button type="button" className="pp-note-banner-edit" onClick={() => { setNoteDraft(noteText); setNoteOpen(true); }}>
+              <span>{say('Editar nota', 'Editar nota')}</span>
+            </button>
+          </div>
+        )}
       </aside>
 
       <section className="pp-section" aria-labelledby="pp-about-title">
         <div className="pp-about-head">
           <h2 id="pp-about-title" className="pp-section-title">{say('Sobre este imóvel', 'Acerca de este inmueble')}</h2>
         </div>
-        <Description paragraphs={story.description(language)} home={home} advertiser={advertiser} say={say}/>
+        <Description paragraphs={story.description(language)} home={home} say={say}/>
       </section>
 
       <section id="pp-amenities" className="pp-section" aria-labelledby="pp-amenities-title">
@@ -317,34 +528,87 @@ export function PropertyDetail({home, search, pref = 'none', sort = 'recommended
 
       <Neighborhood home={home} location={story.location} neighborhood={story.neighborhood} language={language} say={say}/>
 
-      <section id="pp-reviews" className="pp-section" tabIndex={-1} aria-label={say('Avaliações da imobiliária', 'Reseñas de la inmobiliaria')}>
-        <ListingReviews home={home} advertiser={advertiser} language={language} say={say}/>
+
+      <section id="pp-agency-rating" className="pp-section" tabIndex={-1} aria-labelledby="pp-agency-rating-title">
+        <AgencyRatingShowcase home={home} advertiser={advertiser} say={say}/>
+      </section>
+
+      <section id="pp-reviews" className="pp-section" aria-labelledby="pp-reviews-title">
+        <ReviewCards home={home} advertiser={advertiser} language={language} say={say}/>
+      </section>
+
+      <section id="pp-advertiser" className="pp-section pp-advertiser-section" aria-label={say('Conheça o anunciante', 'Conoce al anunciante')}>
+        <AdvertiserProfile advertiser={advertiser} say={say} onMessage={() => openContact('message')}/>
       </section>
 
       <section className="pp-section pp-feedback-section" aria-label={say('O que achou deste imóvel?', '¿Qué te pareció este inmueble?')}>
         <ListingFeedback say={say}/>
       </section>
 
-      {similar.length > 0 && <section className="pp-section" aria-labelledby="pp-similar-title">
-        <div className="pp-similar-head">
-          <div className="pp-similar-copy">
-            <h2 id="pp-similar-title" className="pp-similar-title">{say('Imóveis parecidos', 'Inmuebles parecidos')}</h2>
-            <p className="pp-similar-sub">{say(`Para ${home.mode === 'rent' ? 'alugar' : 'comprar'}, perto de ${home.area} e deste preço`, `En ${home.mode === 'rent' ? 'renta' : 'venta'}, cerca de ${home.area} y de este precio`)}</p>
-          </div>
-          {onMore && <button type="button" className="pp-similar-all" onClick={onMore}><span>{say('Todos os imóveis', 'Todos los inmuebles')}</span><img src="/assets/price-insights/arrow-forward.svg" alt="" width="16" height="16"/></button>}
+      {similar.length > 0 && <section className="pp-section pp-similar-section" aria-labelledby="pp-similar-title">
+        <RailHeading
+          titleId="pp-similar-title"
+          title={say('Imóveis parecidos', 'Inmuebles parecidos')}
+          subtitle={say(`Para ${home.mode === 'rent' ? 'alugar' : 'comprar'}, perto de ${home.area} e deste preço`, `En ${home.mode === 'rent' ? 'renta' : 'venta'}, cerca de ${home.area} y de este precio`)}
+          prevLabel={say('Anterior: Imóveis parecidos', 'Anterior: Inmuebles parecidos')}
+          nextLabel={say('Próximo: Imóveis parecidos', 'Siguiente: Inmuebles parecidos')}
+          position={similarRail.position}
+          onMove={similarRail.move}
+        />
+        <div ref={similarRail.rail} className="pp-similar-track" onScroll={similarRail.measure}>
+          <SimilarListings items={similar} search={search} pref={pref} saved={saved} receipts={receipts} onLike={onLike} onOpen={item => onOpenListing?.(item)}/>
         </div>
-        <SimilarListings items={similar} search={search} pref={pref} saved={saved} receipts={receipts} onLike={onLike} onOpen={item => onOpenListing?.(item)}/>
       </section>}
+      <nav className="pp-intro-crumbs is-end" aria-label={say('Navegação', 'Navegación')}>
+        {crumbs.map((item, index) => <span key={`${item}-${index}`}>{index > 0 && <span className="pp-intro-dot" aria-hidden="true">›</span>}{item}</span>)}
+      </nav>
     </div>
   </article>
   {/* Outside the centered column, so the related searches span the page like the results page does. */}
   <div className="pp-links-bleed">
     <HomeInternalLinks variant="results" search={linkSearch} onSearch={onSearch} onOpen={(item, event) => onOpenListing?.(item, event)}/>
   </div>
-  <p className="pp-intro-crumbs is-end">{crumbs.map((item, index) => <span key={`${item}-${index}`}>{index > 0 && <span className="pp-intro-dot" aria-hidden="true">·</span>}{item}</span>)}</p>
-  {createPortal(<button type="button" className={'pp-float-cta' + (floatCta && !contact ? ' is-visible' : '')} inert={!(floatCta && !contact)}
-    onClick={() => {card.current?.scrollIntoView({behavior:reduce ? 'instant' : 'smooth', block:'start'}); setTimeout(() => openContact('visit'), reduce ? 0 : 350);}}>
-    {allowsVisitScheduling(home) ? say('Agendar visita', 'Agendar visita') : say('Solicitar visita', 'Solicitar visita')}
-  </button>, document.body)}
+  {alertToast && createPortal(
+    <div className="pp-alert-toast" role="status" aria-live="polite">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg>
+      <span>{alertToast}</span>
+    </div>,
+    document.body,
+  )}
+  {noteOpen && createPortal(
+    <div className="pp-note-backdrop" role="presentation" onClick={event => { if (event.target === event.currentTarget) setNoteOpen(false); }}>
+      <div className="pp-note-dialog" role="dialog" aria-modal="true" aria-labelledby="pp-note-title">
+        <div className="pp-note-head">
+          <h2 id="pp-note-title">{say('Nota sobre este imóvel', 'Nota sobre este inmueble')}</h2>
+          <button type="button" className="pp-note-close" aria-label={say('Fechar', 'Cerrar')} onClick={() => setNoteOpen(false)}>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg>
+          </button>
+        </div>
+        <textarea className="pp-note-input" rows={4} maxLength={250} autoFocus value={noteDraft} onChange={event => setNoteDraft(event.target.value)}
+          placeholder={say('Ex.: confirmar incidência de sol, valor do condomínio ou horário da visita…', 'Ej.: confirmar luz natural, cuota de mantenimiento o horario de visita…')}/>
+        <p className="pp-note-counter">{noteDraft.length}/250 {say('caracteres', 'caracteres')}</p>
+        <div className="pp-note-actions">
+          <button type="button" className="pp-note-clean" disabled={!noteDraft} onClick={() => setNoteDraft('')}>{say('Limpar', 'Limpiar')}</button>
+          <button type="button" className="pp-note-save" onClick={() => {
+            const clean = noteDraft.trim();
+            writeListingNote(home.id, clean);
+            setNoteText(clean);
+            setNoteOpen(false);
+          }}>{say('Salvar', 'Guardar')}</button>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  )}
+  {createPortal(<div className={'pp-float-cta' + (floatCta && !contact ? ' is-visible' : '')} inert={!(floatCta && !contact)}>
+    <button type="button" className="pp-float-wa" aria-label={say('Falar por WhatsApp', 'Hablar por WhatsApp')}
+      onClick={() => {card.current?.scrollIntoView({behavior:reduce ? 'instant' : 'smooth', block:'start'}); setTimeout(() => openContact('message'), reduce ? 0 : 350);}}>
+      {WHATSAPP_ICON}
+    </button>
+    <button type="button" className="pp-float-visit"
+      onClick={() => {card.current?.scrollIntoView({behavior:reduce ? 'instant' : 'smooth', block:'start'}); setTimeout(() => openContact('visit'), reduce ? 0 : 350);}}>
+      {allowsVisitScheduling(home) ? say('Agendar visita', 'Agendar visita') : say('Solicitar visita', 'Solicitar visita')}
+    </button>
+  </div>, document.body)}
   </>;
 }

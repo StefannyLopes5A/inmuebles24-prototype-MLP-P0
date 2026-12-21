@@ -49,6 +49,10 @@ export function advertiserFor(home, evidence = []) {
     // Advertisers on Domi answer WhatsApp within minutes; the rest report a typical reply time.
     domi: (n >>> 3) % 10 !== 0,
     replyHours: 1 + ((n >>> 5) % 5),
+    // Invented like the rating: years on the platform, active listings and reply rate, stable per advertiser.
+    years: 1 + ((n >>> 9) % 9),
+    listings: 8 + ((n >>> 12) % 90),
+    replyRate: 88 + ((n >>> 15) % 13),
   };
 }
 

@@ -17,7 +17,7 @@ const CAPTION = 'Noticias y novedades del mercado inmobiliario';
 const META = 'Agosto de 2026 · 10 min de lectura';
 
 const COPIES = 2;
-const GAP = 16;
+const GAP = 24;
 const DURATION = 520;
 const COUNT = STORIES.length * COPIES;
 

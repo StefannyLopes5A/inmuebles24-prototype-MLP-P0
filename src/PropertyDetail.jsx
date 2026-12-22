@@ -13,7 +13,7 @@ import {shortMoney} from './moraAnalysis';
 import {MoraOpening} from './MoraInsight';
 import {detailReading} from './moraDetail';
 import {ListingGallery} from './ListingGallery';
-import {AdvertiserProfile, AgencyRatingShowcase, Amenities, Description, Host, ListingCodes, Location, Neighborhood, Specs} from './ListingSections';
+import {AdvertiserProfile, AgencyRatingShowcase, Amenities, Description, Host, Location, Neighborhood, Specs} from './ListingSections';
 import {SimilarListings} from './SimilarListings';
 import {HomeInternalLinks} from './HomeInternalLinks';
 import {ListingContactCard, WHATSAPP_ICON} from './ListingContact';
@@ -46,7 +46,7 @@ const NAV_SECTIONS = [
 const headerHeight = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--flow-header-height')) || 0;
 
 /** Sticky anchors once the intro scrolls away; price and the main contact join them once the card is gone too. */
-function ListingNav({intro, card, price, advertiser, onContact, say, fee, money, currency}) {
+function ListingNav({intro, card, price, advertiser, onContact, say, fee, money, currency, cta}) {
   const nav = useRef(null);
   const [state, setState] = useState({show:false, compact:false});
   useEffect(() => {
@@ -87,7 +87,7 @@ function ListingNav({intro, card, price, advertiser, onContact, say, fee, money,
           <strong>{price}</strong>
           {fee > 0 && <small>{say('Condomínio de', 'Mantenimiento de')} {money(fee)} {currency} / {say('mês', 'mes')}</small>}
         </div>
-        <button type="button" className="mini-primary" onClick={onContact}>{say('Falar com imobiliária', 'Hablar con inmobiliaria')}</button>
+        <button type="button" className="mini-primary" onClick={onContact}>{cta}</button>
       </div>
     </div>
   </div>;
@@ -241,6 +241,7 @@ export function PropertyDetail({home, fromProject = false, priceAlert = false, o
   const short = amount => shortMoney(currency === 'USD' ? amount / DEMO_MXN_PER_USD : amount);
   const title = useRef(null), intro = useRef(null), card = useRef(null), openGallery = useRef(null);
   const [contact, setContact] = useState(null);
+  const primaryMarket = home.development || fromProject;
   const [sharing, setSharing] = useState(false);
   const [alertToast, setAlertToast] = useState(null);
   const toastTimer = useRef(null);
@@ -413,7 +414,7 @@ export function PropertyDetail({home, fromProject = false, priceAlert = false, o
   <AnimatePresence>{sharing && <ShareDialog key="share" home={home} url={window.location.href} say={say} title={`${home.street}, ${home.area}`}
     price={`${money(price)} ${currency}${home.mode === 'rent' ? say(' / mês', ' / mes') : ''}`} onClose={() => setSharing(false)}/>}</AnimatePresence>
   <article className="property-page pp" data-arrival={arrival}>
-    <ListingNav intro={intro} card={card} advertiser={advertiser} say={say} onContact={contactFromNav} fee={facts.fee} money={money} currency={currency}
+    <ListingNav intro={intro} card={card} advertiser={advertiser} say={say} onContact={contactFromNav} fee={primaryMarket ? 0 : facts.fee} money={money} currency={currency} cta={allowsVisitScheduling(home) ? say('Agendar visita', 'Agendar visita') : say('Solicitar visita', 'Solicitar visita')}
       price={<>{money(price)} {currency}{home.mode === 'rent' && <small> / {say('mês', 'mes')}</small>}</>}/>
     <div className="pp-top">
       <div className="pp-top-back">
@@ -466,7 +467,7 @@ export function PropertyDetail({home, fromProject = false, priceAlert = false, o
             )}
           </div>
           {stagePill}
-          {!home.development && <p className="pp-intro-fees"><span>{say('Condomínio', 'Mantenimiento')} {local(facts.fee)}</span><span className="pp-intro-fee-dot" aria-hidden="true">·</span><span>{say('IPTU', 'Predial')} {local(tax)}</span></p>}
+          {!primaryMarket && <p className="pp-intro-fees"><span>{say('Condomínio', 'Mantenimiento')} {local(facts.fee)}</span><span className="pp-intro-fee-dot" aria-hidden="true">·</span><span>{say('IPTU', 'Predial')} {local(tax)}</span></p>}
           {pillBelow && <button type="button" className="pp-mora-pill" aria-expanded={openInsights.has('price')} onClick={event => toggleInsight('price')}><img src={MORA_MARK} alt="" width="16" height="16"/><span>{priceQuestion}</span></button>}
           {openInsights.has('price') && <FairPriceScore home={home} money={money} currency={currency} say={say}/>}
         </div>
@@ -476,13 +477,12 @@ export function PropertyDetail({home, fromProject = false, priceAlert = false, o
       <section className="pp-section pp-mora-section" aria-labelledby="pp-mora-title">
         <h2 id="pp-mora-title" className="sr-only">{say('Análise da Mora', 'Análisis de Mora')}</h2>
         <MoraOpening home={home} reading={reading} detail={detail} short={short} say={say} onAsk={question => openContact('message', question)}
-          note={<ListingCodes home={home} advertiser={advertiser} say={say}/>}
           onPhoto={(index, element) => openGallery.current?.(index, element)}/>
       </section>
 
       <section className="pp-section" aria-labelledby="pp-specs-title">
         <h2 id="pp-specs-title" className="pp-section-title">{home.development ? say('Ficha do empreendimento', 'Ficha del proyecto') : say('Ficha do imóvel', 'Ficha del inmueble')}</h2>
-        <Specs facts={facts} money={money} currency={currency} say={say} development={home.development}/>
+        <Specs facts={facts} money={money} currency={currency} say={say} development={home.development} primaryMarket={primaryMarket}/>
       </section>
 
       {home.development && <DevelopmentUnits money={money} currency={currency} say={say} onOpenUnit={item => onOpenListing?.(item, null, home.id)}/>}
@@ -491,7 +491,7 @@ export function PropertyDetail({home, fromProject = false, priceAlert = false, o
         <ListingContactCard home={home} advertiser={advertiser} search={search} language={language} contact={contact} stuck={stuck}
           onContact={openContact} onClose={() => setContact(null)} onReviews={reviewsFromContact} onMessages={onMessages} profile={profile} onProfile={onProfile} onReceipt={onReceipt} receipt={receipt} say={say}
           price={<><p className="pp-card-price">{money(price)} {currency}{home.mode === 'rent' && <small> / {say('mês', 'mes')}</small>}</p>{signal && <p className="pp-card-signal">{signal}</p>}</>}
-          fee={home.development ? null : <p className="pp-card-fee">{say('Condomínio', 'Mantenimiento')} {local(facts.fee)} · {say('IPTU', 'Predial')} {local(tax)}{home.mode === 'rent' && <><br/>{say(`${local(price + facts.fee)} por mês no total`, `${local(price + facts.fee)} al mes en total`)}</>}</p>}/>
+          fee={primaryMarket ? null : <p className="pp-card-fee">{say('Condomínio', 'Mantenimiento')} {local(facts.fee)} · {say('IPTU', 'Predial')} {local(tax)}{home.mode === 'rent' && <><br/>{say(`${local(price + facts.fee)} por mês no total`, `${local(price + facts.fee)} al mes en total`)}</>}</p>}/>
         {noteText && (
           <div className="pp-note-banner">
             <p className="pp-note-banner-text">{noteText}</p>
@@ -538,7 +538,7 @@ export function PropertyDetail({home, fromProject = false, priceAlert = false, o
       </section>
 
       <section id="pp-advertiser" className="pp-section pp-advertiser-section" aria-label={say('Conheça o anunciante', 'Conoce al anunciante')}>
-        <AdvertiserProfile advertiser={advertiser} say={say} onMessage={() => openContact('message')}/>
+        <AdvertiserProfile home={home} advertiser={advertiser} say={say} onMessage={() => openContact('message')}/>
       </section>
 
       <section className="pp-section pp-feedback-section" aria-label={say('O que achou deste imóvel?', '¿Qué te pareció este inmueble?')}>

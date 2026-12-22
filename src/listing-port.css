@@ -87,14 +87,14 @@
 .pp-agency-stats>div:last-child{padding-bottom:0}
 .pp-agency-stats dt{font-size:26px;line-height:30px;font-weight:600;letter-spacing:-.6px}
 .pp-agency-stats dd{margin:0;font-size:14px;line-height:20px;font-weight:400}
-.pp-agency-info{display:flex;flex-direction:column;justify-content:space-between;gap:20px;min-width:0;padding:8px 0}
+.pp-agency-info{display:flex;flex-direction:column;justify-content:flex-start;gap:12px;min-width:0;padding:8px 0}
 .pp-agency-info h3{margin:0;font-size:18px;line-height:24px;font-weight:600}
 .pp-agency-sub{margin-top:0!important}
 .pp-agency-copy{margin:0;font-size:16px;line-height:24px}
-.pp-agency-message{align-self:flex-start;margin-top:0;padding:12px 24px;border:1px solid var(--pp-ink);border-radius:999px;background:transparent;color:var(--pp-ink);font:inherit;font-size:16px;line-height:20px;font-weight:600;cursor:pointer}
+.pp-agency-message{align-self:flex-start;margin-top:24px;padding:12px 24px;border:1px solid var(--pp-ink);border-radius:999px;background:transparent;color:var(--pp-ink);font:inherit;font-size:16px;line-height:20px;font-weight:600;cursor:pointer}
 .pp-agency-message:hover{background:#2222220a}
 @media(max-width:900px){.pp-agency{grid-template-columns:minmax(0,1fr);gap:32px}}
-@media(max-width:700px){.pp-agency-card{flex-direction:column;align-items:stretch;gap:24px;padding:24px}.pp-agency-message{align-self:stretch;text-align:center}}
+@media(max-width:700px){.pp-agency-card{flex-direction:row;align-items:center;gap:20px;padding:24px 20px;border-radius:24px}.pp-agency-logo{width:72px;height:72px}.pp-agency-logo.is-initials{font-size:24px}.pp-agency-name{font-size:15px;line-height:19px}.pp-agency-tag{font-size:13px;line-height:18px}.pp-agency-stats dt{font-size:20px;line-height:24px}.pp-agency-stats dd{font-size:12px;line-height:16px}.pp-agency-message{align-self:stretch;text-align:center}}
 .pp-host-level-more{padding:0;border:0;background:none;font:inherit;color:var(--pp-ink);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 
 /* Top-service star on the agency logo, as on the listing card. */
@@ -105,7 +105,7 @@
 .pp-agency-id .pp-seal-wrap{margin-bottom:8px}
 .pp-agency-id .pp-seal-wrap .pp-agency-logo{margin-bottom:0}
 .pp-agency-group{display:flex;flex-direction:column;gap:12px;min-width:0}
-@media(max-width:900px){.pp-agency-info{gap:24px}}
+@media(max-width:900px){.pp-agency-info{gap:12px}}
 .pp-agency-level-title{margin:0;font-size:18px;line-height:24px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .pp-agency-blurb{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 /* The whole agency card reads as a link to the agency page (simulated: nothing opens). */
@@ -204,7 +204,6 @@
 .pp-level-star.is-big .pp-level-star-coin .pp-level-coin-body{animation:pp-coin-sway 4.4s ease-in-out infinite}
 @keyframes pp-star-ola{0%{opacity:0;transform:translateY(10px) scale(.35)}42%{opacity:1;transform:translateY(-14px) scale(1.24)}74%{opacity:1;transform:translateY(2px) scale(.96)}100%{opacity:1;transform:translateY(0) scale(1)}}
 .pp-level-stars.is-ola .pp-level-star:not(.is-dim):not(.is-big){animation:pp-star-ola 540ms cubic-bezier(.34,1.2,.64,1) calc(var(--ola-i,0) * 105ms) both}
-.pp-level-stars.is-ola .pp-level-star.is-big{opacity:0;transform:scale(.45)}
 @keyframes pp-star-flip{0%{opacity:0;transform:translateY(0) rotateY(0deg) scale(.55)}25%{opacity:1}50%{opacity:1;transform:translateY(-8px) rotateY(180deg) scale(1.08)}100%{opacity:1;transform:translateY(0) rotateY(360deg) scale(1)}}
 .pp-level-star.is-big.is-flip .pp-level-star-coin .pp-level-coin-body{animation:pp-star-flip 720ms cubic-bezier(.22,1,.36,1) both}
 .pp-level-star.is-big text{transition:opacity 360ms ease}
@@ -218,7 +217,7 @@
 .pp-agr-title{margin:20px 0 8px;color:#222;font-size:22px;line-height:26px;font-weight:600}
 .pp-agr-sub{margin:0;max-width:680px;font-size:16px;line-height:24px;color:#222;text-wrap:balance}
 .pp-agr-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #ebebeb;padding-top:28px}
-.pp-agr-col{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:20px;padding:0 20px;border-left:1px solid #ebebeb;min-height:112px}
+.pp-agr-col{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:16px;padding:0 20px;border-left:1px solid #ebebeb}
 .pp-agr-col:first-child{border-left:0;padding-left:0}
 .pp-agr-col-head{display:flex;flex-direction:column;gap:4px}
 .pp-agr-col-label{font-size:14px;line-height:18px;font-weight:500;color:#222}
@@ -235,8 +234,7 @@
   .pp-agr-score{font-size:72px}
   .pp-agr-laurel{height:84px}
   .pp-agr-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 0;padding-top:24px}
-  .pp-agr-col{padding:0 16px;min-height:96px;border-left:1px solid #ebebeb}
-  .pp-agr-col.is-level{grid-column:1 / -1;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:0 0 18px;border-left:0;border-bottom:0;min-height:auto}
+  .pp-agr-col{padding:0 16px;border-left:1px solid #ebebeb}
   .pp-agr-col-star{margin:0}
 }
 /* Divider before the advertiser profile, matching the one after it. */
@@ -257,3 +255,23 @@
 @keyframes pp-toast-in{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
 @media(prefers-reduced-motion:reduce){.pp-price-alert-pill.is-active,.pp-price-alert-pill.is-active svg,.pp-alert-toast{animation:none}}
 .pp-price-alert-pill:focus-visible{outline:2px solid #f50;outline-offset:2px}
+/* Rating/profile updates (compreoalquile 2026-12-22). */
+.pp-codes{display:flex;flex-wrap:wrap;margin:24px 0 0;padding:0;list-style:none;color:#6a6a6a;font-size:16px;line-height:24px;letter-spacing:-.31px}
+.pp-level-stars.is-ola .pp-level-star.is-big,.pp-level-stars.is-ola .pp-level-star.is-dim{opacity:0;transform:scale(.45)}
+.pp-level-stars.is-flip-phase .pp-level-star.is-dim{animation:pp-star-ola 540ms cubic-bezier(.34,1.2,.64,1) calc(360ms + var(--dim-i,0) * 105ms) both}
+.pp-agency-group.is-contact{gap:0;margin-top:24px}
+.pp-agency-group .pp-codes{margin:0;color:inherit;font-size:16px;line-height:24px;letter-spacing:inherit}
+.pp-agr-hero-stars{display:inline-flex;align-items:center;justify-content:center}
+.pp-agr-hero-stars .pp-level-stars{min-height:112px;gap:2px}
+.pp-agr-hero-stars .pp-level-star{width:54px;height:54px}
+.pp-agr-hero-stars .pp-level-star.is-big{width:112px;height:112px;margin:0 4px}
+@media(max-width:900px){
+  .pp-agr-hero-stars .pp-level-stars{min-height:82px;gap:0}
+  .pp-agr-hero-stars .pp-level-star{width:40px;height:40px}
+  .pp-agr-hero-stars .pp-level-star.is-big{width:82px;height:82px;margin:0 2px}
+  .pp-agr-col.is-overall{grid-column:1 / -1;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:0 0 18px;border-left:0;border-bottom:1px solid #ebebeb;min-height:auto}
+  .pp-agr-col:nth-child(2n){border-left:0;padding-left:0}
+}
+
+/* Listing nav spans the full width, like the header. */
+.pp-nav-inner{max-width:none;margin:0}

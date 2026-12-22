@@ -5,7 +5,6 @@ import {seed} from './listingAdvertiser';
 import {AgencyServiceSeal} from './ListingCardChrome';
 import {agencyTopService} from './listingCardTags';
 import {SPRING_SIZE} from './listingPanelMotion';
-import {listingTier} from './listingServices.js';
 import {ReportIssue} from './ReportIssue';
 import {POI_CATEGORIES, POI_CATEGORY, poiLabel} from './pois';
 import {PoiGlyph} from './PoiGlyph.jsx';
@@ -136,14 +135,16 @@ export function LevelRing({level, label}) {
     setPhase('ola');
     const olaMs = Math.max(0, target - 2) * 105 + 480;
     const t1 = setTimeout(() => setPhase('flip'), olaMs);
-    const t2 = setTimeout(() => { setPhase('idle'); running.current = false; }, olaMs + 720);
+    const dimCount = Math.max(0, 5 - target);
+    const flipMs = Math.max(720, dimCount > 0 ? 360 + (dimCount - 1) * 105 + 540 : 720);
+    const t2 = setTimeout(() => { setPhase('idle'); running.current = false; }, olaMs + flipMs);
     return () => { clearTimeout(t1); clearTimeout(t2); running.current = false; };
   }, [runKey, target]);
 
   return (
     <span
       ref={ref}
-      className={`pp-level-stars${phase === 'ola' ? ' is-ola' : ''}`}
+      className={`pp-level-stars${phase === 'ola' ? ' is-ola' : ''}${phase === 'flip' ? ' is-flip-phase' : ''}`}
       role="img"
       aria-label={label}
       onClick={startRun}
@@ -157,7 +158,7 @@ export function LevelRing({level, label}) {
           <span
             key={`${n}-${runKey}`}
             className={`pp-level-star${isBig ? ' is-big' : ''}${isDim ? ' is-dim' : ''}${isBig && phase === 'flip' ? ' is-flip' : ''}${isBig && (phase === 'ola' || phase === 'flip') ? ' is-number-hidden' : ''}`}
-            style={{'--ola-i': n - 1}}
+            style={{'--ola-i': n - 1, '--dim-i': Math.max(0, n - target - 1)}}
             aria-hidden="true"
           >
             <svg viewBox="0 0 120 120" className="pp-level-star-svg" aria-hidden="true">
@@ -193,13 +194,10 @@ export function LevelRing({level, label}) {
   );
 }
 
-function brokerCategoryTitle(home, say) {
-  const tier = home ? listingTier(home) : null;
-  if (tier?.super && tier?.premier) return say('Imobiliária Superdestaque Premier', 'Inmobiliaria Superdestacada Premier');
-  if (tier?.super) return say('Imobiliária Superdestaque', 'Inmobiliaria Superdestacada');
-  if (tier?.featured && tier?.premier) return say('Imobiliária Destaque Premier', 'Inmobiliaria Destacada Premier');
-  if (tier?.featured) return say('Imobiliária Destaque', 'Inmobiliaria Destacada');
-  return say('Imobiliária Simples', 'Inmobiliaria Simple');
+function brokerCategoryTitle(level, say) {
+  if (level >= 5) return say('Imobiliária Superdestaque', 'Inmobiliaria Superdestacada');
+  if (level === 4) return say('Imobiliária Destaque', 'Inmobiliaria Destacada');
+  return say('Imobiliária Verificada', 'Inmobiliaria Verificada');
 }
 
 export function AgencyRatingShowcase({home, advertiser, say}) {
@@ -208,6 +206,12 @@ export function AgencyRatingShowcase({home, advertiser, say}) {
   const fmt = value => say(value.toFixed(1).replace('.', ','), value.toFixed(1));
   const clamp = value => Math.min(5, Math.max(3.5, value));
   const categories = [
+    {
+      key:'overall',
+      label:say('Avaliação geral', 'Calificación general'),
+      score:fmt(rating),
+      icon:<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg>,
+    },
     {
       key:'attention',
       label:say('Atendimento', 'Atención'),
@@ -236,33 +240,22 @@ export function AgencyRatingShowcase({home, advertiser, say}) {
   return (
     <div className="pp-agr-showcase">
       <div className="pp-agr-hero">
-        <p className="pp-agr-score">
-          <img className="pp-agr-laurel" src="/assets/reviews/laurel-left.png" width="120" height="183" alt=""/>
-          <span>{fmt(rating)}</span>
-          <img className="pp-agr-laurel" src="/assets/reviews/laurel-right.png" width="120" height="183" alt=""/>
-        </p>
+        <div className="pp-agr-hero-stars">
+          <LevelRing level={level} label={say(`Nível ${level} de 5`, `Nivel ${level} de 5`)}/>
+        </div>
         <h2 id="pp-agency-rating-title" className="pp-agr-title">
-          {brokerCategoryTitle(home, say)}
+          {brokerCategoryTitle(level, say)}
         </h2>
         <p className="pp-agr-sub">
           {say(
-            `${advertiser.name} tem ${advertiser.reviews} avaliações recebidas nos últimos seis meses, com base em atendimento, tempo de resposta e qualidade dos anúncios.`,
-            `${advertiser.name} cuenta con ${advertiser.reviews} calificaciones recibidas en los últimos seis meses, basadas en atención, tiempo de respuesta y calidad de sus avisos.`,
-          )}
+            `${advertiser.name} está no nível ${level}. Calculamos o nível com categorias como o índice de resposta e a qualidade dos anúncios.`,
+            `${advertiser.name} está en el nivel ${level}. Calculamos el nivel con categorías como el índice de respuesta y la calidad de sus avisos.`,
+          )} <button type="button" className="pp-host-level-more">{say('Saiba mais', 'Conocer más')}</button>
         </p>
       </div>
       <div className="pp-agr-grid">
-        <div className="pp-agr-col is-level">
-          <div className="pp-agr-col-head">
-            <span className="pp-agr-col-label">{say('Qualidade da imobiliária', 'Calidad de la inmobiliaria')}</span>
-            <strong className="pp-agr-col-val">{say(`Nível ${level}`, `Nivel ${level}`)}</strong>
-          </div>
-          <div className="pp-agr-col-star">
-            <LevelRing level={level} label={say(`Nível ${level} de 5`, `Nivel ${level} de 5`)}/>
-          </div>
-        </div>
         {categories.map(item => (
-          <div key={item.key} className="pp-agr-col">
+          <div key={item.key} className={`pp-agr-col${item.key === 'overall' ? ' is-overall' : ''}`}>
             <div className="pp-agr-col-head">
               <span className="pp-agr-col-label">{item.label}</span>
               <strong className="pp-agr-col-val">{item.score}</strong>
@@ -294,8 +287,7 @@ export function Host({advertiser, onReviews, onOpen, say}) {
   </div>;
 }
 
-/** "Conoce a la inmobiliaria anunciante": the agency's numbers, its level (or Superdestacada at level 5) and a way to write to it. */
-export function AdvertiserProfile({advertiser, say, onMessage}) {
+export function AdvertiserProfile({home, advertiser, say, onMessage}) {
   const level = levelFor(advertiser.rating);
   const developer = advertiser.service === 'developer';
   const stats = [
@@ -312,7 +304,7 @@ export function AdvertiserProfile({advertiser, say, onMessage}) {
           <AgencyServiceSeal advertiser={advertiser} say={say}/>
         </span>
         <p className="pp-agency-name">{advertiser.name}</p>
-        <p className="pp-agency-tag">{level === 5 ? say('Superdestaque', 'Superdestacada') : say('Destaque', 'Destacada')}</p>
+        <p className="pp-agency-tag">{level >= 5 ? say('Superdestaque', 'Superdestacada') : level === 4 ? say('Destaque', 'Destacada') : say('Verificada', 'Verificada')}</p>
       </div>
       <dl className="pp-agency-stats">
         {stats.map(([value, text]) => <div key={text}><dt>{value}</dt><dd>{text}</dd></div>)}
@@ -320,12 +312,17 @@ export function AdvertiserProfile({advertiser, say, onMessage}) {
     </div>
     <div className="pp-agency-info">
       <div className="pp-agency-group">
-      <h3 className="pp-agency-level-title">{advertiser.name} {say('está no nível', 'está en el nivel')} {level}</h3>
-      <p className="pp-agency-copy">{say('Calculamos o nível com categorias como o índice de resposta e a qualidade dos anúncios.', 'Calculamos el nivel con categorías como el índice de respuesta y la calidad de sus avisos.')} <button type="button" className="pp-host-level-more">{say('Saiba mais', 'Conocer más')}</button></p>
+      <h3 className="pp-agency-sub">{say('Informações do anunciante', 'Información del anunciante')}</h3>
+      <div className="pp-agency-level">
+        <p className="pp-agency-copy">{say(
+          `${advertiser.name} tem ${advertiser.reviews} avaliações recebidas nos últimos seis meses e está na plataforma desde ${2026 - advertiser.years}.`,
+          `${advertiser.name} cuenta con ${advertiser.reviews} calificaciones recibidas en los últimos seis meses y está en la plataforma desde ${2026 - advertiser.years}.`,
+        )}</p>
       </div>
-      <div className="pp-agency-group">
-      <h3 className="pp-agency-sub">{developer ? say('Informações da incorporadora', 'Información de la desarrolladora') : say('Informações da imobiliária', 'Información de la inmobiliaria')}</h3>
+      </div>
+      <div className="pp-agency-group is-contact">
       <p className="pp-agency-copy">{say(`Taxa de resposta: ${advertiser.replyRate}%`, `Tasa de respuesta: ${advertiser.replyRate}%`)}<br/>{reply}</p>
+      <ListingCodes home={home} advertiser={advertiser} say={say}/>
       </div>
       <button type="button" className="pp-agency-message" onClick={onMessage}>{developer ? say('Enviar mensagem à incorporadora', 'Enviar mensaje a la desarrolladora') : say('Enviar mensagem à imobiliária', 'Enviar mensaje a la inmobiliaria')}</button>
     </div>
@@ -349,7 +346,7 @@ const LevelsIcon = ({levels}) => {
   </svg>;
 };
 
-export function Specs({facts, money, currency, say, development = false}) {
+export function Specs({facts, money, currency, say, development = false, primaryMarket = development}) {
   const items = development ? [
     ['levels', '96', say('Unidades', 'Unidades')],
     ['area', '62 a 148 m²', say('Área total', 'Superficie total')],
@@ -370,8 +367,8 @@ export function Specs({facts, money, currency, say, development = false}) {
       ? ['levels', [say('Térrea', 'Planta baja'), say('Duplex', 'Dúplex'), say('Triplex', 'Tríplex')][facts.levels - 1], say('Tipo de casa', 'Tipo de casa')]
       : ['floor', say(`${facts.floor}º`, `${facts.floor}`), say('Andar', 'Piso')],
     ['years', say(`${facts.years} anos`, `${facts.years} años`), say('Tempo de construção', 'Antigüedad')],
-    ['fee', `${money(facts.fee)} ${currency}`, say('Condomínio por mês', 'Mantenimiento al mes')],
-  ];
+    !primaryMarket && ['fee', `${money(facts.fee)} ${currency}`, say('Condomínio por mês', 'Mantenimiento al mes')],
+  ].filter(Boolean);
   return <ul className="pp-specs">{items.map(([icon, value, label]) => <li key={icon}>
     {icon === 'fee' ? <FeeIcon/> : icon === 'levels' ? <LevelsIcon levels={facts.levels}/> : icon === 'years' ? <YearsIcon/> : icon === 'usable' ? <RulerIcon/> : <img src={asset(icon === 'suite' ? 'bed' : icon === 'levels' ? 'floor' : icon)} alt=""/>}
     <span><strong>{value}</strong><small>{label}</small></span>
@@ -393,7 +390,7 @@ export function ListingCodes({home, advertiser, say}) {
     [say('Cód. Imovelweb', 'Cód. Inmuebles24'), String(home.listingId)],
     [say('CRECI', 'Registro'), say('por confirmar', 'por confirmar')],
   ];
-  return <span className="pp-codes">{codes.map(([label, value]) => <span key={label} className="pp-code">{label}: {value}</span>)}</span>;
+  return <ul className="pp-codes">{codes.map(([label, value]) => <li key={label} className="pp-code">{label}: {value}</li>)}</ul>;
 }
 
 export function Description({paragraphs, home, say}) {
